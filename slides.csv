@@ -1,0 +1,87 @@
+filename,date,event
+lecun-2020-nyu-007-ebm-01.pdf,2020,NYU · EBM 1
+lecun-2020-nyu-008-ebm-02.pdf,2020,NYU · EBM 2
+lecun-2020-nyu-009-ebm-03.pdf,2020,NYU · EBM 3
+lecun-2020-nyu-011-ebm-04.pdf,2020,NYU · EBM 4
+lecun-2020-nyu-014-structpred.pdf,2020,NYU · Structured prediction
+lecun-20200209-aaai.pdf,2020-02-09,AAAI
+lecun-20200215-iit-gandhinagar.pdf,2020-02-15,IIT Gandhinagar
+lecun-20200430-iclr-keynote.pdf,2020-04-30,ICLR keynote
+lecun-20200603-icra-keynote.pdf,2020-06-03,ICRA keynote
+lecun-20200619-cvpr-deep-vision.pdf,2020-06-19,CVPR · Deep Vision
+lecun-20200624-siam-mds.pdf,2020-06-24,SIAM MDS
+lecun-20201010-ai-and-brain-science-tokyo.pdf,2020-10-10,AI And Brain Science Tokyo
+lecun-20201014-leti-cea.pdf,2020-10-14,Leti CEA
+lecun-20201027-att.pdf,2020-10-27,AT&T
+lecun-20201101-samsung-ai-forum.pdf,2020-11-01,Samsung AI Forum
+lecun-20201111-indonesia-ai-summit.pdf,2020-11-11,Indonesia AI Summit
+lecun-20201112-naisys.pdf,2020-11-12,NAISys
+lecun-2021-nyu-005-ebm-01.pdf,2021,NYU · EBM 1
+lecun-2021-nyu-006-ebm-02.pdf,2021,NYU · EBM 2
+lecun-2021-nyu-007-ebm-03.pdf,2021,NYU · EBM 3
+lecun-2021-nyu-008-ssl-01.pdf,2021,NYU · Self-supervised learning
+lecun-2021-nyu-009-reasoning-memory.pdf,2021,NYU · Associative memory
+lecun-20210413-nvidia-gtc.pdf,2021-04-13,NVIDIA GTC
+lecun-20210506-iclr-ebm-workshop.pdf,2021-05-06,ICLR · EBM Workshop
+lecun-20210510-fr-de-ml-symposium.pdf,2021-05-10,France & Germany · ML
+lecun-20210518-harvard.pdf,2021-05-18,Harvard
+lecun-20210707-paiss-ssl-ebm.pdf,2021-07-07,PAISS · SSL & EBM
+lecun-20220222-baidu.pdf,2022-02-22,Baidu
+lecun-20220329-linkedin.pdf,2022-03-29,LinkedIn
+lecun-20220401-iaifi.pdf,2022-04-01,IAIFI
+lecun-20220415-waicf.pdf,2022-04-15,WAICF
+lecun-20220427-msri.pdf,2022-04-27,MSRI
+lecun-20220608-flatiron.pdf,2022-06-08,Flatiron
+lecun-20220720-leshouches-01.pdf,2022-07-20,Les Houches · 1
+lecun-20220720-leshouches-02.pdf,2022-07-20,Les Houches · 2
+lecun-20220720-leshouches-03.pdf,2022-07-20,Les Houches · 3
+lecun-20220927-berkeley.pdf,2022-09-27,Berkeley
+lecun-20221026-asturias.pdf,2022-10-26,Asturias
+lecun-20230207-academie.pdf,2023-02-07,Académie
+lecun-20230215-afosr.pdf,2023-02-15,AFOSR
+lecun-20230322-barbados.pdf,2023-03-22,Barbados
+lecun-20230324-nyuphil.pdf,2023-03-24,NYU Philosophy
+lecun-20230420-ircam.pdf,2023-04-20,IRCAM
+lecun-20230421-ihes.pdf,2023-04-21,IHÉS
+lecun-20230424-santa-fe-institute.pdf,2023-04-24,Santa Fe Institute
+lecun-20230524-northeastern.pdf,2023-05-24,Northeastern
+lecun-20230721-mit.pdf,2023-07-21,MIT
+lecun-20230907-unesco.pdf,2023-09-07,UNESCO
+lecun-20230929-munich.pdf,2023-09-29,Munich
+lecun-20231002-napoli.pdf,2023-10-02,Napoli
+lecun-20231019-nyu-cilvr.pdf,2023-10-19,NYU CILVR
+lecun-20240124-uw-lyttle.pdf,2024-01-24,UW · Lyttle
+lecun-20240209-cdf.pdf,2024-02-09,Collège de France
+lecun-20240216-mbzuai.pdf,2024-02-16,MBZUAI
+lecun-20240219-nyuad.pdf,2024-02-19,NYU Abu Dhabi
+lecun-20240223-aaai.pdf,2024-02-23,AAAI
+lecun-20240226-marrakech.pdf,2024-02-26,Marrakech
+lecun-20240328-harvard.pdf,2024-03-28,Harvard
+lecun-20240903-cma-cgm.pdf,2024-09-03,Cma Cgm
+lecun-20240910-hudson-forum.pdf,2024-09-10,Hudson Forum
+lecun-20241018-columbia.pdf,2024-10-18,Columbia
+lecun-20250109-jmm-gibbs.pdf,2025-01-09,JMM · Gibbs Lecture
+lecun-20250303-duke.pdf,2025-03-03,Duke
+lecun-20250409-agent-rep-learning-workshop.odp,2025-04-09,Agent Representation Learning
+lecun-20250409-agent-rep-learning-workshop.pdf,2025-04-09,Agent Representation Learning
+lecun-20250416-ai-physics-jhu.pdf,2025-04-16,Johns Hopkins · AI & Physics
+lecun-20250427-nus120.pdf,2025-04-27,NUS 120
+lecun-20250429-flatiron-ssl.pdf,2025-04-29,Flatiron · SSL
+lecun-20250430-flatiron-science.pdf,2025-04-30,Flatiron Science
+lecun-20250603-irisa50.pdf,2025-06-03,IRISA 50
+lecun-20250904-paiss.pdf,2025-09-04,PAISS
+lecun-20250910-nyucds.pdf,2025-09-10,NYU CDS
+lecun-20250916-harvard-geometry.pdf,2025-09-16,Harvard Geometry
+lecun-20251210-nyu-physics.pdf,2025-12-10,NYU Physics
+lecun-20260126-machines-can-think.pdf,2026-01-26,Machines Can Think
+lecun-20260204-world-model-workshop.pdf,2026-02-04,World Model Workshop
+lecun-20260401-brown-lemley.pdf,2026-04-01,Brown · Lemley
+lecun-20260407-princeton-orfe.pdf,2026-04-07,Princeton ORFE
+lecun-20260414-al-khwarizhmi.pdf,2026-04-14,Al-Khwarizhmi
+lecun-20260520-icha-nashville.pdf,2026-05-20,ICHA Nashville
+lecun-20260528-ascona.pdf,2026-05-28,Ascona
+lecun-20260529-zurich.pdf,2026-05-29,ETH Zürich
+lecun-20260619-prairie-wm-hackathon.pdf,2026-06-19,PRAIRIE · World Models
+lecun-20260911-eccv-keynote.pdf,2026-09-11,ECCV keynote
+lecun-20261012-iiac-tokyo.pdf,2026-10-12,IIAC Tokyo
+lecun-20261029-dartmouth-aiat70.pdf,2026-10-29,Dartmouth · AI at 70

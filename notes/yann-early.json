@@ -1,0 +1,57 @@
+[
+  {
+    "id": "_K0h7oEe8BQ", "title": "A Path Towards Human-Level Intelligence", "speaker": "Yann LeCun", "venue": "IAIFI Colloquium", "deck": "lecun-20220401-iaifi.pdf", "year": 2022, "seconds": 4655,
+    "summary": "In this early account of his autonomous-agent proposal, LeCun treats planning as an inference problem: use a world model to evaluate imagined actions against costs. He explains how energy-based learning can handle multiple plausible outcomes, why an encoder can collapse, and how VICReg and hierarchies of prediction fit into the proposed solution.",
+    "chapters": [[128,"What current systems cannot learn"],[376,"Learning by observation"],[599,"Perception, world model and costs"],[1153,"Energy models for uncertain outcomes"],[1450,"Training an energy landscape"],[2013,"How the energy landscape can collapse"],[2692,"Joint embeddings for prediction"],[3050,"Training embeddings with VICReg"],[3383,"World models at multiple scales"],[3671,"Audience questions"]], "embed": true
+  },
+  {
+    "id": "_IqJCWsSo6M", "title": "From Machine Learning to Autonomous Intelligence: Lecture 1", "speaker": "Yann LeCun", "venue": "Les Houches", "deck": "lecun-20220720-leshouches-01.pdf", "year": 2022, "seconds": 5409,
+    "summary": "LeCun uses the first Les Houches lecture to set up the autonomous-intelligence blueprint, moving from deployed perception systems to the missing ability to plan. The technical through-line is how an action-conditioned world model and a cost function turn action selection into optimization; the closing treatment of predictive coding and energy-based models sets up the learning problem.",
+    "chapters": [[167,"The gap between perception and autonomy"],[450,"Content moderation as an application"],[1294,"Open Catalyst and scientific applications"],[1588,"Requirements for future AI"],[2271,"Reasoning as optimization"],[2427,"Learning efficiently from observation"],[2837,"Imagining outcomes with a world model"],[3018,"Model predictive control"],[3180,"Optimal control and learned models"],[3640,"Predictive coding"],[3769,"Energy-based models"]], "embed": true
+  },
+  {
+    "id": "v2mUQWeCFjE", "title": "From Machine Learning to Autonomous Intelligence", "speaker": "Yann LeCun", "venue": "ÖAW–ISTA Lecture", "year": 2022, "seconds": 4015,
+    "summary": "This public lecture starts with supervised learning and convolutional networks before asking why capable perception systems still cannot plan. LeCun sketches a configurable agent that scores imagined actions and contrasts learning its world model in representation space with having to predict every detail of a video.",
+    "chapters": [[626,"Training a machine from examples"],[1184,"Backpropagation and deep networks"],[1831,"Speech and driving applications"],[2418,"Scientific applications of deep learning"],[2737,"Where deployed AI falls short"],[3229,"Choosing actions with a learned model"],[3321,"Why accurate video prediction is hard"],[3671,"Predicting across joint embeddings"],[3843,"Configuring an autonomous agent"]], "embed": true
+  },
+  {
+    "id": "_a3L4dJytV4", "title": "Filling the Gap in Large Language Models", "speaker": "Yann LeCun", "venue": "Eye on AI", "year": 2023, "seconds": 3329,
+    "summary": "LeCun explains what an encoder would have to discard for video prediction to teach a model about the world, and what it must retain to avoid a constant representation. He distinguishes the full predictive proposal from experiments on image representations such as VICRegL, then discusses where a predictive model might sit in a cognitive architecture.",
+    "chapters": [[136,"What text prediction leaves out"],[331,"Predicting representations of images"],[517,"What a model must retain about reality"],[684,"Image experiments and VICRegL"],[996,"Adding sensory modalities to language models"],[1445,"Where the world model fits in an agent"],[1861,"Consciousness and a shared workspace"],[2225,"How LeCun develops research ideas"]], "embed": true
+  },
+  {
+    "id": "AgLW288bO1Q", "title": "Will Machine Intelligence Surpass Human Intelligence?", "speaker": "Yann LeCun", "venue": "Aspen Center for Physics", "year": 2023, "seconds": 3784,
+    "summary": "LeCun takes a general physics audience from supervised learning to the limits of systems trained to continue text. He motivates planning through a model that predicts the consequences of actions, illustrates latent prediction with image masking, and uses an Aspen-to-Paris itinerary to show why plans span multiple time scales.",
+    "chapters": [[230,"Learning a function from examples"],[735,"Deep learning in science"],[1040,"Three learning paradigms"],[1273,"What self-supervision can learn"],[1669,"Autoregressive language models"],[2362,"World models and an alternative to pixel prediction"],[2859,"Audience discussion"]], "embed": true
+  },
+  {
+    "id": "_A-w6V2_IuI", "title": "Do Large Language Models Need Sensory Grounding for Meaning and Understanding?", "speaker": "Yann LeCun", "venue": "CAiRE Seminar", "year": 2023, "seconds": 4479,
+    "summary": "LeCun argues that agents learn physical regularities from observation that are difficult to pick up from text alone. He connects sensory grounding to action-conditioned prediction, explains how variance and covariance regularization keep embeddings informative, and discusses why energy minimization and hierarchical planning pose different problems from generating a fluent response.",
+    "chapters": [[96,"What text-only models do not observe"],[640,"Intuitive physics and persistent memory"],[855,"Planning with an internal predictor"],[1131,"Predictive embeddings and collapse prevention"],[1472,"Questions about planning and control"],[2280,"Alignment and objectives"],[2640,"General intelligence and tool use"],[3130,"What training data gives a model"]], "embed": true
+  },
+  {
+    "id": "vq8FugL-VdI", "title": "Fireside Chat with Aparna Ramani", "speaker": "Yann LeCun", "venue": "@Scale", "year": 2023, "seconds": 1831,
+    "summary": "LeCun argues that visual self-supervision cannot simply copy next-token training: a future frame has too many unpredictable details. He proposes doing prediction in an embedding that omits irrelevant variation and connects this research direction to future assistants and robots.",
+    "chapters": [[315,"What generalized AI would require"],[543,"Learning from unlabeled observations"],[725,"Predicting video in an abstract space"],[1303,"Transformers and what comes next"],[1509,"Assistants, robotics and energy-based learning"]], "embed": true
+  },
+  {
+    "id": "jnzA0VatfrI", "title": "What's Next for AI?", "speaker": "Yann LeCun", "venue": "Zetta AI Native 2023", "year": 2023, "seconds": 3081,
+    "summary": "In a conversation with Jocelyn Goldfein, LeCun distinguishes producing plausible language from knowing which actions will accomplish a goal. His objective-driven alternative separates a predictor, a planner and goals; he uses household robots to explain why guardrails should constrain planning rather than rely entirely on training examples.",
+    "chapters": [[361,"Why FAIR adopted open research"],[742,"Open research and model access"],[1015,"Safety and the scaling debate"],[1559,"Why fluent models still cannot plan"],[1777,"Planning with objectives and guardrails"],[2252,"AI as a tool for science"]], "embed": true
+  },
+  {
+    "id": "d_bdU3LsLzE", "title": "Objective-Driven AI: Towards Machines That Can Learn, Reason, and Plan", "speaker": "Yann LeCun", "venue": "University of Washington, Dean W. Lytle Lecture", "deck": "lecun-20240124-uw-lyttle.pdf", "year": 2024, "seconds": 5757,
+    "summary": "LeCun walks through a model-predictive-control design in which a recurrent world model rolls out proposed actions and distinct task and guardrail costs score the resulting trajectory. He uses long-horizon travel planning to motivate learned abstractions, then connects the training problem to teacher–student methods and masking in I-JEPA.",
+    "chapters": [[900,"Requirements for an advanced assistant"],[1650,"What autoregressive models learn"],[1800,"Language models and planning failures"],[2250,"Perception, world model and separate costs"],[2400,"Rolling the same predictor forward"],[2550,"Hierarchical planning across time scales"],[2850,"Why generating pixels is the wrong target"],[3750,"Teacher–student training"],[3900,"I-JEPA: predicting masked patch features"],[4200,"Open platforms for AI assistants"],[4800,"Audience questions"]], "embed": true
+  },
+  {
+    "id": "EvSe0ktD95k", "title": "A Path Towards Autonomous Machine Intelligence", "speaker": "Yann LeCun", "venue": "AFRL/AFOSR Chief Scientist Distinguished Lecture Series", "year": 2024, "seconds": 3784,
+    "summary": "LeCun contrasts autoregressive generation with an agent that predicts future states and searches for actions that satisfy an objective. He describes how JEPA can score predictions in an abstract space, how training must avoid collapse, and how I-JEPA tests latent prediction by reconstructing masked-region embeddings rather than pixels.",
+    "chapters": [[351,"Self-supervision from observed data"],[1147,"Autoregressive models and their limits"],[1438,"An agent that plans against objectives"],[1714,"Searching over action sequences"],[1990,"Subgoals at different abstraction levels"],[2141,"JEPA and predictable latent features"],[2245,"Energy scores for plausible predictions"],[2417,"Preventing collapse without negatives"],[2608,"I-JEPA and masked regions"],[2963,"Audience questions"]], "embed": true
+  },
+  {
+    "id": "JAgHUDhaTU0", "title": "What Is Artificial Intelligence Really?", "speaker": "Yann LeCun", "venue": "People by WTF with Nikhil Kamath, Episode 4", "year": 2024, "seconds": 5765,
+    "summary": "This wide-ranging interview builds up to a direct explanation of JEPA: encode an observation, remove unpredictable details, and predict what matters in the remaining representation. LeCun explains why the useful level of abstraction depends on how far ahead the model predicts, then relates this to action-conditioned models and hierarchical planning.",
+    "chapters": [[793,"Defining intelligence"],[1874,"Learning paradigms"],[1999,"Self-supervision and prediction targets"],[3000,"How neural language models work"],[3595,"The gap between language and physical understanding"],[3800,"The limits of context as memory"],[3885,"Learning a world model like a child"],[4226,"How JEPA predicts in latent space"],[4318,"Abstraction at longer prediction horizons"],[4590,"What must change beyond LLMs"]], "embed": true
+  }
+]

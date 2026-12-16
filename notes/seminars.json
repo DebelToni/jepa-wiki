@@ -1,0 +1,12 @@
+[
+  {
+    "id":"PKMVoowl6Hc", "title":"Self-Supervised Learning, JEPA and the Future of AI: Vision Seminar", "speaker":"Yann LeCun", "venue":"Harvard Ophthalmology AI Lab", "year":2025, "seconds":5788, "embed":true,
+    "summary":"LeCun uses the ambiguity of traffic footage to explain why an encoder might discard the very details that make the next frame hard to predict. He follows with examples of using DINO features for planning. The audience asks whether a learned model can handle chaotic motion in the three-body problem.",
+    "chapters":[[0,"The role of vision"],[390,"Infants and intuitive physics"],[660,"What changes when inference uses search?"],[1290,"Predicting missing video and uncertain traffic"],[1530,"Choosing a representation"],[1605,"How a constant encoder tricks the loss"],[2100,"World models at multiple time scales"],[2580,"Low energy on the data manifold"],[3060,"Breaking symmetry between encoders"],[3300,"Planning with DINOv2"],[3540,"Video prediction and distillation"],[4020,"Regularization versus contrastive learning"],[4260,"Audience questions"],[4980,"The three-body problem"]]
+  },
+  {
+    "id":"M8iBx7rTsdY", "title":"World models and the choice of state variables", "speaker":"Yann LeCun", "venue":"WM@Booth · Chicago Booth, Day 1 keynote", "year":2026, "seconds":34643, "embed":true,
+    "summary":"LeCun’s keynote starts at 7:17:00 in the workshop recording. He asks why predicting pressure in a box of gas is easier than predicting each molecule’s path, then applies the same distinction to action-conditioned video models. The final examples cover visual planning, physical violations and depth from monocular video.",
+    "chapters":[[26220,"LeCun’s keynote begins"],[26640,"Intuitive physics and rapid adaptation"],[27000,"Reactive behavior versus planning"],[27540,"Predicting pixels versus predicting a representation"],[27720,"The box of gas and its useful state variables"],[28020,"Keeping representations informative across a batch"],[28140,"Gaussian projections and SIGReg"],[28320,"Distillation and the target encoder"],[28500,"Conditioning JEPA on actions"],[28680,"Masked video and physical violations"],[28800,"Robot planning and implicit depth"],[28920,"Questions on reinforcement learning and video masks"]]
+  }
+]

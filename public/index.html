@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEPA.wiki | Joint-Embedding Predictive Architecture</title>
+  <meta name="description" content="Explore JEPA through research papers, Yann LeCun’s slides, talks by Randall Balestriero and others, open-source code and interactive world model demos.">
+  <link rel="canonical" href="https://jepa.wiki/">
+  <meta property="og:site_name" content="JEPA.wiki">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JEPA.wiki | Joint-Embedding Predictive Architecture">
+  <meta property="og:description" content="Read the papers, watch the lectures and see how JEPA models predict hidden features and plan actions.">
+  <meta property="og:url" content="https://jepa.wiki/">
+  <meta property="og:image" content="https://jepa.wiki/jepa-wiki.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"JEPA.wiki","alternateName":"JEPA Wiki","url":"https://jepa.wiki/","about":{"@type":"Thing","name":"Joint-Embedding Predictive Architecture","alternateName":"JEPA"}}</script>
+  <link rel="icon" href="globe.png">
+  <link rel="stylesheet" href="wiki.css">
+  <script defer src="wiki.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="globe.png"><img src="globe.gif" alt="" width="64" height="64"></picture>
+      <img src="masthead.svg" alt="JEPA.wiki" width="518" height="130">
+      <img src="computer.png" alt="" width="64" height="64">
+    </h1>
+    <p>Joint-Embedding Predictive Architecture</p>
+    <nav class="site"><a href="/">Home</a> &bull; <a href="/papers/">Papers</a> &bull; <a href="/talks/">Talks</a> &bull; <a href="/slides">Slides</a> &bull; <a href="/#show">Demos</a> &bull; <a href="/#source">Code</a></nav>
+    <form action="/papers/" role="search">
+      <label for="q">Find a paper:</label>
+      <input id="q" name="q" type="text" maxlength="500" required>
+      <button>Search</button>
+      <a href="/papers/">Browse all</a>
+    </form>
+  </header>
+
+  <main>
+    <section id="player" hidden>
+      <h2 tabindex="-1"></h2>
+      <a id="begin" hidden>From the beginning</a>
+      <a id="notes">Summary &amp; chapters</a>
+      <a href="#directory">Close video</a>
+    </section>
+    <div id="directory">
+      <section>
+        <h2><img src="papers.png" alt="">Papers <a class="intro" href="/what-is-jepa/">What is JEPA?</a></h2>
+        <ul class="papers">
+          <li><a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a> (2022). LeCun’s original proposal.</li>
+          <li><a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> (2023). Cover part of a photograph. Predict the hidden patch features.</li>
+          <li><a href="https://arxiv.org/abs/2404.08471">V-JEPA</a> (2024). Hide blocks of video across both space and time.</li>
+          <li><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (2025). A robot tries out moves in feature space before it reaches for an object.</li>
+          <li><a href="https://arxiv.org/abs/2511.08544">LeJEPA</a> (2025). What keeps the encoder from giving every image the same answer?</li>
+          <li><a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a> (2026). Learn how actions change a scene from pixels and action logs.</li>
+          <li><a href="https://arxiv.org/abs/2610.06805">H-JEPA</a> (2026). Plan the long trip at one time scale and the next few steps at another.</li>
+          <li><a href="https://arxiv.org/abs/2608.27395">LeVJEPA</a> (2026). One encoder learns to agree across crops of the same clip, even with most patches dropped. See also: <a href="https://arxiv.org/abs/2612.06223">scaling laws</a>.</li>
+          <li><a href="https://arxiv.org/abs/2610.39302">Platonic Representation Theorem</a> (2026). When can a single rotation line up two encoders trained on different modalities?</li>
+          <li><a href="https://arxiv.org/abs/2611.41696">Platonic Reasoning</a> (2026). Choose text views that match a frozen encoder, then use a few pairs to map its outputs into language.</li>
+        </ul>
+        <p class="code"><a href="/papers/">More papers &amp; research notes &raquo;</a></p>
+      </section>
+      <div>
+        <section>
+          <h2><img src="tape.png" alt="">Intro to JEPA &middot; Welch Labs</h2>
+          <p class="welch">Yann LeCun’s $1B Bet Against LLMs<br>
+            <a href="#part1" data-film="kYkIdXwW2AE">Part 1: Learning without labels</a> (37:25)<br>
+            <a href="#part2" data-film="v_jDvpEGTIg">Part 2: Planning with world models</a> (40:57)
+          </p>
+          <a class="preview" href="#cem"><img src="cem.jpg" alt="Random paths and the 30 selected trajectories" width="624" height="265">Push-T: how CEM plans a move</a>
+        </section>
+        <section>
+          <h2><img src="tape.png" alt="">Yann LeCun on Tape</h2>
+          <ul class="talks">
+            <li><a href="#harvard" data-film="yUmDRxV0krg">Self-Supervised Learning, JEPA, World Models, and the Future of AI</a><br>Harvard CMSA, 2025 &middot; 1:08:37 &middot; <a href="/decks/lecun-20250916-harvard-geometry.pdf">slides</a></li>
+            <li><a href="#zurich" data-film="72Xj8k5WQX4">World Models: Enabling the Next AI Revolution</a><br>ETH Zürich, 2026 &middot; 58:54 &middot; <a href="/decks/lecun-20260529-zurich.pdf">slides</a></li>
+            <li><a href="#nyu" data-film="xIn-Czj1g2Q">Joint Embeddings &amp; Energy-Based Models</a><br>NYU, 2021 &middot; 1:51:31 &middot; <a href="/decks/lecun-2021-nyu-005-ebm-01.pdf">slides</a></li>
+            <li><a href="#lex" data-film="5t1vTLU7s40">Lex Fridman interviews Yann LeCun</a> (2024)<br><a href="#jepa" data-film="5t1vTLU7s40" data-start="1919">JEPA</a> &bull; <a href="#llms" data-film="5t1vTLU7s40" data-start="2108">JEPA vs. LLMs</a> &bull; <a href="#vjepa" data-film="5t1vTLU7s40" data-start="2744">V-JEPA</a></li>
+          </ul>
+          <p class="code"><a href="/talks/">All talks &amp; chapters &raquo;</a> &nbsp; <a href="/slides">Slide archive &raquo;</a></p>
+        </section>
+      </div>
+    </div>
+
+    <section id="show">
+      <h2><img src="photo.png" alt="">Demos</h2>
+      <nav aria-label="Demos">
+        <a href="#photos" aria-current="true">I-JEPA</a> &bull;
+        <a href="#notebook">Masked video</a> &bull;
+        <a href="#cem">CEM</a> &bull;
+        <a href="#push">Push-T</a> &bull;
+        <a href="#arm">Robot arm</a> &bull;
+        <a href="#maze">Ant maze</a> &bull;
+        <a href="#boat">Hidden current</a>
+      </nav>
+      <figure id="photos">
+        <div class="shots">
+          <span>Original</span><span>Visible</span>
+          <img id="strip" src="watch.jpg" alt="Stopwatch: original and masked context.">
+          <span>Four decodings of the same prediction</span>
+          <img id="samples" src="watch.jpg" alt="Four decoded dials with different markings and hand positions.">
+        </div>
+        <figcaption>The green box marks the target. Each sample decodes the same predicted features with fresh noise. <a href="https://arxiv.org/pdf/2301.08243#page=8">Assran et al., Fig. 6</a></figcaption>
+        <p id="observation" aria-live="polite">The dial survives. Can you still tell the time?</p>
+        <button id="prev">&laquo; Prev</button> <span id="position" aria-live="polite">1 of 8</span> <button id="next">Next &raquo;</button>
+      </figure>
+      <figure id="notebook" hidden>
+        <video muted loop playsinline controls preload="none" width="448" height="448" src="demos/notebook.mp4" aria-label="A hand turns a notebook page in three different decodings of the masked video"></video>
+        <figcaption><a href="https://github.com/facebookresearch/jepa#visualizations">V-JEPA</a> sees the top left clip. Three samples decode its predicted features inside the blue squares. Watch the page turn, then compare what’s written on it.</figcaption>
+      </figure>
+      <figure id="cem" hidden>
+        <ol>
+          <li><img src="demos/random-trajectories.webp" width="550" height="460" alt="Hundreds of initial trajectories in pink."><b>1. Sample.</b> Draw 500 possible sequences of pushes. Roll each one forward in the world model.</li>
+          <li><img src="demos/embedding-distance-scoring.webp" width="550" height="460" alt="The predicted T and goal T are encoded as vectors."><b>2. Score.</b> How close is the final predicted embedding to the embedding of the goal image?</li>
+          <li><img src="demos/elite-set.webp" width="550" height="460" alt="The best 30 paths are highlighted in green."><b>3. Refit.</b> Keep the closest 30. Use their mean and variance at each step to sample the next batch. Repeat.</li>
+        </ol>
+        <figcaption>The cross-entropy method in <a href="#part2">Welch Labs, Part 2</a>. Frames from <a href="#planner" data-film="v_jDvpEGTIg" data-start="1640">27:20–29:51</a>. <a href="#push">See two Push-T trials &raquo;</a></figcaption>
+      </figure>
+      <figure id="push" hidden>
+        <video muted loop playsinline controls preload="none" width="448" height="448" src="demos/push.mp4" aria-label="Two Push-T planning trials, each beside its own goal"></video>
+        <figcaption><a href="https://le-wm.github.io/">LeWorldModel</a> moves the blue dot to push the T. Each trial is on the left, its goal on the right. The top trial succeeds. Where does the bottom one go wrong? <a href="#cem">See how the planner picks a push.</a></figcaption>
+      </figure>
+      <figure id="arm" hidden>
+        <video muted loop playsinline controls preload="none" width="640" height="360" src="demos/arm.mp4" aria-label="A robot uses a goal image to plan how to move a cup"></video>
+        <figcaption><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2-AC</a> scores candidate moves by comparing predicted features with a goal image. The grid illustrates the search. Then watch the real gripper.</figcaption>
+      </figure>
+      <figure id="maze" hidden>
+        <video muted loop playsinline controls preload="none" width="820" height="402" src="demos/maze.mp4" aria-label="A simulated ant follows subgoals at three time scales to reach a target around a wall"></video>
+        <figcaption><a href="https://h-jepa.com/">H-JEPA</a> plans around a wall. The long-range model sets a waypoint for the next level. Follow the three coloured markers as the ant moves.</figcaption>
+      </figure>
+      <figure id="boat" hidden>
+        <a href="demos/boat.webp"><img src="demos/boat.webp" alt="The orange prediction follows the dotted true drift curve while the green prediction stays near zero." width="820" height="448"></a>
+        <figcaption>A boat drifts in an unseen current. What if it had turned the other way? The green curve averages over currents. The orange curve uses the drift observed on one heading to predict the others. <a href="https://arxiv.org/abs/2611.24778">Counterfactual World Models, Fig. 1</a></figcaption>
+      </figure>
+    </section>
+    <div id="archives">
+      <section>
+        <h2><img src="photo.png" alt=""><a href="/slides">Yann LeCun’s Slides</a></h2>
+        <a class="feature" href="/decks/lecun-20260529-zurich.pdf#page=21"><img src="jepa-slide.webp" width="800" height="450" loading="lazy" alt="Generative prediction and JEPA, diagrammed side by side">Generative vs. JEPA · ETH Zürich, slide 21</a>
+        <ul>
+          <li><a href="/decks/lecun-20220720-leshouches-03.pdf#page=44">The original H-JEPA sketch</a> (2022)</li>
+          <li><a href="/decks/lecun-20260911-eccv-keynote.pdf#page=41">LeWorldModel at ECCV</a> (2026)</li>
+        </ul>
+        <p class="code"><a href="/slides">Browse all slides &raquo;</a></p>
+      </section>
+      <section>
+        <h2><img src="tape.png" alt=""><a href="/talks/">Talks &amp; Lectures</a></h2>
+        <a class="feature" href="/talks/yUmDRxV0krg/"><img src="harvard-talk.jpg" width="800" height="450" loading="lazy" alt="Yann LeCun speaking at the Harvard blackboard">Yann LeCun at Harvard · The geometry of JEPA</a>
+        <ul>
+          <li><a href="/talks/4at0EpnYiWY/">JEPA with Randall Balestriero</a> (2025)</li>
+          <li><a href="/talks/o8Cexk56oBk/">Nicolas Ballas on robot planning</a> (2025)</li>
+        </ul>
+        <p class="code"><a href="/talks/">Browse all talks &amp; chapters &raquo;</a></p>
+      </section>
+    </div>
+    <section id="source">
+      <h2><img src="disk.png" alt="">Source Code</h2>
+      <p class="contribute"><a class="github" href="https://github.com/DebelToni/jepa-wiki">JEPA.wiki on GitHub</a> <span>Contributions welcome. <a href="https://github.com/DebelToni/jepa-wiki/issues/new">Suggest a paper or report a mistake</a>.</span></p>
+      <p class="code"><a href="https://github.com/facebookresearch/ijepa">I-JEPA</a> &middot; <a href="https://github.com/facebookresearch/jepa">V-JEPA</a> &middot; <a href="https://github.com/facebookresearch/vjepa2">V-JEPA 2</a> &middot; <a href="https://github.com/galilai-group/lejepa">LeJEPA</a> &middot; <a href="https://github.com/lucas-maes/le-wm">LeWorldModel</a> &middot; <a href="https://github.com/kevinghst/H-JEPA">H-JEPA</a> &middot; <a href="https://github.com/galilai-group/prh-proof">Platonic Theorem</a> &middot; <a href="https://github.com/galilai-group/platonic-reasoning">Platonic Reasoning</a></p>
+    </section>
+  </main>
+  <footer><a href="https://toni.foo/">Toni</a> &nbsp; &bull; &nbsp; <a href="mailto:contact@jepa.wiki">contact@jepa.wiki</a> &nbsp; &bull; &nbsp; <a href="https://jepa.toni.foo/">Research catalogue</a> &nbsp; &bull; &nbsp; <a href="https://jepa.toni.foo/llms.txt">For robots</a></footer>
+</body>
+</html>

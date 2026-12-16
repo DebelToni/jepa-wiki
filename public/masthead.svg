@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 518 130">
+  <title>JEPA.wiki</title>
+  <defs>
+    <g id="name" fill-rule="evenodd">
+      <path transform="rotate(-10 52 66)" d="M22 10H108V23L87 26V80Q87 121 44 121C20 121 6 109 6 94C6 72 38 71 38 91Q38 101 29 104C44 113 55 104 55 87V26L22 23Z"/>
+      <path transform="rotate(5 143 64)" d="M103 24H194L196 54H185L176 37H143V60H158L163 47H173V86H163L158 72H143V99H178L189 79H200L195 112H103V101L116 98V38L103 35Z"/>
+      <path transform="rotate(-6 252 54)" d="M200 7H257C317 7 315 74 251 74H244V98L265 101V113H200V101L213 98V22L200 19ZM244 20V61H250C276 61 276 20 251 20Z"/>
+      <path transform="rotate(6 320 66)" d="M312 20H336L375 97L385 99V110H330V99L342 97L336 82H303L297 97L309 99V110H268V99L280 97ZM318 45L307 70H331Z"/>
+    </g>
+    <path id="spark" d="M0-12L2-2L10 0L2 2L0 12L-2 2L-10 0L-2-2Z" fill="#ffda00" stroke="#301359" stroke-width="1.6"/>
+  </defs>
+  <use xlink:href="#name" fill="#31095d" stroke="#31095d" stroke-width="4" transform="translate(3 5)"/>
+  <use xlink:href="#name" fill="#ed1314" stroke="#700018" stroke-width="1.6"/>
+  <path fill="#ffcf00" d="M372 117Q435 98 509 99L501 107Q428 109 362 126Z"/>
+  <g fill="#47127c" transform="translate(399 62) rotate(-8) skewX(-17)">
+    <path d="M1 34H11V44H1ZM10 12H21L24 32L32 12H41L44 32L52 12H62L47 44H36L33 27L26 44H15ZM64 12H74V44H64ZM64 0H74V9H64ZM79 0H89V23L99 12H112L98 26L111 44H98L89 30V44H79ZM114 12H124V44H114ZM114 0H124V9H114Z"/>
+  </g>
+  <use xlink:href="#spark" x="399" y="33"/>
+  <use xlink:href="#spark" transform="translate(420 15) scale(.6)"/>
+</svg>

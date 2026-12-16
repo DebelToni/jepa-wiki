@@ -1,0 +1,31 @@
+    <p><strong>JEPA</strong> stands for <strong>Joint-Embedding Predictive Architecture</strong>. It learns by predicting the representation of one observation from another. An encoder turns each observation into numbers called an embedding. The predictor tries to match the target embedding, so it only has to get right the details that the target encoder keeps.</p>
+
+    <h2>What happens if you hide a clock face?</h2>
+    <p>The metal rim, the buttons and the loop at the top give away the stopwatch. They tell you almost nothing about where the hands point. A system predicting pixels has to account for every marking on the dial. What does an image JEPA keep?</p>
+    <figure>
+      <a href="/#photos"><img src="/watch.jpg" width="1200" height="200" alt="A stopwatch, its masked dial and four decodings with different hands and markings in the green box."></a>
+      <figcaption>Original, visible context and four samples from a separate decoder. <a href="https://arxiv.org/pdf/2301.08243#page=8">Assran et al., I-JEPA, Fig. 6</a></figcaption>
+    </figure>
+    <p>All four samples use the same predicted features. The dial keeps coming back, but its hands and markings change. The differences give us a clue about what the decoder can recover. They don’t tell us exactly which details the embedding encodes.</p>
+
+    <h2>How I-JEPA learns</h2>
+    <ol>
+      <li><b>Encode the context.</b> One vision transformer sees only the visible patches.</li>
+      <li><b>Build the target.</b> A second transformer sees the whole image. Take its output vectors at the hidden patch locations.</li>
+      <li><b>Predict the missing vectors.</b> Give a predictor the context features and the locations to predict. Compare each prediction with its target.</li>
+    </ol>
+    <p>There’s a shortcut: both branches could output the same constant for every image and get zero prediction error. This is called <b>representation collapse</b>. In <a href="https://arxiv.org/abs/2301.08243">I-JEPA</a>, gradients update the predictor and context encoder. The target encoder follows a moving average of the context encoder’s weights. This asymmetry helps the training recipe avoid collapse.</p>
+    <p><a href="https://arxiv.org/abs/2511.08544">LeJEPA</a> takes a different approach. It rewards agreement across views while checking that the embeddings of different examples spread out like samples from a standard Gaussian. <a href="/talks/4at0EpnYiWY/">Randall Balestriero explains</a> how the test uses random projections.</p>
+
+    <h2>How does a JEPA become a world model?</h2>
+    <p><a href="/#notebook">V-JEPA</a> hides blocks of video across space and time. Filling a gap in an observed video is different from asking what would happen if a robot took a particular action. For that, the predictor also needs the proposed action.</p>
+    <p>In <a href="/#push">Push-T</a>, a robot must push a T-shaped block into a target pose. An action-conditioned model such as <a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a> can predict the next embedding for each candidate push. Repeat over a sequence of pushes, then compare the predicted final embedding with the goal image’s embedding. The <a href="/#cem">cross-entropy method</a> uses the best sequences to choose which ones to try next.</p>
+    <p>One useful check is to change a push slightly. Does the model predict the same change in motion as the simulator? See <a href="/papers/#action-geometry">Vasilev and Nayak’s action geometry experiments</a>.</p>
+
+    <h2>Where to start</h2>
+    <ul>
+      <li><a href="/talks/kYkIdXwW2AE/">Welch Labs, Part 1</a>: why predicting a sharp frame can produce a blur.</li>
+      <li><a href="/talks/v_jDvpEGTIg/">Welch Labs, Part 2</a>: follow the planner from candidate pushes to a final action.</li>
+      <li><a href="/decks/lecun-20260529-zurich.pdf#page=21">Yann LeCun’s Zürich slides, p. 21</a>: compare the two architectures side by side.</li>
+      <li><a href="/papers/">Research papers and code</a>: image and video models, planning, evaluation and representation geometry.</li>
+    </ul>

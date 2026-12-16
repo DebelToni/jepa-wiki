@@ -1,0 +1,68 @@
+[
+  {
+    "id": "q-vCGIQDoPc",
+    "title": "V-JEPA: AI Reasoning from a Non-Generative Architecture",
+    "speaker": "Mahmoud (Mido) Assran",
+    "venue": "The TWIML AI Podcast, episode 677",
+    "year": 2024,
+    "seconds": 2907,
+    "summary": "Assran explains why V-JEPA masks large regions of video across space and time, and why predicting their embeddings can teach a frozen encoder about actions without video labels. He distinguishes the paper's attentive-probe results from the longer-term proposal to use predictors at several timescales for planning under uncertainty.",
+    "chapters": [[170, "From I-JEPA to predicting video features"], [615, "Avoiding representation collapse"], [765, "Masking large regions to prevent local shortcuts"], [1190, "Spacetime patches and the video encoder"], [1455, "Attentive probes for action recognition"], [1710, "Prediction at different horizons and abstraction levels"], [2085, "Using the learned predictor beyond pretraining"], [2595, "Video datasets and scaling bottlenecks"]],
+    "embed": true
+  },
+  {
+    "id": "dUETiG-6TQM",
+    "title": "Intuitive Physics in Video World Models",
+    "speaker": "Quentin Garrido",
+    "venue": "TwelveLabs Multimodal Weekly #87",
+    "year": 2025,
+    "seconds": 3552,
+    "summary": "Garrido tests whether a V-JEPA model trained on ordinary videos assigns higher latent prediction error to scenes that violate physical expectations, such as a ball failing to reappear from behind an occluder. He compares latent prediction with pixel prediction and multimodal language baselines, then shows how performance weakens on the more demanding IntPhys 2 benchmark.",
+    "chapters": [[238, "Which physical intuitions can a video model learn?"], [553, "Masked video pretraining in latent space"], [855, "Measuring surprise on impossible events"], [1072, "Latent prediction versus pixel and language baselines"], [1423, "Effects of training data, objective, and model size"], [1851, "IntPhys 2 and harder matched video pairs"], [2030, "Failures on the harder benchmark"], [2385, "Q&A on interpretation and failure modes"]],
+    "embed": true
+  },
+  {
+    "id": "o8Cexk56oBk",
+    "title": "V-JEPA 2: Video Pretraining to Zero-Shot Robot Planning",
+    "speaker": "Nicolas Ballas",
+    "venue": "alphaXiv AI4Science",
+    "year": 2025,
+    "seconds": 3405,
+    "summary": "Ballas walks through V-JEPA 2's two training stages: learning a video representation without actions, then fitting an action-conditioned predictor on robot trajectories. He explains how the robot repeatedly searches over candidate actions against a goal-image embedding, and discusses results and limitations on grasping and pick-and-place in unseen settings.",
+    "chapters": [[240, "World models and the shortage of action annotations"], [650, "Two-stage V-JEPA 2 recipe"], [905, "Masked latent prediction and collapse"], [1135, "Curating video for action diversity"], [1485, "Evaluating video understanding and anticipation"], [1800, "Action-conditioned training on robot trajectories"], [2025, "Goal-image costs and closed-loop action search"], [2205, "Zero-shot manipulation results and limits"], [2715, "Q&A on training loss and dense features"]],
+    "embed": true
+  },
+  {
+    "id": "7Gyuar7nMz0",
+    "title": "V-JEPA 2 at the Mila World Modeling Workshop",
+    "speaker": "Mahmoud (Mido) Assran",
+    "venue": "Mila World Modeling Workshop, day 1 (final talk)",
+    "year": 2026,
+    "seconds": 31381,
+    "summary": "In the final 27 minutes of the workshop recording, Assran explains how V-JEPA 2 moves from action-free video pretraining to action-conditioned planning on a robot. He uses frozen action-anticipation probes and intuitive-physics tests to assess the pretrained model, then visualizes the latent cost over candidate robot motions.",
+    "chapters": [[29655, "Start of Assran's V-JEPA 2 talk"], [30045, "Training on masked, unlabelled video"], [30405, "Frozen probes for action anticipation"], [30555, "Testing for physical surprise"], [30765, "Visualizing the cost of candidate robot actions"], [31140, "Planning representations and concluding Q&A"]],
+    "embed": true
+  },
+  {
+    "id": "GBd7iuJkW08",
+    "title": "Causal-JEPA and LeWorldModel: From Representation Learning to World Modeling",
+    "speaker": "Hazel Nam and Lucas Maes",
+    "venue": "Stanford CS25: Transformers United, V6",
+    "year": 2026,
+    "seconds": 4263,
+    "summary": "Nam explains how Causal-JEPA masks object slots and learns action-conditioned interactions rather than predicting a flat grid of image patches. Maes then presents LeWorldModel's end-to-end recipe: predict the next observation embedding, use SIGReg to prevent collapse, and search for actions that reach a goal in latent space.",
+    "chapters": [[90, "Two routes to learned latent world models"], [600, "Causal-JEPA and object-centric representations"], [935, "Masking object slots for transition prediction"], [1200, "Conditioning on actions as separate variables"], [1490, "Control comparisons and predictive structure"], [2010, "Maes: LeWorldModel and the collapse problem"], [2430, "SIGReg and Gaussian projections"], [2635, "Testing a world model with online control"], [3090, "Reading physical state from the learned latents"], [3585, "Joint Q&A on robotics and predictive agents"]],
+    "embed": false
+  },
+  {
+    "id": "oWrx791w88M",
+    "title": "Next-Latent Prediction Transformers Learn Compact World Models",
+    "speaker": "Jayden Teoh",
+    "venue": "Deep Learning with Yacine",
+    "year": 2026,
+    "seconds": 7694,
+    "summary": "Teoh presents NextLat, a related approach that keeps next-token training while adding a head to predict later transformer hidden states. He uses Manhattan routing and Path-Star graphs to probe whether the resulting hidden states retain useful information about the past, then compares the objective with JEPA and shows how the same prediction head can draft tokens for speculative decoding.",
+    "chapters": [[285, "Host's overview: auxiliary next-latent prediction"], [1890, "From belief-state transformers to NextLat"], [2400, "The latent transition head and its objective"], [2535, "Stop-gradient and degenerate prediction shortcuts"], [2910, "NextLat versus multi-token training objectives"], [3060, "Reconstructing a Manhattan road network"], [3625, "Path-Star planning and longer graph arms"], [3900, "Why predictive latents resemble belief states"], [4080, "What NextLat shares with JEPA and LeWorldModel"], [4530, "Language-modeling and reasoning benchmarks"], [4750, "Recursive latent drafting for speculative decoding"], [5280, "State tracking and recurrent-model directions"], [5870, "Token grounding versus Gaussian regularization"]],
+    "embed": true
+  }
+]

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /deck-parts/
+
+Sitemap: https://jepa.wiki/sitemap.xml

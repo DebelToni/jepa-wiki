@@ -1,0 +1,32 @@
+"""Build and preview locally. Large or third-party assets stay on jepa.wiki."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import re
+import runpy
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+MEDIA = re.compile(r'/(?:decks/[\w.-]+\.(?:pdf|odp)|demos/[\w-]+\.(?:mp4|webp)|[\w-]+\.(?:jpg|webp)|jepa-wiki\.png)')
+
+
+class Preview(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT / 'public'), **kwargs)
+
+    def send_head(self):
+        path = urlsplit(self.path).path
+        if path == '/slides':
+            self.path = '/slides.html'
+        elif MEDIA.fullmatch(path) and not Path(self.translate_path(path)).is_file():
+            self.send_response(302)
+            self.send_header('Location', 'https://jepa.wiki' + path)
+            self.end_headers()
+            return None
+        return super().send_head()
+
+
+if __name__ == '__main__':
+    runpy.run_path(str(ROOT / 'build.py'))
+    with ThreadingHTTPServer(('127.0.0.1', 8000), Preview) as server:
+        print('Preview: http://127.0.0.1:8000/', flush=True)
+        server.serve_forever()

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEPA research papers: image, video and world models | JEPA.wiki</title>
+  <meta name="description" content="Find JEPA research papers by author or topic, from I-JEPA and V-JEPA 2 to LeJEPA, LeWorldModel and the Platonic Representation Theorem. Includes code and demos.">
+  <link rel="canonical" href="https://jepa.wiki/papers/">
+  <meta property="og:site_name" content="JEPA.wiki">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="JEPA research papers: image, video and world models">
+  <meta property="og:description" content="Search the research catalogue and browse selected papers on representation learning, physical reasoning and planning.">
+  <meta property="og:url" content="https://jepa.wiki/papers/">
+  <meta property="og:image" content="https://jepa.wiki/jepa-wiki.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/globe.png">
+  <link rel="stylesheet" href="/wiki.css">
+  <script defer src="/papers.js"></script>
+</head>
+<body class="index">
+  <header>
+    <a href="/"><img width="230" src="/masthead.svg" alt="JEPA.wiki home"></a>
+    <nav class="site"><a href="/">Home</a> &bull; <a href="/papers/">Papers</a> &bull; <a href="/talks/">Talks</a> &bull; <a href="/slides">Slides</a> &bull; <a href="/#show">Demos</a> &bull; <a href="/#source">Code</a></nav>
+    <h1>JEPA paper index</h1>
+    <form role="search">
+      <label for="q">Find a paper:</label>
+      <input id="q" name="q" type="text" maxlength="500">
+      <button>Search</button>
+      <a href="/papers/">Browse all</a>
+    </form>
+  </header>
+  <main>
+    <h2 id="physics"><img src="/papers.png" alt="">Physics &amp; evaluation</h2>
+    <ul>
+      <li data-id="2611.01815" data-terms="jepa surprise physical physics v-jepa 2 intphys2 physion kubric anton ivanov">
+        <a href="https://arxiv.org/abs/2611.01815">When Does Latent Prediction Error Support Physical Surprise Claims in Video World Models?</a><br>
+        Anton Hristov, Aleksandar Slavov &amp; Vasil Vasilev (2026). In some Kubric scenes, a physically impossible event gives a smaller prediction error than its possible counterpart. The paper separates what a probe can read from what the model itself flags as surprising. <a href="https://3-ml.github.io/jepa-surprise/">Experiments</a> &middot; <a href="https://github.com/3-ml/jepa-surprise">Code</a>
+      </li>
+      <li id="action-geometry" data-terms="lejepa jepa lewm latent geometry gram matrix neurreps">
+        <a href="https://arxiv.org/abs/2610.31716">Does LeWorldModel Preserve Local Action Geometry?</a><br>
+        Vasil Vasilev &amp; Siddharth Nayak (2026). Which small change to an action has the biggest effect? At the smallest scale tested, the model and simulator disagreed on that direction by a median of 36° in Reacher and 42° in OGBench Cube. Larger changes brought their sensitivity estimates closer together.
+      </li>
+      <li><a href="https://arxiv.org/abs/2605.26379">When Does LeJEPA Learn a World Model?</a><br>Klindt, LeCun &amp; Balestriero (2026). Under what conditions does the learned representation recover the hidden state of a dynamical system? <a href="https://jepa.toni.foo/papers/a2f85344-4eef-4d19-a588-f80466b40601/">Catalogue</a></li>
+    </ul>
+    <h2 id="geometry"><img src="/papers.png" alt="">Platonic representations</h2>
+    <ul>
+      <li data-terms="platonic representation theorem randall"><a href="https://arxiv.org/abs/2610.39302">Proving and Improving the Platonic Representation Hypothesis with JEPAs</a><br>Balestriero &amp; LeCun (2026). Two modalities can recover the same geometry up to rotation when their views share a world kernel with a spectral gap. <a href="https://jepa.toni.foo/papers/5cf07936-0124-4583-8273-2ef78a78ef83/">Catalogue</a> &middot; <a href="https://github.com/galilai-group/prh-proof">Code</a></li>
+      <li data-id="2611.16182" data-terms="platonic theorem counterexample"><a href="https://arxiv.org/abs/2611.16182">Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous</a><br>Xin Li (2026). If paired observations always keep the exact same state, the kernel becomes the identity. Which directions should a smaller embedding keep?</li>
+      <li data-id="2611.12137" data-terms="platonic theorem counterexamples lejepa"><a href="https://arxiv.org/abs/2611.12137">Good Views Are Not Enough: Global Counterexamples for Gaussian-Regularized JEPAs</a><br>Anran Xu (2026). In a four-state example, matching a Gaussian distribution rewards keeping differences between observations of the same scene.</li>
+      <li data-id="2611.41696" data-terms="jepa lejepa eeg"><a href="https://arxiv.org/abs/2611.41696">Platonic Reasoning: Open-World Multimodal Reasoning Without Training on Paired Data</a><br>Randall Balestriero &amp; Yann LeCun (2026). Train a text encoder on rewrites, then map a frozen sensor encoder into its space. The reported ten pairs fit the map; separate validation pairs help choose the rewrites. <a href="https://github.com/galilai-group/platonic-reasoning">Code</a> &middot; <a href="https://huggingface.co/spaces/galilai-group/platonic-reasoning">Demo</a></li>
+    </ul>
+    <h2 id="video"><img src="/papers.png" alt="">Images &amp; video</h2>
+    <ul>
+      <li><a href="https://arxiv.org/abs/2301.08243">I-JEPA</a> (2023). How much of a hidden object can you infer from its surroundings? <a href="https://jepa.toni.foo/papers/1746cbf8-f439-4111-bc21-fd0e1af0341e/">Catalogue</a> &middot; <a href="/#show">Decoded examples</a></li>
+      <li><a href="https://arxiv.org/abs/2404.08471">V-JEPA</a> (2024). The predictor gets video with blocks missing. The target encoder sees the entire clip. <a href="https://jepa.toni.foo/papers/65368a87-725a-48a0-aa28-bcb8e0a6c264/">Catalogue</a></li>
+      <li><a href="https://arxiv.org/abs/2511.08544">LeJEPA</a> (2025). SIGReg tests random projections of the embeddings against a Gaussian to prevent collapse. <a href="https://jepa.toni.foo/papers/832c45a8-022e-4f7f-a501-917b6cb367da/">Catalogue</a></li>
+      <li><a href="https://arxiv.org/abs/2608.27395">LeVJEPA: Efficient &amp; Scalable Video Pretraining without the Heuristics</a><br>Kuhn et al. (2026). A shared encoder aligns local and global views of a clip. Dropping patch tokens cuts the work per view. <a href="https://jepa.toni.foo/papers/891e5c44-74ca-46f0-9b4b-1817bf5a49ad/">Catalogue</a></li>
+      <li data-id="2612.06223" data-terms="video jepa andy zeyi liu haoran sun yagiz devre lukas kuhn michael li lucas maes lucas baker randall balestriero john sous"><a href="https://arxiv.org/abs/2612.06223">Scaling Laws for End-to-End LeVJEPA Pretraining: Compute- and Data-Efficient Representation Learning</a><br>Liu et al. (2026). Six encoder sizes, up to 170,000 hours of video. How much does revisiting a video segment buy compared with seeing a fresh one?</li>
+    </ul>
+    <h2 id="planning"><img src="/papers.png" alt="">Planning &amp; control</h2>
+    <ul>
+      <li><a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a> (2022). LeCun’s proposal for an agent that predicts the consequences of candidate actions at several time scales.</li>
+      <li><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a> (2025). Train on videos first, then add a predictor conditioned on robot actions. <a href="https://jepa.toni.foo/papers/0668a437-55f2-4212-99d8-de7044c02616/">Catalogue</a></li>
+      <li><a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a> (2026). Learn from recorded actions and images, then search for a push that gets the T to its goal. <a href="https://jepa.toni.foo/papers/0a136e3c-716a-4c8c-870c-97a9e16d8ab6/">Catalogue</a> &middot; <a href="/#cem">Watch the planner</a></li>
+      <li><a href="https://arxiv.org/abs/2610.06805">H-JEPA</a> (2026). A slow model proposes subgoals for a fast one to reach. <a href="https://jepa.toni.foo/papers/e2227858-d08b-4405-9bd0-647a720d8376/">Catalogue</a></li>
+      <li><a href="https://arxiv.org/abs/2611.24778">Counterfactual World Models: JEPAs That Reason About “What If”</a><br>Randall Balestriero, Yann LeCun &amp; Kerda Varaku (2026). Carry the error from one observed outcome over to other candidate actions. This works best when the hidden disturbance affects the actions similarly. <a href="/#boat">Boat example</a></li>
+    </ul>
+    <section id="results">
+      <h2><a href="https://jepa.toni.foo/">Research catalogue</a></h2>
+      <ol></ol>
+      <p role="status"></p>
+      <button hidden>More papers</button>
+    </section>
+  </main>
+  <footer><a href="/what-is-jepa/">What is JEPA?</a> &bull; <a href="/">Back to JEPA.wiki</a> &bull; <a href="mailto:contact@jepa.wiki">contact@jepa.wiki</a></footer>
+</body>
+</html>

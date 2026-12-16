@@ -1,0 +1,349 @@
+{
+  "size": 6291456,
+  "files": {
+    "lecun-2020-nyu-007-ebm-01.pdf": [
+      3459485,
+      "b0334a4fb2d17c1818b1d816f9d6b583e13e07fd63a8f3781994ae6087e5da1a"
+    ],
+    "lecun-2020-nyu-008-ebm-02.pdf": [
+      4587315,
+      "8397758a21aa98e70e616812cda4b5adddb424cd98147ee4d8f75bb9ff13cc37"
+    ],
+    "lecun-2020-nyu-009-ebm-03.pdf": [
+      36628865,
+      "1a3cf49d2dfa361404736017381a92a8c77d1eaff6bee8080fc18e99f52b6912"
+    ],
+    "lecun-2020-nyu-011-ebm-04.pdf": [
+      2434611,
+      "096f25363cda5f912e910ca1a3711766e967f1f689c1e1b765ffeb41965ce972"
+    ],
+    "lecun-2020-nyu-014-structpred.pdf": [
+      1653443,
+      "be9422d912dbd5a4414c47c8d393ebea0757f95b989a3bf086df48f7da555484"
+    ],
+    "lecun-20200209-aaai.pdf": [
+      33006775,
+      "a6d20d35804464dd689e262cd6e0059b1bd28be0ad0f3ef755620824f73f6270"
+    ],
+    "lecun-20200215-iit-gandhinagar.pdf": [
+      88994585,
+      "eeb181a1dba664f447734ac76def509b0772272e9e28f555067b252431aca992"
+    ],
+    "lecun-20200430-iclr-keynote.pdf": [
+      3050506,
+      "0187d9ce5f48a86ca77783122f1c89aa55cb532024d9e62a8398bccae3e8fcc5"
+    ],
+    "lecun-20200603-icra-keynote.pdf": [
+      122067134,
+      "da98ec620d19e8ba72cd7a5be7be2f47e14ac0fd3c263330b2366ea1078fbe95"
+    ],
+    "lecun-20200619-cvpr-deep-vision.pdf": [
+      31620427,
+      "af111271e1a6d84df0b7499977199e61fedc4a93670bcab16bfa473a9bdb0e69"
+    ],
+    "lecun-20200624-siam-mds.pdf": [
+      35342052,
+      "7179e10be9cf10ce8c3ee34a1a45faed26119988e66a3fafcd2fda9fe0cb4cc5"
+    ],
+    "lecun-20201010-ai-and-brain-science-tokyo.pdf": [
+      3754991,
+      "8027a1abcb17b3a3a4b3dc8c1eb793de5bfead5270fd7b5d56ec2a078f11c70c"
+    ],
+    "lecun-20201014-leti-cea.pdf": [
+      53567506,
+      "96d4bc6b6237f7dbc023a9c5c089a4c623e9dea921c4fd26099674c3b7925d0c"
+    ],
+    "lecun-20201027-att.pdf": [
+      12970171,
+      "b7efe8e965906b6893d1cd3a98174f7a5983e27a4b95d9a996797eadbcc2ca04"
+    ],
+    "lecun-20201101-samsung-ai-forum.pdf": [
+      4168046,
+      "eeecbd782814d46676edaea6aa8242bc9cf6d063d46b4dca15262e1cc28711f3"
+    ],
+    "lecun-20201111-indonesia-ai-summit.pdf": [
+      11659276,
+      "6dbbd6ca60f51ad3567ba0d5136e1bd307fb85a4a07b47057e158602b47e1fe4"
+    ],
+    "lecun-20201112-naisys.pdf": [
+      4335020,
+      "d2810cbe7c13d916d37d089fadac3028e258a1aa296cf5f238ad078752dfd8f6"
+    ],
+    "lecun-2021-nyu-005-ebm-01.pdf": [
+      2307159,
+      "2fe26093e2f562e64fb0bdb4f2efca2676da259db5a503294dff1cb190abf1c6"
+    ],
+    "lecun-2021-nyu-006-ebm-02.pdf": [
+      2862815,
+      "008bedcdbd12ced54ac0515a7a984cfa3827029fd4a1ebcf02dc78014e7ef262"
+    ],
+    "lecun-2021-nyu-007-ebm-03.pdf": [
+      30913664,
+      "0cf4193801d8af4cc25301507583dbf9fb6f929fd5771a8c10f3678bb6322250"
+    ],
+    "lecun-2021-nyu-008-ssl-01.pdf": [
+      2932330,
+      "db5379750120d4f6672de2b9464f34fd4cc3431201cf1739d760f978652f3fa7"
+    ],
+    "lecun-2021-nyu-009-reasoning-memory.pdf": [
+      31446009,
+      "27e5b13a131cfbd931aed197a383faf0ccd5c2882b6b77c37900f0ddb775975e"
+    ],
+    "lecun-20210413-nvidia-gtc.pdf": [
+      5391462,
+      "bba1f0fb8a21ce49f8a7aa045eb7af95ef85dbcb37ff8f209ffa8767ae4c2d07"
+    ],
+    "lecun-20210506-iclr-ebm-workshop.pdf": [
+      5230301,
+      "6111ec44d6f223a83824736f983e2f65778687c419ff02505c60120e63840567"
+    ],
+    "lecun-20210510-fr-de-ml-symposium.pdf": [
+      3537354,
+      "8217e84b68a03aa64a6667bc499f79875b186be6ab187948ee79ff5f8941f009"
+    ],
+    "lecun-20210518-harvard.pdf": [
+      35764684,
+      "da2ca8503030bc209291335223f70c90deb911e626e6ca612dec93e9f2f66680"
+    ],
+    "lecun-20210707-paiss-ssl-ebm.pdf": [
+      34630117,
+      "099358c9278f14075d411eaa443ea9700ba68942b83e2fe59b846131d205db60"
+    ],
+    "lecun-20220222-baidu.pdf": [
+      63102453,
+      "a975ff16504de68e02125fb259c67ad52d8ef5d6c027a6f60a40e3ef4aa1cf45"
+    ],
+    "lecun-20220329-linkedin.pdf": [
+      63365113,
+      "8a6d5aa77c9681bc099869afcd43ba7b46ab39576e52c8429b2fc4b2cc17600a"
+    ],
+    "lecun-20220401-iaifi.pdf": [
+      34629764,
+      "619e850fa666f70d80a1627408311f5ff6c194b7ff2c3a48a4399491d85b4be5"
+    ],
+    "lecun-20220415-waicf.pdf": [
+      143421534,
+      "3a4159e3ce305c9ff7bc72548951affda55de3431b5f41497be50ee59d834a8d"
+    ],
+    "lecun-20220427-msri.pdf": [
+      143963204,
+      "4e9c9a447fcbd6b3f5e69c63afabb7d1c8eae254c2f3e3061f1552ac014d3f61"
+    ],
+    "lecun-20220608-flatiron.pdf": [
+      148348750,
+      "24e748b99e21d299dd1dc6cd67896e4c8a0737fce5a5e5d3b95019306a8f6786"
+    ],
+    "lecun-20220720-leshouches-01.pdf": [
+      143218455,
+      "67787017caea09fb80c28c9723fedad1838f562db6f742f538b3b11f591a4ec9"
+    ],
+    "lecun-20220720-leshouches-02.pdf": [
+      3959908,
+      "7b0970081863f4bcdd88b001b062b8554d12a15a3457e476a7544cc9788405d9"
+    ],
+    "lecun-20220720-leshouches-03.pdf": [
+      6492025,
+      "d6c6ef1182033ec0b0cbe91ba779afaac290bdcdef9c39dc1ece34bcecdc5fb8"
+    ],
+    "lecun-20220927-berkeley.pdf": [
+      35317696,
+      "d955b1357a263d625c61eaaf1b92176c4c134672dd957b4ac5fa484e1c290fa6"
+    ],
+    "lecun-20221026-asturias.pdf": [
+      115090675,
+      "82f38f6f301bc4683653bcee740d6db96c0481db75a1dae63ebfe9b7ccb3ae04"
+    ],
+    "lecun-20230207-academie.pdf": [
+      170317244,
+      "b3cc18843ab2f02219b2f367aa02194714ef9263e43d93e7f4ed84df56412c47"
+    ],
+    "lecun-20230215-afosr.pdf": [
+      37931920,
+      "910c48541e66882e6ce7bbefd25eb65018339ad9547f8161be4628137fa686d4"
+    ],
+    "lecun-20230322-barbados.pdf": [
+      35680705,
+      "9f3d4449a20913f7e6c26d1d8f79df365d9f0dd94162448b89b9238f92fec3fb"
+    ],
+    "lecun-20230324-nyuphil.pdf": [
+      32028857,
+      "54c3e03fab528a66280dac66e2eddc0bfe2d3aa5f0c410963e8ad8170a87f953"
+    ],
+    "lecun-20230420-ircam.pdf": [
+      43082881,
+      "4c456be78980c43694701a1d57098b9605fb79777b730a6c351a9ae7d663f974"
+    ],
+    "lecun-20230421-ihes.pdf": [
+      34285272,
+      "748d0f1dc1601b37c1f5810b45630a5ae61814b8a2b555c6c9281cebaac04d03"
+    ],
+    "lecun-20230424-santa-fe-institute.pdf": [
+      34556060,
+      "09e34ad03ad3a39055d46cc43b8bc6a7c5511b6f1f3e4277cd1fbde175092193"
+    ],
+    "lecun-20230524-northeastern.pdf": [
+      34762469,
+      "a1ebe71b6e70c31f16c26015a6ec5d64b0981d04700a157fc7eef097628ec7ee"
+    ],
+    "lecun-20230721-mit.pdf": [
+      35050846,
+      "cef17fd33671dfc8bff2a63020bc68beaf8bec0f88925d6692f1414d38e80b18"
+    ],
+    "lecun-20230907-unesco.pdf": [
+      117448235,
+      "ac314a91df72270c61a2fe7fec8fd5da07c5ab123ce830b0be823c4c230e0253"
+    ],
+    "lecun-20230929-munich.pdf": [
+      149969130,
+      "27b2070a23165a864ee1ef6a59f5c0287acc8883c30c0a795ae3cd8180068393"
+    ],
+    "lecun-20231002-napoli.pdf": [
+      152389697,
+      "599fdf30f304f01d3eb6953a6e6011e7a5068dd5ad387528e2d1661080fd2a88"
+    ],
+    "lecun-20231019-nyu-cilvr.pdf": [
+      47838436,
+      "28966f3ea8ccb498310cbf887f04ff6cac145ebf9e523651f0ddd52994bc38fd"
+    ],
+    "lecun-20240124-uw-lyttle.pdf": [
+      47777196,
+      "93c037d4b5f073f4e87262c73a79634639ca36100867960801e60d98960b1cbb"
+    ],
+    "lecun-20240209-cdf.pdf": [
+      49138902,
+      "7de4d0253c0727f78f60f7fcdbdd76ef666dac9e4d2198ad0de447575c1c80c1"
+    ],
+    "lecun-20240216-mbzuai.pdf": [
+      47168050,
+      "77edbd724a263f252d5611deb8b51036282f2dde29f90cdb9c6d3b859451b370"
+    ],
+    "lecun-20240219-nyuad.pdf": [
+      47945643,
+      "0021ac615e4689d80861459d81cd75d0c88304dc27b8bcea7c4cb14c7ef83433"
+    ],
+    "lecun-20240223-aaai.pdf": [
+      47929684,
+      "21b68d76809b8fb3861538de6e8d4b854f51b0a1da514287e907d3dabba205f3"
+    ],
+    "lecun-20240226-marrakech.pdf": [
+      47853745,
+      "0234c83e87bc2f347280ebd10d0296a20db2fc7eb4d3453ed816859b4badb742"
+    ],
+    "lecun-20240328-harvard.pdf": [
+      48694802,
+      "658f27d3ed8c3181f6e54cd7fe317ba74f62dafc4748b269cec4e780957de77d"
+    ],
+    "lecun-20240903-cma-cgm.pdf": [
+      3322492,
+      "7412b84bc6ed3e2b46219f329bda238abc7b06e747d47a94eff87f3682f11a49"
+    ],
+    "lecun-20240910-hudson-forum.pdf": [
+      32868180,
+      "c02e9073a4c4f64388e00f7c6a4010d4d33fd2cb30d6082dd8aa7d4f8af0c866"
+    ],
+    "lecun-20241018-columbia.pdf": [
+      37854868,
+      "67893e87b8127b0222ebd9780e4c6d07492cdcf632e0a6b6506bf773bc59399e"
+    ],
+    "lecun-20250109-jmm-gibbs.pdf": [
+      81144160,
+      "ce81b1faf1f6d20c488d98b8ef454604545438306415aaab4a15181134881b82"
+    ],
+    "lecun-20250303-duke.pdf": [
+      80444029,
+      "ce8c2f92aa38144a5e0f42268a722c2019e3f5cd911a57969e3ceef6b9561ad9"
+    ],
+    "lecun-20250409-agent-rep-learning-workshop.odp": [
+      115945683,
+      "56b0bc0f2e1c79bd37152fb19392ae92799917977a19f79965e9f6451cac2361"
+    ],
+    "lecun-20250409-agent-rep-learning-workshop.pdf": [
+      80334648,
+      "531514bcb02b3f4f45d2a5f8f3f2d9e1bcc244363975ae34930362401efbaaa0"
+    ],
+    "lecun-20250416-ai-physics-jhu.pdf": [
+      81747814,
+      "8486d7905c767ae81ecb1cd3de01c1b43bb5e6241738b71421e03756c0c1d335"
+    ],
+    "lecun-20250427-nus120.pdf": [
+      82212872,
+      "73511a195ff0d9f806b053945ca91ac6839fd0a349350506bceac8b7f0399a03"
+    ],
+    "lecun-20250429-flatiron-ssl.pdf": [
+      37028517,
+      "9993a92dc528c70376e43346536916164a38c3a02b84d9a8bfbe2ad8849b3cc2"
+    ],
+    "lecun-20250430-flatiron-science.pdf": [
+      38192676,
+      "8d871cda41d9413d14e4fc50ec0a4582e16a7ac568b06b83c7de4e3465d3d233"
+    ],
+    "lecun-20250603-irisa50.pdf": [
+      83217690,
+      "2178dce5fa89f9b6c8ae9e7eee87e018c176117fd1c7e8cd72ca69d9f2fe457f"
+    ],
+    "lecun-20250904-paiss.pdf": [
+      87704301,
+      "0f982929612bff39bf55af721e86536d70c58aee8e89d862bda9a9db8d08bf20"
+    ],
+    "lecun-20250910-nyucds.pdf": [
+      87678213,
+      "6ff803c82833ea7c161797f678215c2045f967f24f16418a65d6634ccf410ac3"
+    ],
+    "lecun-20250916-harvard-geometry.pdf": [
+      85471609,
+      "d0fe65289f340033876894572568a52b482b40e4922edc98b0e320eef01d012f"
+    ],
+    "lecun-20251210-nyu-physics.pdf": [
+      83588035,
+      "da6c87d71790812c116121ebe46e53f6fdac47bddb459008b522c7ea159cc39c"
+    ],
+    "lecun-20260126-machines-can-think.pdf": [
+      79843367,
+      "4f421da7a9e36a5d1eb1a43353d3eb2b4f7c3e67ad13356d125d363dfc7b865c"
+    ],
+    "lecun-20260204-world-model-workshop.pdf": [
+      84111936,
+      "ad04a5529656dc9b3cd8b4b696a0eab1b0a42f0ca6ff1aa9a63eac9914f1474e"
+    ],
+    "lecun-20260401-brown-lemley.pdf": [
+      4636661,
+      "fcdd62fdcd69d33f78fcd8e35796aa1dfd7aa8e9e55c6bc080f83658f6364b4a"
+    ],
+    "lecun-20260407-princeton-orfe.pdf": [
+      5640417,
+      "147750fd903fad23f34538c870971aa12252da778712d02b19a9731b852c044b"
+    ],
+    "lecun-20260414-al-khwarizhmi.pdf": [
+      5640431,
+      "1933b46b9393e92189adf578eeed9f151089630de2a7ac95306ac3f41567503b"
+    ],
+    "lecun-20260520-icha-nashville.pdf": [
+      6033193,
+      "f0dd177cfc1006d59edce6d3f65a15df7fae848f50d6099d320f64f108ce4373"
+    ],
+    "lecun-20260528-ascona.pdf": [
+      6212650,
+      "2876d5880d064840554c4d4586dec2e05302536a5654c3fe30488666928a3715"
+    ],
+    "lecun-20260529-zurich.pdf": [
+      7244287,
+      "b824940571df8b261cc720cf48b6eceba25e7f906066056576513f2c693b25b9"
+    ],
+    "lecun-20260619-prairie-wm-hackathon.pdf": [
+      7244113,
+      "bc5ae87f59c82df4d4a271a4eb5eb89763316f101be53015d8f3d2e7223d53a2"
+    ],
+    "lecun-20260911-eccv-keynote.pdf": [
+      8556578,
+      "a7df00905710f7f7dbc181d6633f804d2356c2441d3602cc87087c399d1fcfbf"
+    ],
+    "lecun-20261012-iiac-tokyo.pdf": [
+      8921901,
+      "30ad94a967497a2cdea6e47d5e19dd1c28196b8b8fb7629978ef951a841ae96a"
+    ],
+    "lecun-20261029-dartmouth-aiat70.pdf": [
+      8926018,
+      "9c7f142d8f98955ce974e1c72f8d9f97e2186a1aa1e5cdb38a2cbabf68702547"
+    ]
+  }
+}

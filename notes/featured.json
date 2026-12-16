@@ -1,0 +1,38 @@
+[
+  {
+    "id":"kYkIdXwW2AE", "speaker":"Welch Labs", "venue":"Yann LeCun’s $1B Bet Against LLMs", "year":2026, "seconds":2245, "embed":true,
+    "title":"Intro to JEPA, Part 1: Learning without labels",
+    "summary":"Why does a model trained to predict a perfectly sharp video frame produce a blur? Welch Labs follows that puzzle from pixel prediction to Siamese networks, then shows why two encoders can agree on everything and still learn nothing. Barlow Twins and DINO give two different ways out.",
+    "chapters":[[0,"LeCun’s bet on world models"],[257,"How much can a machine learn without labels?"],[480,"Why predictions turn blurry"],[810,"What if the target isn’t a picture?"],[916,"Two views, two branches: Siamese networks"],[1073,"The constant answer and representation collapse"],[1194,"Barlow Twins and redundant features"],[1642,"How DINO trains a student and a teacher"],[1738,"Adding a predictor: from joint embeddings to JEPA"],[2049,"What would count as success?"]]
+  },
+  {
+    "id":"v_jDvpEGTIg", "speaker":"Welch Labs", "venue":"Yann LeCun’s $1B Bet Against LLMs", "year":2026, "seconds":2457, "embed":true,
+    "title":"Intro to JEPA, Part 2: Planning with world models",
+    "summary":"A robot can push a T-shaped block in hundreds of ways. Welch Labs follows one batch of candidate pushes through LeWorldModel, scores them against a goal image and shows how the best 30 shape the next batch. The last section asks how far ahead that search can plan.",
+    "chapters":[[0,"The problem with choosing the next action"],[150,"V-JEPA and masked video"],[498,"VL-JEPA: predicting a language embedding"],[845,"Vision-language-action models"],[1034,"LeCun’s objection to direct action prediction"],[1362,"LeWorldModel and the Push-T task"],[1640,"Cross-entropy method (CEM): sample, score and refit"],[1775,"What the planner sees in latent space"],[1821,"Where the VLA still wins"],[1841,"Hierarchical JEPA and longer plans"],[2095,"Comparing the approaches"],[2157,"Where JEPA could go next"]]
+  },
+  {
+    "id":"72Xj8k5WQX4", "speaker":"Yann LeCun", "venue":"ETH Zürich", "year":2026, "seconds":3534, "embed":true,
+    "title":"World Models: Enabling the Next AI Revolution", "deck":"lecun-20260529-zurich.pdf",
+    "summary":"Planning a trip to the airport doesn’t require planning every muscle contraction. LeCun uses that gap to motivate models that operate at different time scales. He then walks through a concrete training problem: how random one-dimensional projections can reveal a collapsed representation.",
+    "chapters":[[0,"Learning from experience"],[480,"What babies learn by dropping toys"],[826,"Why search can spend more computation on a hard problem"],[1115,"Model predictive control"],[1141,"The airport example: hierarchical planning"],[1310,"Learning from corrupted inputs"],[1510,"JEPA: which details can a prediction leave out?"],[1695,"Why the encoder can collapse"],[1910,"Energy functions for many possible answers"],[2280,"How physicists choose a level of abstraction"],[2570,"LeJEPA and SIGReg: testing Gaussianity with random projections"],[2998,"DINO as a visual encoder"],[3119,"V-JEPA and the disappearing object"],[3340,"Questions about learning a control objective"]]
+  },
+  {
+    "id":"yUmDRxV0krg", "speaker":"Yann LeCun", "venue":"Harvard CMSA", "year":2025, "seconds":4117, "embed":true,
+    "title":"Self-Supervised Learning, JEPA, World Models, and the Future of AI", "deck":"lecun-20250916-harvard-geometry.pdf",
+    "summary":"To predict Jupiter’s orbit, you can discard nearly everything about its surface. LeCun asks what the equivalent simplification looks like for video. He connects the geometry of an energy function to representation collapse, then shows how a robot can plan with a visual encoder.",
+    "chapters":[[0,"Geometry of Machine Learning lecture"],[180,"What current systems still struggle to learn"],[530,"How infants learn intuitive physics"],[884,"Inference by energy minimization"],[1410,"Action-conditioned video prediction"],[1780,"Joint embeddings and the orbit of Jupiter"],[2140,"Optimizing a sequence of imagined actions"],[2475,"Plans at several time scales"],[2820,"How the energy surface collapses"],[3285,"DINO and self-supervised recognition"],[3404,"DINO-WM: planning from images"],[3680,"I-JEPA and masked image patches"],[3733,"V-JEPA, physical surprise and robot actions"],[3870,"Regularizing the geometry of the embeddings"]]
+  },
+  {
+    "id":"5t1vTLU7s40", "speaker":"Yann LeCun", "venue":"Lex Fridman Podcast #416", "year":2024, "seconds":10037, "embed":true,
+    "title":"JEPA, the limits of language models and open source",
+    "summary":"Fridman presses LeCun on whether language alone could teach a machine how the physical world works. Their exchange on video prediction leads to a comparison of DINO, I-JEPA and V-JEPA. Later they turn to inference by optimization, open models and the difficulty of household robotics.",
+    "chapters":[[0,"Opening exchange"],[550,"What is missing from language models?"],[1247,"Bilingualism and thought"],[1479,"Uncertainty in video prediction"],[1919,"Joint-Embedding Predictive Architecture"],[2108,"JEPA and language models"],[2664,"DINO and I-JEPA"],[2744,"What changes with V-JEPA?"],[3075,"Hierarchy and planning"],[3453,"Autoregressive generation"],[4379,"Why models hallucinate"],[4703,"Can inference itself do the reasoning?"],[5755,"Where reinforcement learning fits"],[6641,"The case for open source"],[7489,"Llama 3"],[7873,"General intelligence"],[9344,"Humanoid robots"]]
+  },
+  {
+    "id":"xIn-Czj1g2Q", "speaker":"Yann LeCun", "venue":"NYU Deep Learning", "year":2021, "seconds":6691, "embed":true,
+    "title":"Joint Embeddings and Latent-Variable Energy-Based Models", "deck":"lecun-2021-nyu-005-ebm-01.pdf",
+    "summary":"This lecture predates JEPA. LeCun builds a score for how well two observations fit together, even when one input has several valid outputs. He works through latent variables, free energy and the failure mode that makes every pair look compatible.",
+    "chapters":[[0,"Many valid outputs for one input"],[480,"Energy as a compatibility score"],[720,"Implicit functions and inference"],[1190,"From energies to probabilities"],[1499,"Joint embedding architectures"],[1725,"Latent variables for ambiguous predictions"],[2100,"Handwriting and segmentation"],[2360,"Free energy: minimizing versus integrating"],[3110,"K-means as an energy model"],[3475,"How to shape the energy landscape"],[3840,"The likelihood gradient"],[4315,"Monte Carlo sampling"],[5030,"Contrastive loss and margins"],[5510,"What makes joint embeddings collapse?"],[5750,"Denoising autoencoders"],[6475,"Which training methods require negatives?"]]
+  }
+]
