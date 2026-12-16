@@ -104,7 +104,7 @@ iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; b
 #show h2, #source h2 { display: inline-flex; margin: 12px 0; vertical-align: middle; }
 #source { text-align: center; }
 #source p { margin: 0; }
-#source .contribute { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px; margin-bottom: 12px; }
+#source .contribute { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px; margin-bottom: 12px; text-wrap: balance; }
 nav { display: inline-block; margin-left: 18px; font-weight: bold; line-height: 1.65; }
 nav.site { display: block; margin: 4px 0 9px; line-height: 1.4; }
 nav.site a { margin: 0 5px; }
