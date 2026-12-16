@@ -7,18 +7,21 @@ python3 build.py     # validate the data and rebuild generated pages offline
 python3 preview.py   # rebuild and serve http://127.0.0.1:8000/
 ```
 
-Restart the preview after changing build inputs. Images, videos and decks not in Git load from jepa.wiki. Paper search also queries the [public research catalogue](https://jepa.toni.foo/llms.txt). The catalogue backend is a separate project.
+Restart the preview after changing build inputs. Missing media, paper details and API requests go to the live site. The preview does not run Worker code. For local routing and rendering tests use Node 22+ and `node --test tests/*.test.mjs`. The [agent guide](https://jepa.wiki/llms.txt) documents the public API; the [catalogue backend](https://github.com/DebelToni/JEPA-research-landscape) is a separate project.
 
 ## Where to edit
 
 | Change | Source |
 | --- | --- |
-| Paper | `public/papers/index.html`: add a list item to the relevant section. Put the paper URL first, then authors, year and a specific result or question. `data-terms` adds search synonyms. |
+| Reading list | `public/papers/index.html`: use the `/papers/{work_id}/` link from `/api/search?q=ARXIV_ID` first, then authors, year, a specific result or question and the original source. `data-terms` adds editorial search synonyms. |
+| Catalogue and topics | `public/papers.js`, `public/topics.js`, `public/topics/index.html`, `public/catalogue.css`. Use same-origin paths. Keep editorial ranking out of the API. |
+| Paper details | `paper.mjs` renders public JSON, with `public/paper.css`. Escape all record text, validate outgoing URLs, and handle metadata-only records. |
+| API and downloads | `developers.html`, `methodology.html`, `data.html` are built by `build.py`. `decks.js` delegates allowlisted research routes to `catalogue.mjs`. Never forward visitor credentials or cache mutable API results. |
 | Talk | `notes/*.json`: follow `notes/featured.json`. Use a unique YouTube ID, integer duration in seconds and increasing `[second, topic]` chapters. For embeddable recordings add the upload date (`YYYY-MM-DD`) to `upload-dates.json`. |
 | Slides | `slides.csv` maps events to the hosted files in `decks.json`. For a new deck, open an issue with its official source, date and event so a maintainer can verify and stage it. |
 | Explainer | `guide.html` is the article body. `build.py` wraps it and renders talks, slides and the sitemap. |
 | Home and demos | `public/index.html`, `public/wiki.js`, `public/wiki.css`. Keep the flat directory layout, native links and mobile widths. |
-| Search and playback | `public/papers.js`, `public/talks.js`, `public/watch.js`. |
+| Talk search and playback | `public/talks.js`, `public/watch.js`. |
 
 ## Before a PR
 

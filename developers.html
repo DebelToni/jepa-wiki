@@ -1,0 +1,31 @@
+    <aside class="offer" aria-label="Free public API">
+      <img src="/computer.png" alt="" width="64" height="64">
+      <div><strong>FREE!</strong><br><b>No account. No API key. No credit card.</b><br>Shipping &amp; handling: two packets and a handshake.</div>
+      <img src="/disk.png" alt="" width="64" height="64">
+    </aside>
+    <h2><img src="/tape.png" alt="">Just tell your agent</h2>
+    <blockquote id="prompt">Read <a href="/llms.txt">https://jepa.wiki/llms.txt</a> and use the JEPA.wiki API to find papers on robot planning. Compare their findings, cite the original sources and flag missing evidence.</blockquote>
+    <p class="copy"><button hidden type="button" id="copy">Copy prompt</button> <a href="/openapi.json">OpenAPI 3.1</a> <a href="/api">API index</a> <a href="/data/">Download everything</a></p>
+    <h2><img src="/computer.png" alt="">Try a query</h2>
+    <form action="/api/search" method="get">
+      <label for="q">Search:</label><input id="q" name="q" aria-label="Research query" value="world models" maxlength="500">
+      <input type="hidden" name="limit" value="5"><button>Get JSON</button>
+    </form>
+    <p>Every example below is a working GET request. Start with a title, DOI or arXiv ID. Follow <code>links.api</code> for a paper and <code>next</code> for another page.</p>
+    <dl>
+      <dt>Find papers with code links</dt>
+      <dd><a href="/api/search?q=JEPA&amp;has_code=true&amp;limit=5">/api/search?q=JEPA&amp;has_code=true&amp;limit=5</a></dd>
+      <dt>Search the experiments themselves</dt>
+      <dd><a href="/api/findings?q=planning&amp;limit=3">/api/findings?q=planning&amp;limit=3</a></dd>
+      <dt>Get only the fields you need, for up to 30 papers</dt>
+      <dd><a href="/api/papers?ids=832c45a8-022e-4f7f-a501-917b6cb367da,0a136e3c-716a-4c8c-870c-97a9e16d8ab6&amp;fields=title,arxiv_id,version,resources,extraction.summary">LeJEPA and LeWorldModel: identifiers, resources and summaries</a></dd>
+      <dt>Follow observed citations</dt>
+      <dd><a href="/api/papers/1746cbf8-f439-4111-bc21-fd0e1af0341e/citations?direction=incoming">Papers citing I-JEPA</a></dd>
+      <dt>Browse by topic or contribution</dt>
+      <dd><a href="/api/taxonomy">Topic tree</a> &bull; <a href="/api/facets">Available filters</a> &bull; <a href="/api/search?contribution=core_advance&amp;limit=5">Potential core advances</a></dd>
+      <dt>Keep a local copy up to date</dt>
+      <dd><a href="/api/changes">Available snapshots</a> &bull; <code>/api/changes?since=YOUR_SNAPSHOT_ID</code></dd>
+    </dl>
+    <h2><img src="/papers.png" alt="">Read the fine print</h2>
+    <p>Read-only access. No daily quota. Download the <a href="/data/papers.jsonl">full collection</a> for large jobs. Respect <code>Retry-After</code> on 429 or 503. If a pinned request returns 409, restart on the new snapshot.</p>
+    <p>AI annotations can be wrong or incomplete. Check the <a href="/methodology/">methodology</a> and original papers before citing a result. An arXiv ID and version are enough to request the PDF or TeX directly from arXiv when available.</p>

@@ -1,9 +1,12 @@
 import decks from './decks.json';
+import { catalogue } from './catalogue.mjs';
 
-// Static files are served first. Only the original slide downloads need assembly.
+// Static assets are served first. Unmatched paths go to the catalogue or slide handler.
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const response = await catalogue(request, url, ctx);
+    if (response) return response;
     const name = url.pathname.match(/^\/decks\/(lecun-[a-z0-9-]+\.(?:pdf|odp))$/)?.[1];
     if (!name || !decks.files[name]) return new Response('Not found', {status: 404});
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});

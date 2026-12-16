@@ -3,7 +3,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
 import runpy
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 MEDIA = re.compile(r'/(?:decks/[\w.-]+\.(?:pdf|odp)|demos/[\w-]+\.(?:mp4|webp)|[\w-]+\.(?:jpg|webp)|jepa-wiki\.png)')
@@ -17,9 +17,14 @@ class Preview(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == '/slides':
             self.path = '/slides.html'
-        elif MEDIA.fullmatch(path) and not Path(self.translate_path(path)).is_file():
+        elif (MEDIA.fullmatch(path) and not Path(self.translate_path(path)).is_file()
+              or re.fullmatch(r'/papers/[0-9a-f-]{36}/?', path)
+              or path in ('/llms.txt', '/openapi.json', '/papers.xml', '/api')
+              or path.startswith(('/api/', '/data/')) and path != '/data/'):
             self.send_response(302)
-            self.send_header('Location', 'https://jepa.wiki' + path)
+            query = urlsplit(self.path).query
+            target = 'https://jepa.wiki' + quote(path, safe='/%-._')
+            self.send_header('Location', target + ('?' + query if query else ''))
             self.end_headers()
             return None
         return super().send_head()

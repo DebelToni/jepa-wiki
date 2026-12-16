@@ -21,7 +21,7 @@ nav = (public / 'index.html').read_text().split('<nav class="site">')[1].split('
 
 
 origin = 'https://jepa.wiki'
-urls = ['/', '/papers/']
+urls = ['/', '/papers/', '/topics/']
 uploads = json.loads((root / 'upload-dates.json').read_text())
 
 
@@ -105,6 +105,14 @@ page('slides.html', 'Yann LeCun’s Slides', '\n'.join(slides),
 page('what-is-jepa/index.html', 'What is JEPA?', (root / 'guide.html').read_text().rstrip(),
      'How does a Joint-Embedding Predictive Architecture learn? Follow a masked stopwatch through I-JEPA, then see how an action-conditioned world model plans a push.',
      headline='What is JEPA? From image features to world models', style='guide')
+
+
+page('developers/index.html', 'The JEPA.wiki API', (root / 'developers.html').read_text().rstrip(),
+     'Free public JEPA research API. Point your agent at llms.txt or search papers, findings and citations with no API key.', 'developers')
+page('data/index.html', 'Download the catalogue', (root / 'data.html').read_text().rstrip(),
+     'Download the JEPA research catalogue, findings, numerical results, topics and citation edges as JSON or JSONL.')
+page('methodology/index.html', 'How the catalogue works', (root / 'methodology.html').read_text().rstrip(),
+     'How JEPA.wiki discovers papers, identifies versions and reports AI-extracted evidence, contribution reviews and limitations.')
 
 
 def clock(seconds):

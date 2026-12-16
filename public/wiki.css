@@ -122,6 +122,20 @@ figcaption { font-size: 16px; }
 #photos figcaption a { white-space: nowrap; }
 #observation { font-style: italic; margin: 6px auto; }
 footer { margin-top: 14px; padding-top: 10px; font-size: 15px; }
+.developers .offer { background: #21005d; color: white; border: 5px ridge #b6a8ff; display: flex; align-items: center; justify-content: space-evenly; text-align: center; padding: 10px 4px 16px; font-size: 18px; line-height: 1.4; }
+.offer img { image-rendering: pixelated; width: clamp(32px, 8vw, 64px); height: auto; }
+.offer strong { display: inline-block; font: bold italic clamp(42px, 9vw, 72px)/1.1 Arial, sans-serif; color: #ffff23; text-shadow: 3px 3px #fb126c, 5px 5px black; transform: rotate(-4deg); margin: 0 0 6px; }
+.offer strong::before, .offer strong::after { content: '✦'; font-size: .55em; color: #38ffff; vertical-align: middle; margin: 0 .4em; }
+.developers blockquote { margin: 10px 0; padding: 10px 14px; background: #fffdd8; border: 2px inset #ddd; font: 16px/1.45 monospace; overflow-wrap: anywhere; }
+.developers .copy { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.developers dt { font-weight: bold; margin-top: 12px; }
+.developers dd { margin: 3px 0 0 21px; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .developers .offer { font-size: 16px; }
+  .offer img { display: none; }
+  .developers .copy { justify-content: center; }
+  .developers dd { margin-left: 0; }
+}
 @media (max-width: 680px) {
   body { margin-top: 8px; padding: 0 12px; }
   header p, .index h1 { font-size: clamp(10px, 2.85vw, 14px); letter-spacing: .04em; margin: 6px 0 11px; }
