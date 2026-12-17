@@ -81,7 +81,7 @@ function paperSources(paper) {
   if (arxiv && list(paper.extraction?.evidence).some(e => str(e?.source_url).split('#', 1)[0] === htmlUrl)) all.push([htmlUrl, 'HTML on arXiv']);
   if (doi) all.push([doiUrl, `DOI: ${doi}`]);
   if (!all.length && source) all.push([source, 'Source record']);
-  return {arxiv, source, doiUrl, all};
+  return {arxiv, version, doi, source, doiUrl, all};
 }
 
 function evidenceIndex(extraction) {
@@ -207,6 +207,32 @@ function citationNeighbors(citations, id) {
   return rows.some(Boolean) ? `<p class="paper-context">Links between indexed papers.</p><div class="paper-citations">${rows.join('')}</div>${next}` : '<p>No citation links in the catalogue.</p>';
 }
 
+function paperSchema(paper, source, canonical, title, description) {
+  const authors = list(paper.authors).map(clean).filter(Boolean);
+  const topics = list(paper.topics).map(clean).filter(Boolean);
+  const identifiers = [source.arxiv && `arXiv:${source.arxiv}${source.version}`, source.doi && `doi:${source.doi}`].filter(Boolean);
+  const published = str(paper.published);
+  const data = {
+    '@context': 'https://schema.org', '@type': 'WebPage', url: canonical, name: title, description,
+    isPartOf: {'@id': `${site}/#website`},
+    breadcrumb: {'@type': 'BreadcrumbList', itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Papers', item: `${site}/papers/`},
+      {'@type': 'ListItem', position: 2, name: title, item: canonical},
+    ]},
+    mainEntity: {
+      '@type': 'ScholarlyArticle', headline: title, name: title,
+      url: source.source || undefined,
+      sameAs: source.arxiv && source.doiUrl || undefined,
+      identifier: identifiers.length ? identifiers : undefined,
+      author: authors.length ? authors.map(name => ({'@type': 'Person', name})) : undefined,
+      datePublished: /^\d{4}(?:-\d\d-\d\d(?:T\d\d:\d\d:\d\dZ)?)?$/.test(published) ? published : undefined,
+      keywords: topics.length ? topics : undefined,
+    },
+  };
+  // JSON-LD is raw script text: prevent record values from closing the element.
+  return JSON.stringify(data).replaceAll('<', '\\u003c');
+}
+
 export function renderPaper(detail, citations) {
   const paper = detail?.paper;
   if (!uuid.test(paper?.work_id)) throw new TypeError('Expected a public paper detail record with a work UUID');
@@ -244,6 +270,14 @@ export function renderPaper(detail, citations) {
   <title>${esc(title)} | JEPA.wiki</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${canonical}">
+  <meta property="og:site_name" content="JEPA.wiki">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:image" content="${site}/jepa-wiki.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${paperSchema(paper, source, canonical, title, description)}</script>
   <link rel="icon" href="/globe.png">
   <link rel="stylesheet" href="/wiki.css">
   <link rel="stylesheet" href="/paper.css">

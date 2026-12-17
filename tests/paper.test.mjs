@@ -28,9 +28,30 @@ test('native shell and canonical, versioned arXiv and DOI links for metadata-onl
   assert.doesNotMatch(html, /HTML on arXiv/);
   assert.match(html, /No citation links in the catalogue/);
   assert.match(html, /<summary>Cite this paper<\/summary>/);
-  assert.doesNotMatch(html, /<script|arxiv\.org\/abs\/2511\.08544v1|id="findings"/);
+  assert.doesNotMatch(html, /<script(?! type="application\/ld\+json">)|arxiv\.org\/abs\/2511\.08544v1|id="findings"/);
   assert.match(render({arxiv_id: 'chao-dyn/9706028', version: null}), /arxiv\.org\/abs\/chao-dyn\/9706028/);
   assert.match(render({arxiv_id: null, doi: null, url: 'https://openreview.net/forum?id=BZ5a1r-kVsf'}), /href="https:\/\/openreview\.net\/forum\?id=BZ5a1r-kVsf"/);
+});
+
+test('JSON-LD separates the wiki page from the original publication and keeps markup inert', () => {
+  const title = '"</script><script>alert(1)</script> & <tag>';
+  const html = render({title, authors: [title], extraction: {summary: 'A wiki annotation.'}});
+  assert.equal(html.match(/<script\b/gi).length, 1);
+  assert.equal(html.match(/<\/script>/gi).length, 1);
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(data.url, `https://jepa.wiki/papers/${id}/`);
+  assert.equal(data.breadcrumb.itemListElement[1].item, data.url);
+  assert.equal(data.description, 'A wiki annotation.');
+  const article = data.mainEntity;
+  assert.equal(article['@type'], 'ScholarlyArticle');
+  assert.equal(article.headline, title);
+  assert.deepEqual(article.author, [{'@type': 'Person', name: title}]);
+  assert.equal(article.datePublished, detail.paper.published);
+  assert.equal(article.url, 'https://arxiv.org/abs/2511.08544v3');
+  assert.equal(article.sameAs, 'https://doi.org/10.1234/has(1)');
+  assert.deepEqual(article.identifier, ['arXiv:2511.08544v3', 'doi:10.1234/has(1)']);
+  assert.ok(!JSON.stringify(article).includes('wiki annotation'));
+  assert.doesNotMatch(render({arxiv_id: null, doi: null, url: 'https://secret.local/file', published: 'unknown'}), /secret\.local|datePublished/);
 });
 
 test('annotations distinguish findings, reported numbers, limitations, and independent AI review', () => {

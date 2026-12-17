@@ -31,8 +31,23 @@ def page(path, title, body, description, script='', *, headline=None, video=None
     url = origin + route
     headline = headline or title
     image = video['thumbnailUrl'] if video else origin + '/jepa-wiki.png'
-    data = video or {'@type': 'WebPage' if style == 'guide' or script == 'watch' else 'CollectionPage',
-                     'name': headline, 'description': description}
+    data = {'@type': 'CollectionPage' if route in ('/slides', '/talks/') else 'WebPage',
+            'name': headline, 'description': description, 'isPartOf': {'@id': origin + '/#website'}}
+    if script == 'watch':
+        data['breadcrumb'] = {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Talks', 'item': origin + '/talks/'},
+            {'@type': 'ListItem', 'position': 2, 'name': title, 'item': url}]}
+        if video:
+            data['mainEntity'] = {**video, 'url': url}
+    elif route == '/data/':
+        data['mainEntity'] = {
+            '@type': 'Dataset', '@id': url + '#catalogue', 'url': url,
+            'name': 'JEPA research landscape', 'description': description,
+            'creator': {'@type': 'Person', 'name': 'Anton Hristov'},
+            'distribution': [{'@type': 'DataDownload', 'contentUrl': url + filename, 'encodingFormat': fmt}
+                             for filename, fmt in [('catalog.json', 'application/json'), ('papers.jsonl', 'JSONL')]]}
+    elif route in ('/what-is-jepa/', '/developers/', '/methodology/'):
+        data['mainEntity'] = {'@type': 'TechArticle', 'headline': headline, 'description': description, 'url': url}
     schema = json.dumps({'@context': 'https://schema.org', 'url': url, **data}, ensure_ascii=False).replace('<', r'\u003c')
     output = public / path
     output.parent.mkdir(exist_ok=True, parents=True)
