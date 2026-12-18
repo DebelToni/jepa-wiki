@@ -8,7 +8,26 @@
 .slide img { display:block; width:100%; height:auto; }
 .slide figcaption { margin-top:15px; font-size:16px; text-wrap:balance; }
 .slide figcaption a { white-space:nowrap; }
+#signatures { max-width:415px; }
+#twins { max-width:610px; }
 #architecture { max-width:620px; }
+#landscapes { text-align:center; }
+#change-motion { accent-color:var(--purple); vertical-align:middle; margin:0 6px 0 0; }
+#change-motion + label { font-size:16px; color:var(--purple); cursor:pointer; padding:8px 0; }
+.landscape-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:12px; color:#b52020; font:600 clamp(13px,3.55vw,19px)/1.4 Arial,sans-serif; }
+.landscape-strip img { aspect-ratio:4/3; object-fit:contain; }
+#landscapes .landscape-still, #change-motion + label span:last-child, #change-motion:checked ~ .landscape-strip { display:none; }
+#landscapes #change-motion:checked ~ .landscape-still { display:block; }
+@media (prefers-reduced-motion:reduce) {
+  #change-motion + label span:first-child, .landscape-strip, #landscapes #change-motion:checked ~ .landscape-still { display:none; }
+  #landscapes .landscape-still { display:block; }
+  #change-motion + label span:last-child { display:inline; }
+  #change-motion:checked ~ .landscape-strip { display:grid; }
+}
+@media print {
+  #landscapes :is(input,label,.landscape-strip) { display:none !important; }
+  #landscapes .landscape-still { display:block !important; }
+}
 .pair-titles { display:grid; grid-template-columns:repeat(2,1fr); margin:0 0 7px; color:var(--purple); font-size:clamp(16px,3.8vw,22px); text-align:center; line-height:1.15; align-items:end; }
 #energy { max-width:440px; }
 #hierarchy { max-width:760px; }
@@ -17,6 +36,10 @@
   .sky img { width:39%; }
   .sky svg { font-size:30px; }
   .slide { margin-block:24px; }
-  .slide>a { margin-inline:-7px; }
+  .slide>a, .landscape-strip { margin-inline:-7px; }
   .slide figcaption { margin-top:9px; }
+  #landscapes figcaption a { white-space:normal; }
+}
+@media (max-width:355px) {
+  .landscape-strip { font-size:12px; }
 }

@@ -6,7 +6,7 @@ import runpy
 from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
-MEDIA = re.compile(r'/(?:decks/[\w.-]+\.(?:pdf|odp)|demos/[\w-]+\.(?:mp4|webp)|[\w-]+\.(?:jpg|webp)|jepa-wiki\.png)')
+MEDIA = re.compile(r'/(?:decks/[\w.-]+\.(?:pdf|odp)|demos/[\w-]+\.(?:mp4|webp|gif)|[\w-]+\.(?:jpg|webp)|jepa-wiki\.png)')
 
 
 class Preview(SimpleHTTPRequestHandler):

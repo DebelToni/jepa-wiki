@@ -1,12 +1,12 @@
 <section id="train">
-<h2>Why put a predictor in the middle?</h2>
+<h2>From agreement to prediction</h2>
 <p>In his Harvard lecture, LeCun shows three ways to relate a pair of observations. Watch what happens to the path from the left encoder to the red box.</p>
 <figure class="slide" id="family">
   <a href="/lecun-predictors.webp"><img src="/lecun-predictors.webp" width="2175" height="807" alt="Three architectures: directly compare the embeddings, transform one with a predictor before comparison, or give the predictor an extra latent variable z."></a>
   <figcaption>Yann LeCun, <a href="/decks/lecun-20250916-harvard-geometry.pdf#page=29">Harvard CMSA, slide 29</a> · <a href="/talks/yUmDRxV0krg/?t=2698">Watch at 44:58</a></figcaption>
 </figure>
-<p><b>Left: make the descriptions agree.</b> This is useful for two views of the same object. But pull today’s and next year’s descriptions of Jupiter together and we reward the encoder for ignoring how far the planet moved.</p>
-<p><b>Middle: make the change predictable.</b> Now the two descriptions can be very different. The predictor has to take one to the other. An embedding that tracks position can be useful precisely because its change follows a rule.</p>
+<p><b>Left: make the descriptions agree.</b> This is the joint embedding setup we saw with Barlow Twins. Its training objective also checks for redundancy across the batch.</p>
+<p><b>Middle: make the change predictable.</b> The predictor learns to transform the first embedding into the second. It can learn orbital motion without asking the encoder to treat two different positions as identical.</p>
 <p><b>Right: allow several predictions.</b> The extra input <i>z</i> lets the predictor offer different answers for the same context. We’ll need that when we get to the fork in the road.</p>
 <h3>What counts as the same answer?</h3>
 <p>A scoreboard shows the result of a match between Red and Blue. “Red won” and “Blue lost” share no words. They report the same result. Replacing just one word in “Red won” gives “Red lost” and reverses the result.</p>

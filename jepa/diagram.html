@@ -27,9 +27,39 @@
 <p>For the first question, we can throw away every storm on Jupiter. In a simple two-body model, given the masses and the law of gravity, all we need is Jupiter’s position and velocity relative to the Sun. For the second question, we just threw away the subject.</p>
 <p>In <a href="/talks/yUmDRxV0krg/?t=1780">Yann LeCun’s Harvard lecture</a>, physics gives us both a <b>representation</b> of the planet, its position and velocity, and a <b>predictor</b>, the equations that tell us how those quantities evolve.</p>
 <p>In deep learning, we rarely know in advance which variables will make the problem simple. The bet behind JEPA is that the pressure to predict can help us discover them.</p>
-<nav id="index" aria-label="Contents"><a href="#anatomy">Architecture</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#direction">Hierarchy</a></nav>
+<nav id="index" aria-label="Contents"><a href="#siamese">Siamese networks</a><a href="#barlow">Barlow Twins</a><a href="#anatomy">JEPA</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#direction">Hierarchy</a></nav>
+<section id="siamese">
+<h2>How do you learn a description?</h2>
+<p>In 1993, a team at Bell Labs had a very specific problem. They wanted to verify a signature using a description small enough to fit on the magnetic strip of a credit card. The budget was <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=1">80 bytes</a>.</p>
+<figure class="slide" id="signatures">
+  <a href="/bell-siamese.webp"><img src="/bell-siamese.webp" width="1284" height="1254" alt="Two signatures pass through matching networks. Their feature vectors meet at a distance measure at the top."></a>
+  <figcaption><a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=4">Bromley et al., Fig. 1</a> · <a href="/talks/kYkIdXwW2AE/?t=916">Welch Labs, 15:16</a></figcaption>
+</figure>
+<p>Read from the bottom. A tablet recorded how the pen moved. Run the same neural network twice, once on a reference signature and once on a new attempt. Each pass produces a short list of numbers, an <b>embedding</b>. Compare the two lists at the top.</p>
+<p>The two towers share every weight. That’s what <b>Siamese</b> means here. When training changes how the network reads one signature, it changes how it reads the other one too.</p>
+<p>For two genuine signatures from one person, train the network to make the embeddings similar. For a genuine signature and a forgery, train it to make them different. Nobody has to specify which entry should record the speed of a stroke. The comparisons teach the network which clues to keep.</p>
+<h3>Take away the forgeries</h3>
+<p>Why not train only on genuine pairs? Now a network that returns the same list for every signature gets a perfect score. It would also accept every forgery. This is <b>collapse</b>.</p>
+<p>The Bell Labs team had examples of what should disagree. Can we learn useful features without supplying those pairs?</p>
+</section>
+<section id="barlow">
+<h2>Barlow Twins: compare the columns</h2>
+<p>Take a batch of photographs. Make two independently distorted views of each one, for instance by changing the crop and colors. Run both sets through the same network. We know which views belong together without anyone labeling the photographs.</p>
+<p>Write the embeddings of the first views as a table, one photograph per row and one feature per column. Do the same for the second views, keeping the photos in the same order.</p>
+<p>We could compare two <em>rows</em>: did both views of this photo get similar embeddings? <a href="/talks/kYkIdXwW2AE/?t=1194">Barlow Twins</a> compares <em>columns</em>: does this feature respond to the same photos in both views?</p>
+<figure class="slide" id="twins">
+  <a href="/barlow-twins.webp"><img loading="lazy" src="/barlow-twins.webp" width="1044" height="573" alt="Two batches of distorted views go through the same encoder and projector. Compare their feature correlations to a target with a black diagonal and white everywhere else."></a>
+  <figcaption><a href="https://arxiv.org/pdf/2103.03230v3#page=1">Zbontar et al., Fig. 1</a> · <a href="/talks/kYkIdXwW2AE/?t=1269">Welch Labs, 21:09</a></figcaption>
+</figure>
+<p>In the paper’s diagram, the two blue branches share weights. The encoder extracts features. A second network called a <em>projector</em> turns them into the lists used for training.</p>
+<p>Look at the two little squares on the right. The first is a grid of correlations. Each row picks a feature from the top branch, each column a feature from the bottom branch. A cell asks whether the two features rise and fall together across the batch. The second square is the target.</p>
+<p><b>On the diagonal,</b> we’re comparing a feature with itself across views. If it responds strongly to the first photo and weakly to the second, we want that pattern to survive the distortions. The target correlation is one. A constant output has no variation to match.</p>
+<p><b>Off the diagonal,</b> we’re comparing different features. If every feature copies the first, the diagonal looks great, but the entire embedding only tells us one thing. So the target here is zero. This discourages linear redundancy without guaranteeing that the features are independent.</p>
+<p>Did anything useful survive? The authors discarded the projector, froze the encoder and trained a linear classifier on its features using labeled examples. It identified the correct ImageNet class on <a href="https://arxiv.org/pdf/2103.03230v3#page=4">73.2% of validation images</a>.</p>
+<p>Now go back to Jupiter. Agreement makes sense for two views of the same instant. Ask for agreement a year apart and we reward the encoder for ignoring how far the planet moved. We want the two descriptions to differ, <em>but in a predictable way</em>.</p>
+</section>
 <section id="anatomy">
-<h2>Follow the arrow out of <i>y</i></h2>
+<h2>What does a JEPA predict?</h2>
 <p>At ETH Zürich, LeCun puts two models side by side. Give both the same training example. Let <i>x</i> be a short series of telescope observations, long enough to show motion. Let <i>y</i> be the observations a year later. The extra input <i>a</i> is for a known action, which we can leave out for now.</p>
 <figure class="slide" id="architecture">
   <div class="pair-titles"><b>Generative prediction</b><b>JEPA</b></div>
@@ -37,7 +67,7 @@
   <figcaption>Yann LeCun, <a href="/decks/lecun-20260529-zurich.pdf#page=21">ETH Zürich, slide 21</a> · <a href="/talks/72Xj8k5WQX4/?t=1510">Watch at 25:10</a></figcaption>
 </figure>
 <p><b>On the left,</b> the purple arrow takes <i>y</i> straight into the red box. That box grades the prediction against the observation itself. If the observations are photographs, the target includes every swirl in the clouds.</p>
-<p><b>On the right,</b> there’s one extra arch, <i>Enc(y)</i>. It turns the observation into a list of numbers called an <em>embedding</em>. The red box now grades the prediction against that list. Whatever the encoder leaves out, the predictor doesn’t have to get right.</p>
+<p><b>On the right,</b> there’s one extra arch, <i>Enc(y)</i>. It turns the observation into the target embedding. The red box now grades the prediction against that list. Whatever the encoder leaves out, the predictor doesn’t have to get right.</p>
 <p>Now trace the other path in the JEPA. Start at <i>x</i>. The first encoder produces <i>s<sub>x</sub></i>, a description of the current state. The green predictor takes that description and guesses what the second encoder will report a year later. The little squiggle over a symbol marks a guess.</p>
 <p>Where the paths meet, <i>D</i> measures the discrepancy between the guess and the actual target embedding, <i>s<sub>y</sub></i>. During training we adjust the networks to reduce this error across many pairs. At prediction time we can run the green predictor without knowing <i>y</i>.</p>
 <p>In this example, the encoder could treat two views of Jupiter with different clouds but the same orbital state as equivalent. That would make the motion easier to predict. It could also ignore the planet’s position. We’ll see why training needs more than a small prediction error.</p>

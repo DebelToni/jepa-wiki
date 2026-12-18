@@ -1,13 +1,20 @@
 <section id="gaussian">
-<h2>How to get zero error and learn nothing</h2>
-<p>Give every observation the same embedding. Make the predictor always output that embedding. Now every prediction is perfect, and a car taking the wrong road looks as good as one taking the right road.</p>
-<p>This is <b>representation collapse</b>. It reveals the tension at the heart of the problem. We want descriptions that are easy to predict, but also rich enough to distinguish different situations.</p>
+<h2>What collapse looks like</h2>
+<p>With only genuine pairs, the signature verifier could cheat by always returning the same list. Adding a predictor doesn’t close that loophole. If the encoder and predictor always return the same constant, every pair gets zero error.</p>
+<p>Here’s the same problem in the language of energy. The blue dots are observed pairs. The height of the surface is the energy the model assigns to a pair. Watch what happens <em>away</em> from the blue dots.</p>
 <figure class="slide" id="landscapes">
-  <a href="/lecun-collapse.webp"><img loading="lazy" src="/lecun-collapse.webp" width="2070" height="612" alt="Three surfaces show collapse, contrastive learning with negative examples, and regularization that restricts the low-energy region."></a>
-  <figcaption>Yann LeCun, <a href="/decks/lecun-20260529-zurich.pdf#page=26">ETH Zürich, slide 26</a> · <a href="/talks/72Xj8k5WQX4/?t=2047">Watch at 34:07</a></figcaption>
+  <input type="checkbox" id="change-motion"><label for="change-motion"><span>Show still image</span><span>Play animations</span></label>
+  <div class="landscape-strip">
+    <div><b>Collapse</b><img loading="lazy" src="/demos/energy-collapse.gif" width="242" height="171" alt="The whole surface flattens, including areas far from the blue dots."></div>
+    <div><b>Contrastive</b><img loading="lazy" src="/demos/energy-contrastive.gif" width="320" height="240" alt="Green negative examples push up the surface away from the blue dots."></div>
+    <div><b>Regularized</b><img loading="lazy" src="/demos/energy-regularized.gif" width="242" height="171" alt="The low-energy valley bends to follow the blue dots without negative examples."></div>
+  </div>
+  <img class="landscape-still" loading="lazy" src="/lecun-collapse.webp" width="2070" height="612" alt="Three surfaces show collapse, contrastive learning with negative examples, and regularization that restricts the low-energy region.">
+  <figcaption>Yann LeCun, <a href="/decks/lecun-20250409-agent-rep-learning-workshop.odp">original GIFs, slide 37 (ODP, 111 MiB)</a> · <a href="/decks/lecun-20260529-zurich.pdf#page=26">ETH slide 26</a> · <a href="/talks/72Xj8k5WQX4/?t=2047">Watch at 34:07</a></figcaption>
 </figure>
-<p>Look at the blue dots in all three pictures. We want low energy there. The issue is what happens <em>between</em> the dots and away from them.</p>
-<p><b>Left:</b> the whole surface can sink together. <b>Middle:</b> contrastive learning introduces mismatched pairs, the green dots, and pushes their energy up relative to the blue dots. <b>Right:</b> regularization constrains the model so it can’t give everything low energy. One way to do that is to keep the embeddings spread out.</p>
+<p><b>Left:</b> the whole surface flattens. Nothing distinguishes a plausible pair from an absurd one.</p>
+<p><b>Middle:</b> contrastive learning pushes up the energy of mismatched pairs, the green dots. They play the role of the forgeries.</p>
+<p><b>Right:</b> regularization limits how much of the surface can stay low. Barlow Twins gives us one way to constrain the embeddings without negative pairs. Can we go further than checking correlations?</p>
 <h3>Can you spot the missing dimension?</h3>
 <p>The <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal LeJEPA recipe</a> uses the direct agreement idea on the left of <a href="#family">Harvard slide 29</a>. Apply the same network to several views of each example and pull their embeddings toward their average. There’s no learned predictor in this recipe. The <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">original definition</a> allows this limiting case.</p>
 <p>What keeps every group from landing at the same point? Across different examples, LeJEPA checks the spread in many directions.</p>
@@ -16,6 +23,7 @@
 <figure id="scope" aria-label="Project 240 example embeddings onto a rotating line">
 <!-- slices -->
 </figure>
+<p>Try <b>Ring</b>. Now the two features have zero correlation and the same variance. Yet the histogram has two horns. Matching correlations alone doesn’t determine the shape of the cloud.</p>
 <p>Switch to <b>Normal</b> and turn the line. The bell shape survives. That’s the target of <a href="https://arxiv.org/pdf/2511.08544v3#page=11">Sketched Isotropic Gaussian Regularization</a> (SIGReg). Training penalizes departures from that shape along randomly sampled directions.</p>
 <h3>What a healthy cloud can hide</h3>
 <p>A unique watermark repeated across every view of each example could give us excellent agreement and plenty of variety. The model could ignore everything underneath it.</p>
