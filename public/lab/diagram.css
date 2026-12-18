@@ -1,26 +1,22 @@
-:where(figure:not(#scope)) svg { width:100%; display:block; text-anchor:middle; font:23px Georgia,'Times New Roman',serif; }
+.lectures { font-size:17px; font-style:italic; color:#4f435f; text-align:center; text-wrap:balance; margin-top:12px; }
 #orbit { max-width:850px; margin:24px auto 31px; }
 .sky { display:flex; align-items:center; background:black; padding:4px 2.5%; }
 .sky img { width:44%; height:auto; }
-.sky svg { min-width:0; flex:1; text-anchor:start; fill:white; }
-#orbit svg { text-anchor:start; font:italic 25px Georgia,serif; }
-.context { color:#512183; }
-.outcome { color:var(--teal); }
-.forecast { color:#954200; }
-.drawing { max-width:620px; }
-.drawing svg { fill:currentColor; }
-#architecture svg { padding:12px 0; }
-#architecture .label { font-weight:bold; }
-#architecture .variable { font:italic 32px Georgia,serif; }
-#architecture .note { font-style:italic; font-size:20px; }
-.wires { fill:none; stroke:#322347; stroke-width:2.2; marker-end:url(#ink); }
-.answers { max-width:580px; }
-.answers svg { fill:var(--ink); font-style:italic; }
-#fork svg { background:#221837; fill:white; }
+.sky svg { display:block; min-width:0; flex:1; fill:white; font:italic 25px Georgia,serif; }
+.slide { max-width:800px; margin:34px auto; scroll-margin-top:20px; }
+.slide>a { display:block; cursor:zoom-in; }
+.slide img { display:block; width:100%; height:auto; }
+.slide figcaption { margin-top:15px; font-size:16px; text-wrap:balance; }
+.slide figcaption a { white-space:nowrap; }
+#architecture { max-width:620px; }
+.pair-titles { display:grid; grid-template-columns:repeat(2,1fr); margin:0 0 7px; color:var(--purple); font-size:clamp(16px,3.8vw,22px); text-align:center; line-height:1.15; align-items:end; }
+#energy { max-width:440px; }
+#hierarchy { max-width:760px; }
 @media (max-width:580px) {
-  .sky, .drawing svg, #fork svg, .answers svg { margin-inline:calc(-1 * var(--edge)); }
-  figure:not(#scope):not(#orbit) svg { width:calc(100% + 2 * var(--edge)); }
-  .sky { padding-inline:1%; }
+  .sky { margin-inline:calc(-1 * var(--edge)); padding-inline:1%; }
   .sky img { width:39%; }
-  #orbit svg { font-size:30px; }
+  .sky svg { font-size:30px; }
+  .slide { margin-block:24px; }
+  .slide>a { margin-inline:-7px; }
+  .slide figcaption { margin-top:9px; }
 }

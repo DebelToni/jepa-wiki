@@ -2,9 +2,14 @@
 <h2>How to get zero error and learn nothing</h2>
 <p>Give every observation the same embedding. Make the predictor always output that embedding. Now every prediction is perfect, and a car taking the wrong road looks as good as one taking the right road.</p>
 <p>This is <b>representation collapse</b>. It reveals the tension at the heart of the problem. We want descriptions that are easy to predict, but also rich enough to distinguish different situations.</p>
-<p>One approach is contrastive learning. A matching pair should score better than mismatched pairs. A constant embedding can’t win that contest. Another approach is to directly encourage the embeddings of different examples to spread out.</p>
+<figure class="slide" id="landscapes">
+  <a href="/lecun-collapse.webp"><img loading="lazy" src="/lecun-collapse.webp" width="2070" height="612" alt="Three surfaces show collapse, contrastive learning with negative examples, and regularization that restricts the low-energy region."></a>
+  <figcaption>Yann LeCun, <a href="/decks/lecun-20260529-zurich.pdf#page=26">ETH Zürich, slide 26</a> · <a href="/talks/72Xj8k5WQX4/?t=2047">Watch at 34:07</a></figcaption>
+</figure>
+<p>Look at the blue dots in all three pictures. We want low energy there. The issue is what happens <em>between</em> the dots and away from them.</p>
+<p><b>Left:</b> the whole surface can sink together. <b>Middle:</b> contrastive learning introduces mismatched pairs, the green dots, and pushes their energy up relative to the blue dots. <b>Right:</b> regularization constrains the model so it can’t give everything low energy. One way to do that is to keep the embeddings spread out.</p>
 <h3>Can you spot the missing dimension?</h3>
-<p>The <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal LeJEPA recipe</a> is a particularly simple case. Apply the same network to several views of each example. Each view is supposed to predict the same thing: the group’s average embedding. So we can skip the learned predictor and pull the views directly toward their average. The <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">original definition</a> allows this limiting case.</p>
+<p>The <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal LeJEPA recipe</a> uses the direct agreement idea on the left of <a href="#family">Harvard slide 29</a>. Apply the same network to several views of each example and pull their embeddings toward their average. There’s no learned predictor in this recipe. The <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">original definition</a> allows this limiting case.</p>
 <p>What keeps every group from landing at the same point? Across different examples, LeJEPA checks the spread in many directions.</p>
 <p>Each dot below represents one example with two features. The yellow line is a measuring stick. Project each dot onto it and count where the dots land. At first the bars follow the pink bell curve quite closely.</p>
 <p>Choose <b>−45°</b>. Every dot lands in the same place. We used the very same number for both features. Either looks healthy on its own, but the second tells us nothing new.</p>

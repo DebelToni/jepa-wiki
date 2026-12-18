@@ -4,34 +4,15 @@
   <cite>Yann LeCun, <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=19">A Path Towards Autonomous Machine Intelligence</a>, 2022</cite>
 </blockquote>
 <p>A car approaches a fork. Predicting its path doesn’t require predicting the texture of the pavement. But the driver’s choice of road might be just as hard to predict, and it matters enormously.</p>
-<figure id="fork">
-  <svg viewBox="0 0 550 246" role="img" aria-label="Two plausible routes lead to distinct destinations. An average of the endpoints falls off the road.">
-    <defs>
-      <path id="road" d="M275 256V206C275 118 155 139 103 20M275 206C275 118 395 139 447 20"/>
-      <marker id="route-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#ffe09a"/></marker>
-    </defs>
-    <g fill="none">
-      <use href="#road" stroke="#6e6085" stroke-width="58"/>
-      <use href="#road" stroke="#392d50" stroke-width="54"/>
-      <g stroke="#ffe09a" stroke-width="3" stroke-dasharray="6 6" marker-end="url(#route-tip)">
-        <path d="M275 225V206C275 118 155 139 103 20"/>
-        <path d="M275 206C275 118 395 139 447 20"/>
-      </g>
-      <path d="M137 30H413" stroke="#c6b7dd" stroke-dasharray="2 5" stroke-width="1.7"/>
-      <path d="M267 22L283 38M267 38L283 22" stroke="#ffabc1" stroke-width="4"/>
-    </g>
-    <text x="275" y="68" fill="#ffabc1">Average position</text>
-    <text x="65" y="110">Left</text><text x="480" y="110">Right</text>
-    <g transform="translate(275 211)">
-      <path d="M-12 -20Q0-25 12-20V20Q0 24-12 20Z" fill="#91e8d5"/>
-      <path d="M-10-12Q0-16 10-12L7-5H-7ZM-8 9H8L10 15H-10Z" fill="#221837"/>
-    </g>
-  </svg>
-  <figcaption>With equally likely turns, the single point that minimizes average squared position error falls between the roads. The car never goes there.</figcaption>
-</figure>
 <p><b>Ignore a difference.</b> Map two versions of the same turn on different pavement to the same target embedding. This is <em>invariance</em>. It lets one prediction cover many observations.</p>
-<p><b>Preserve a difference.</b> Give the predictor an extra input, usually called <i>z</i>. For the same approach to the fork, one setting could predict a left turn, another a right turn. The predictions stay distinct. This is the latent-variable version of JEPA in <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=24">the original proposal</a>.</p>
-<p><b>Before the turn</b>, we can try different values of <i>z</i> to explore possible futures. We don’t get to look up which one will happen.</p>
-<p><b>After the turn</b>, we can ask: <em>did any of the predictions fit?</em> Compare the observed embedding to each prediction and keep the smallest error. LeCun calls this compatibility score an <b>energy</b>. Two different destinations can both have low energy. That alone says nothing about which is more probable.</p>
-<p>There’s a catch. If <i>z</i> can carry the whole answer, the predictor can ignore the approaching car. A good score would tell us nothing. That’s why the proposal limits how much information this extra input can supply. Many implementations omit it altogether.</p>
+<p><b>Preserve a difference.</b> Use the extra input <i>z</i> from the <a href="#family">third diagram</a>. For the same approach to the fork, one setting could predict a left turn, another a right turn. The predictions stay distinct. Averaging the two positions could put the car between the roads.</p>
+<p>Before the turn, we can try different values of <i>z</i> to explore possible futures. After the turn we can ask: <em>did any of the predictions fit?</em> Compare the observed embedding to each prediction and keep the smallest error. In <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=24">LeCun’s formulation</a> this gives a compatibility score called an <b>energy</b>.</p>
+<h3>How to read an energy landscape</h3>
+<p>Each black dot is an observed pair. Think of the contours as a topographic map. The dots lie in a winding valley where the energy is low.</p>
+<figure class="slide" id="energy">
+  <a href="/lecun-energy.webp"><img loading="lazy" src="/lecun-energy.webp" width="999" height="732" alt="A contour plot of energy over x and y. The leftmost red vertical line crosses three separate sections of the low-energy valley."></a>
+  <figcaption>Yann LeCun, <a href="/decks/lecun-20250916-harvard-geometry.pdf#page=32">Harvard CMSA, slide 32</a> · <a href="/talks/yUmDRxV0krg/?t=2745">Watch at 45:45</a></figcaption>
+</figure>
+<p>Follow the leftmost red line from the bottom up. You’re holding <i>x</i> fixed and trying different values of <i>y</i>. You cross the valley <em>three times</em>. One input has three distinct regions of compatible answers. Their low energy alone doesn’t tell us how probable each answer is.</p>
+<p>There’s a catch. If <i>z</i> can carry the whole answer, the predictor can ignore the approaching car. It could explain any destination after the fact. That’s why the proposal limits how much information this extra input can supply. Many implementations omit it altogether.</p>
 </section>

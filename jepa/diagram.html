@@ -25,59 +25,21 @@
 </figure>
 <p><b>Where will Jupiter be a year from now? What will its clouds look like?</b></p>
 <p>For the first question, we can throw away every storm on Jupiter. In a simple two-body model, given the masses and the law of gravity, all we need is Jupiter’s position and velocity relative to the Sun. For the second question, we just threw away the subject.</p>
-<p>In <a href="/talks/yUmDRxV0krg/?t=1780">Yann LeCun’s example</a>, physics gives us both a <b>representation</b> of the planet, its position and velocity, and a <b>predictor</b>, the equations that tell us how those quantities evolve.</p>
+<p>In <a href="/talks/yUmDRxV0krg/?t=1780">Yann LeCun’s Harvard lecture</a>, physics gives us both a <b>representation</b> of the planet, its position and velocity, and a <b>predictor</b>, the equations that tell us how those quantities evolve.</p>
 <p>In deep learning, we rarely know in advance which variables will make the problem simple. The bet behind JEPA is that the pressure to predict can help us discover them.</p>
-<nav id="index" aria-label="Contents"><a href="#anatomy">Architecture</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#shelf">Sources</a></nav>
+<nav id="index" aria-label="Contents"><a href="#anatomy">Architecture</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#direction">Hierarchy</a></nav>
 <section id="anatomy">
-<h2>Where the prediction happens</h2>
-<p>Take a pair of observations, <i>x</i> and <i>y</i>. They might be a recording and its transcript, two views of one object, or observations of a system before and after a command. During training we have both. Only <i>x</i> goes into the branch that makes the prediction.</p>
-<figure class="drawing" id="architecture">
-  <svg viewBox="0 -26 550 446" role="img" aria-labelledby="diagram-title diagram-desc">
-    <title id="diagram-title">The two paths through a JEPA</title>
-    <desc id="diagram-desc">Read from the bottom. Encode the context x and use the predictor to produce a predicted embedding. Independently encode y to form the target embedding. The two paths meet at the prediction error.</desc>
-    <defs>
-      <marker id="ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#322347"/></marker>
-      <g id="arch">
-        <path d="M-59 30V8C-59-47 59-47 59 8V30Z" fill="#fff" stroke="currentColor" stroke-width="2.4"/>
-        <g transform="translate(0 1)" stroke="currentColor" fill="white" stroke-width="1.6">
-          <path opacity=".55" d="M-40 16L-23 0 0-16 23 0 40 16 M-20 16L-23 0 0 16 23 0 20 16 M-40 16L0 0 40 16 M-20 16L0 0 20 16 M-23 0L0-16 0 0 23 0"/>
-          <circle cx="-40" cy="16" r="4"/><circle cx="-20" cy="16" r="4"/><circle cy="16" r="4"/><circle cx="20" cy="16" r="4"/><circle cx="40" cy="16" r="4"/>
-          <circle cx="-23" r="4"/><circle r="4"/><circle cx="23" r="4"/><circle cy="-16" r="4"/>
-        </g>
-      </g>
-    </defs>
-    <g class="wires">
-      <path d="M112 360V329"/><path d="M112 208V174"/><path d="M112 131V99Q112 65 150 65H197"/>
-      <path d="M276 65H392"/><path d="M437 360V329"/><path d="M437 208V174"/><path d="M437 131V101"/>
-      <path d="M240 238V130" stroke-dasharray="5 5"/>
-    </g>
-    <g class="context">
-      <text class="variable" x="112" y="386">x</text><text x="112" y="409">Context</text>
-      <use href="#arch" transform="translate(112 290)"/>
-      <text class="label" x="112" y="239">Encoder</text>
-      <text x="112" y="160">Embedding</text>
-    </g>
-    <g class="outcome">
-      <text class="variable" x="437" y="386">y</text><text x="437" y="409">Observation</text>
-      <use href="#arch" transform="translate(437 290)"/>
-      <text class="label" x="437" y="239">Encoder</text>
-      <text x="437" y="160">Target</text>
-    </g>
-    <g class="forecast">
-      <use href="#arch" transform="translate(237 65) rotate(90) scale(.92 1)"/>
-      <text class="label" x="237" y="-5">Predictor</text>
-      <text x="332" y="49">Prediction</text>
-      <text x="241" y="262">Condition</text><text x="241" y="285" class="note">if supplied</text>
-    </g>
-    <circle cx="437" cy="65" r="31" stroke="#322347" stroke-width="2" fill="white"/>
-    <text class="variable" x="437" y="74">D</text><text class="label" x="437" y="11">Compare</text>
-  </svg>
-  <figcaption>Read up from <i>x</i> and <i>y</i>. The two paths meet only at <i>D</i>, the discrepancy between the predicted and observed embeddings. After <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">LeCun, Fig. 12</a>.</figcaption>
+<h2>Follow the arrow out of <i>y</i></h2>
+<p>At ETH Zürich, LeCun puts two models side by side. Give both the same training example. Let <i>x</i> be a short series of telescope observations, long enough to show motion. Let <i>y</i> be the observations a year later. The extra input <i>a</i> is for a known action, which we can leave out for now.</p>
+<figure class="slide" id="architecture">
+  <div class="pair-titles"><b>Generative prediction</b><b>JEPA</b></div>
+  <a href="/lecun-comparison.webp"><img src="/lecun-comparison.webp" width="1488" height="885" alt="On the left the observation y goes straight to the red comparison box. On the right y passes through a second encoder first."></a>
+  <figcaption>Yann LeCun, <a href="/decks/lecun-20260529-zurich.pdf#page=21">ETH Zürich, slide 21</a> · <a href="/talks/72Xj8k5WQX4/?t=1510">Watch at 25:10</a></figcaption>
 </figure>
-<p><b class="context">Start on the left.</b> Use a short series of telescope observations as <i>x</i>, long enough to show motion. An encoder turns this context into a list of numbers called an <em>embedding</em>. Unlike position and velocity, the entries usually have no names we could write down in advance.</p>
-<p><b class="forecast">Follow the bend.</b> The predictor takes that embedding and guesses what the encoder will report a year later. If the time interval varies, we can supply it as a condition, along the dashed arrow.</p>
-<p><b class="outcome">Now go up the right.</b> Take the actual observations a year later, <i>y</i>, and encode them. This gives the target. During training we adjust the networks to reduce the discrepancy between the guess and this target across many pairs.</p>
-<p>That’s where the branches join. The prediction and target have to be comparable, but the original observations can be very different. We could reuse one encoder for both sets of telescope readings. We’d use different encoders to go from a sound recording to a written description.</p>
-<p>The word <em>predictive</em> matters. Simply pulling the two embeddings together would reward ignoring how far the planet moved. With a predictor between them, the embeddings can change substantially as long as that change can be predicted.</p>
-<p>Here’s the decisive detail. If two observations have identical target embeddings, <strong>no prediction can score better against one than against the other</strong> under this comparison. That’s convenient if they differ only in cloud patterns. What keeps the encoder from ignoring the planet’s position too?</p>
+<p><b>On the left,</b> the purple arrow takes <i>y</i> straight into the red box. That box grades the prediction against the observation itself. If the observations are photographs, the target includes every swirl in the clouds.</p>
+<p><b>On the right,</b> there’s one extra arch, <i>Enc(y)</i>. It turns the observation into a list of numbers called an <em>embedding</em>. The red box now grades the prediction against that list. Whatever the encoder leaves out, the predictor doesn’t have to get right.</p>
+<p>Now trace the other path in the JEPA. Start at <i>x</i>. The first encoder produces <i>s<sub>x</sub></i>, a description of the current state. The green predictor takes that description and guesses what the second encoder will report a year later. The little squiggle over a symbol marks a guess.</p>
+<p>Where the paths meet, <i>D</i> measures the discrepancy between the guess and the actual target embedding, <i>s<sub>y</sub></i>. During training we adjust the networks to reduce this error across many pairs. At prediction time we can run the green predictor without knowing <i>y</i>.</p>
+<p>In this example, the encoder could treat two views of Jupiter with different clouds but the same orbital state as equivalent. That would make the motion easier to predict. It could also ignore the planet’s position. We’ll see why training needs more than a small prediction error.</p>
+<p>The two encoders can share weights, as they might for two sets of telescope readings. They can also be entirely different. The prediction and the target must be comparable, even if the original observations are a video and a sentence.</p>
 </section>

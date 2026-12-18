@@ -1,24 +1,20 @@
 <section id="train">
-<h2>What would count as the same answer?</h2>
-<p>A scoreboard shows the final result of a match between Red and Blue. The question is “Who won?” Consider three answers.</p>
-<figure class="answers">
-  <svg viewBox="0 0 540 175" role="img" aria-label="A sketch of a useful answer space. Red won and Blue lost are close, while Red lost is far away.">
-    <path d="M37 78Q42 35 127 48T233 98Q224 147 137 130T37 78Z" fill="#e2f5ef"/>
-    <path d="M363 83Q378 45 437 54T498 97Q477 134 406 123T363 83Z" fill="#fbe9ef"/>
-    <g fill="#00685e"><circle cx="108" cy="75" r="7"/><circle cx="159" cy="100" r="7"/></g>
-    <circle cx="435" cy="88" r="7" fill="#a12248"/>
-    <g stroke="#574866" fill="none"><path d="M108 63V39M159 112V139M435 76V39"/></g>
-    <text x="108" y="29">“Red won.”</text><text x="159" y="164">“Blue lost.”</text><text x="435" y="29">“Red lost.”</text>
-  </svg>
-  <figcaption>A desirable arrangement of answer embeddings, drawn by hand.</figcaption>
+<h2>Why put a predictor in the middle?</h2>
+<p>In his Harvard lecture, LeCun shows three ways to relate a pair of observations. Watch what happens to the path from the left encoder to the red box.</p>
+<figure class="slide" id="family">
+  <a href="/lecun-predictors.webp"><img src="/lecun-predictors.webp" width="2175" height="807" alt="Three architectures: directly compare the embeddings, transform one with a predictor before comparison, or give the predictor an extra latent variable z."></a>
+  <figcaption>Yann LeCun, <a href="/decks/lecun-20250916-harvard-geometry.pdf#page=29">Harvard CMSA, slide 29</a> · <a href="/talks/yUmDRxV0krg/?t=2698">Watch at 44:58</a></figcaption>
 </figure>
-<p>“Red won” and “Blue lost” share no words. They report the same result. Replacing just one word in “Red won” gives “Red lost” and reverses the result.</p>
+<p><b>Left: make the descriptions agree.</b> This is useful for two views of the same object. But pull today’s and next year’s descriptions of Jupiter together and we reward the encoder for ignoring how far the planet moved.</p>
+<p><b>Middle: make the change predictable.</b> Now the two descriptions can be very different. The predictor has to take one to the other. An embedding that tracks position can be useful precisely because its change follows a rule.</p>
+<p><b>Right: allow several predictions.</b> The extra input <i>z</i> lets the predictor offer different answers for the same context. We’ll need that when we get to the fork in the road.</p>
+<h3>What counts as the same answer?</h3>
+<p>A scoreboard shows the result of a match between Red and Blue. “Red won” and “Blue lost” share no words. They report the same result. Replacing just one word in “Red won” gives “Red lost” and reverses the result.</p>
 <p>A language model also learns embeddings internally. The difference is where the training signal comes from. In next-token training on “Red won”, the first target token is fixed by the wording of that answer. The model can learn to give both phrasings high probability, but this example rewards the tokens that were written.</p>
-<p>In the question-answering stage of <a href="https://arxiv.org/pdf/2512.10942v2#page=3">VL-JEPA</a>, a visual encoder reads the scene. The predictor receives those features and the question. A text encoder reads the supplied answer. The predictor is trained to land near that answer’s embedding, relative to other answers in the batch.</p>
+<p>In the question-answering stage of <a href="https://arxiv.org/pdf/2512.10942v2#page=3">VL-JEPA</a>, a visual encoder reads the scene. The predictor receives those features and the question “Who won?” A text encoder reads the supplied answer. The predictor is trained to land near that answer’s embedding, relative to other answers in the batch.</p>
 <p>If the text encoder puts the two paraphrases close together, a single prediction can fit both. At inference we can rank written choices by similarity to the prediction. We only need a language decoder if we want the system to write its own sentence.</p>
-<h3>How the description changes during training</h3>
-<p>Start with a predictor that gets a particular distinction wrong. If we hold the target encoder fixed, the predictor and context encoder have to find better clues. If we train the target encoder too, the system has another option. It can make the distinction smaller.</p>
-<p>This can be exactly what we want for wording and a disaster for who won. It explains why so much JEPA research concerns <em>how the targets are learned</em>.</p>
+<h3>Who decides what the target keeps?</h3>
+<p>If we hold the target encoder fixed, the predictor and context encoder have to find better clues to reduce their error. If we train the target encoder too, the system has another option. It can shrink the distinction it keeps getting wrong. That’s convenient for wording and a disaster for who won.</p>
 <p>In VL-JEPA, gradients from the comparison update both the predictor and the text encoder. This means we calculate how a small change in each weight would affect the loss and use that information to adjust the weights.</p>
 <p>In <a href="https://arxiv.org/pdf/2301.08243v3#page=4">I-JEPA</a>, the image model, the target branch sees the full photograph. The predictor gets features from the visible regions and the locations of the missing ones. Gradients stop at the target. Instead its encoder slowly tracks the weights of the context encoder, keeping the target fixed during each update while letting it evolve over training.</p>
 <p>Both use learned targets. Only the second example needs a mask. Only the first needs someone to supply an answer. The source of supervision and the space in which you predict are separate choices.</p>

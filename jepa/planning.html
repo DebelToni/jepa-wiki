@@ -1,30 +1,19 @@
 <section id="planning">
 <h2>From recognizing a situation to changing it</h2>
-<p>Return to the fork. For the car ahead, the choice of turn was unknown. For our own car, a steering command is something we can propose. It belongs on the dashed arrow in the <a href="#architecture">diagram</a>.</p>
+<p>Return to the fork. For the car ahead, the choice of turn was unknown. For our own car, a steering command is something we can propose. This is the <i>a</i> we left out of <a href="#architecture">the first diagram</a>.</p>
 <p>To learn what actions do, collect transitions. Each training example contains a recent history, the command that was issued and the observation that followed. Predict the embedding of that last observation from the history and the command. The resulting predictor can serve as an <b>action-conditioned world model</b>.</p>
 <p>There’s a reason to include history. The same position on the road can be reached with opposite velocities. An encoder that sees only one instant may have no way to tell which way the car is moving. No amount of training can recover a distinction absent from the input.</p>
 <h3>Run the predictor before acting</h3>
 <p>At decision time the right branch has no future observation to encode. If we’ve trained the predictor to output the same kind of state it takes as input, we can run it again. Append the predicted state to the history, supply the next command and predict another step. This chain of forecasts is a <em>rollout</em>.</p>
-<figure id="rollout" class="drawing">
-  <svg viewBox="0 0 550 226" role="img" aria-label="From a common starting state, two sequences of actions lead to two predicted endpoints. The second prediction is closer to the encoded goal.">
-    <g fill="none" stroke-width="2.5">
-      <path d="M59 113Q103 61 165 51T291 51L407 39" stroke="#6e429a"/>
-      <path d="M59 113Q103 170 165 174T291 158L435 144" stroke="#00685e"/>
-      <path d="M407 39L483 128M435 144L483 128" stroke="#a12248" stroke-dasharray="3 5"/>
-      <circle cx="59" cy="113" r="9" stroke="#322347" fill="#322347"/>
-      <g stroke="#6e429a" fill="white"><circle cx="165" cy="51" r="8"/><circle cx="291" cy="51" r="8"/><circle cx="407" cy="39" r="8"/></g>
-      <g stroke="#00685e" fill="white"><circle cx="165" cy="174" r="8"/><circle cx="291" cy="158" r="8"/><circle cx="435" cy="144" r="8"/></g>
-      <path d="M483 115L496 128 483 141 470 128Z" stroke="#a12248" fill="#fcd1cd"/>
-    </g>
-    <text x="52" y="91">Start</text><text x="210" y="27" fill="#6e429a">First plan</text><text x="210" y="211" fill="#00685e">Second plan</text>
-    <text x="482" y="175" fill="#a12248">Goal</text>
-  </svg>
-  <figcaption>Each open circle is a predicted embedding. The dashed lines measure distance to the goal in this learned space. The curves are not paths on a road.</figcaption>
+<figure id="rollout" class="slide">
+  <a href="/lecun-rollout.webp"><img loading="lazy" src="/lecun-rollout.webp" width="2217" height="573" alt="The world model is applied twice. At each step an action enters from below and a latent variable from above. Intermediate states have guardrail costs and the final one has a task cost."></a>
+  <figcaption>Yann LeCun, <a href="/decks/lecun-20250916-harvard-geometry.pdf#page=25">Harvard CMSA, slide 25</a> · <a href="/talks/yUmDRxV0krg/?t=2437">Watch at 40:37</a></figcaption>
 </figure>
-<p>A <b>planner</b> proposes different sequences of commands and uses the world model to evaluate them. A separate objective specifies which futures we prefer. One option is to encode a goal observation and choose the plan whose last prediction comes closest.</p>
-<p>Notice how the question changed. During training we asked, “Does this prediction agree with what happened?” During planning we ask, “Would I like this to happen?” A perfectly accurate forecast of a crash should have low prediction error and a very high cost to the driver.</p>
+<p>Here the two green shapes are <em>the same predictor</em> used twice. Change an action below it and you’re trying a different plan. Keep the actions fixed but vary the latent inputs above it and you’re testing how the same plan fares under different circumstances.</p>
+<p>The red boxes have changed jobs. During training we asked, “Does this prediction agree with what happened?” During planning we ask, “Would I like this to happen?” A perfectly accurate forecast of a crash should have low prediction error and a very high cost to the driver.</p>
+<p>A <b>planner</b> searches over action sequences. It can penalize dangerous states anywhere along the way and grade the final state by its distance from an encoded goal. The world model supplies the forecasts. The objectives specify what we prefer.</p>
 <h3>Where prediction fails</h3>
-<p>We ran a released <a href="https://arxiv.org/pdf/2603.19312v3#page=4">LeWorldModel</a> on a simulated arm. The model learned its encoder and predictor together, using SIGReg to keep states spread out. We asked it to look five steps ahead, one second in total. Among 49 candidate plans was the exact sequence we’d used to make the goal image. The model preferred a different sequence. Its fingertip missed by more than six centimeters.</p>
+<p>We ran a released <a href="https://arxiv.org/pdf/2603.19312v3#page=4">LeWorldModel</a> on a simulated arm. This model learns its encoder and predictor together using SIGReg, without an extra uncertainty input. We asked it to look five steps ahead, one second in total. Among 49 candidate plans was the exact sequence we’d used to make the goal image. The model preferred a different sequence. Its fingertip missed by more than six centimeters.</p>
 <p>We changed just one thing: instead of forecasting the final embeddings, we encoded the actual simulator outcomes. The two plans switched order. The representation could distinguish the outcomes. The forecasts ranked them incorrectly.</p>
 <p>Then we gave the predictor the real history for the final step instead of its own earlier guesses. <a href="/lab/reacher-check.json">The correct plan won again.</a> One reason to execute only the first command and plan again is that each real observation replaces a guess. This is <b>model predictive control</b>.</p>
 <p class="source-note">Selected largest miss from <a href="/lab/motion.json">one start and 49 goals</a>. We used the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">Reacher checkpoint</a> with approximate <a href="https://github.com/lucas-maes/le-wm/issues/98">action normalization</a>. The model picked the exact sequence for 30 goals. This small experiment illustrates an error mechanism, not a general success rate.</p>
