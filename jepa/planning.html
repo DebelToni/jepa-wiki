@@ -1,88 +1,19 @@
 <section id="planning">
-<h2><a href="#index" aria-label="Contents">06</a> Which action should the robot take?</h2>
-<p><a href="/papers/65368a87-725a-48a0-aa28-bcb8e0a6c264/">V-JEPA</a> extends the hole to space and time. A student predicts features of missing video regions. The visible regions can include <em>later</em> frames. A robot deciding what to do next has no frames from the future. And even a perfect forecast of what usually happens might not tell it what changes if it commands its elbow to turn the other way.</p>
+<h2>Which way should the robot turn?</h2>
+<p>A hole in a photo asks <em>what belongs here?</em> A robot has a harder question: <em>what will happen if I do this?</em></p>
+<p>Simply moving to video doesn’t solve it. <a href="/papers/65368a87-725a-48a0-aa28-bcb8e0a6c264/">V-JEPA</a> predicts features of hidden video regions, sometimes with the help of frames <em>after</em> the gap. A robot has no future frames. It does have a proposed action.</p>
+<p>We ran <a href="https://arxiv.org/pdf/2603.19312v3#page=4">LeWorldModel</a> on a simulated arm. Starting from three camera frames, give the predictor a set of motor commands. It forecasts the next frame’s embedding. Feed that forecast back in as part of the history and repeat. Five steps take us one second into the future. This chain of predictions is a <b>rollout</b>.</p>
+<p>Now give the robot a goal photo. Run a rollout for each candidate plan. Choose the one whose final prediction comes closest to the goal’s embedding. The predictor never sees the goal. The planner uses it to score the forecasts.</p>
+<h3>Catch a bad forecast</h3>
+<p>Of 49 plans, the model picked <b>F2</b>. We know <b>F3</b> works because we used its final frame as the goal. The two plans differ only at the wrist.</p>
+<p>Replay both runs, then switch from <b>Forecast</b> to <b>Actual outcome</b>. Every frame comes from the simulator. The switch changes only how we measure the distance to the goal. The smaller that distance, the lower the plan’s cost.</p>
+<!-- planner -->
+<p>F2 misses by more than six centimeters. When we encode the actual final frames instead of forecasting their features, F3 wins. The encoder can tell these outcomes apart. The rollout put them in the wrong order.</p>
+<p>Where did it go wrong? We reran just the last step with the true preceding frames. <a href="/lab/reacher-check.json">F3 now wins even on forecast.</a> Feeding the model its own earlier guesses mattered. One practical response is to execute just the first action, look again and replan. That’s <b>model predictive control</b>.</p>
 <details>
-  <summary>Do predicted features actually beat predicted pixels?</summary>
-  <p>In <a href="https://arxiv.org/pdf/2404.08471v1#page=5">Bardes et al., Table 1</a>, two ViT-L/16 models trained on the same video collection for 90,000 updates. Freeze the networks and fit an attention-based classifier. Pixel vs. feature prediction scored 68.6% vs. 73.7% top-1 on Kinetics-400 but 66.0% vs. 66.2% on Something-Something v2. Both measure action recognition. The advantage depended on the test. The recipes also used different losses, so this doesn’t isolate the effect of replacing pixels with features.</p>
+  <summary>How we chose these runs and which checkpoint we used</summary>
+  <p>These are selected examples from one starting position. F3 gave the largest miss. G1 gave a clean hit. Across 49 goals the model chose the exact plan 30 times, missed by less than 2 mm on another 14 and by 2.52 to 6.58 cm on five. This is a demonstration, not a general success rate.</p>
+  <p>We used the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">released Reacher checkpoint</a> with <a href="https://github.com/galilai-group/stable-worldmodel/blob/0.0.4/stable_worldmodel/envs/dmcontrol/reacher.py">DeepMind Control</a>. Each model action groups five commands. We normalized actions using the population statistics of a uniform distribution between −1 and 1. We couldn’t verify that approximation against the <a href="https://github.com/lucas-maes/le-wm/issues/98">training data statistics</a>.</p>
+  <p>LeWorldModel trains the encoder and predictor together with next-step prediction and SIGReg. As <a href="https://arxiv.org/html/2603.19312v3#S3">Maes et al.</a> put it, “Gradients are propagated through all components of the loss.” Another option, <a href="https://arxiv.org/pdf/2506.09985v1#page=9">V-JEPA 2-AC</a>, freezes a pretrained video encoder and learns a new causal predictor from robot data.</p>
 </details>
-<p>For that we want an <b>action-conditioned world model</b>. Give it a history of encoded observations and the actions taken between them. Supply the next proposed action to predict the next state. Feed the prediction back in place of a new observation, and repeat. This is a <b>rollout</b>.</p>
-<figure class="plate movie">
-  <video controls playsinline muted loop preload="none" width="480" poster="/reach-poster.jpg" aria-label="A robot uses a visual goal to guide its arm"><source src="/demos/arm.mp4" type="video/mp4"></video>
-  <figcaption><a href="https://github.com/facebookresearch/vjepa2">V-JEPA 2-AC</a>, Assran et al. Video prediction and control use different training stages. The experiment below uses a different model in simulation.</figcaption>
-</figure>
-<h3>Two ways to build it</h3>
-<p><a href="https://arxiv.org/pdf/2506.09985v1#page=9">V-JEPA 2-AC</a> freezes a pretrained video encoder. Encode robot frames individually. Train a new predictor using only present and past features, gripper states and actions derived from changes in those states. Its loss grades both next-step predictions with real history and two-step rollouts.</p>
-<p><a href="https://arxiv.org/pdf/2603.19312v3#page=4">LeWorldModel</a> learns the encoder and predictor together from recorded observations and actions. Its training loss is next-embedding squared error plus a weighted <a href="#scope">SIGReg</a> term applied across examples at each time index. The predictor sees real history during training. At planning time it must also work on its own outputs.</p>
-<blockquote>“Gradients are propagated through all components of the loss.”
-  <cite>Maes et al., <a href="https://arxiv.org/html/2603.19312v3#S3">LeWorldModel, §3</a>. Compare the <a href="https://github.com/lucas-maes/le-wm/blob/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac/train.py#L17-L44">attached next-frame targets</a> with the detached teacher in I-JEPA.</cite>
-</blockquote>
-<h3>A one-second planning problem</h3>
-<p>We ran a released LeWorldModel on a two-joint simulated arm. Each square in the grid is a different sequence of 25 motor commands. Moving across the grid changes the shoulder commands. Moving down changes the wrist commands.</p>
-<ol>
-  <li><b>Start each plan from the same three camera frames.</b> Encode each as 192 numbers. Use these vectors, the commands that connected them and five new commands to predict the next vector, 0.2 seconds ahead.</li>
-  <li><b>Advance the window.</b> Drop the oldest vector and append the prediction. Repeat for five steps in total. Every picture below is a simulator render. The model forecasts numbers, not pictures.</li>
-  <li><b>Pick the cheapest plan.</b> Cost is the mean squared difference between the final prediction and the encoded goal image. The goal is used only for scoring. We know one of these plans reached it because that’s how we made the goal.</li>
-</ol>
-<figure class="lab" id="planner">
-  <figcaption><span>Armchair robotics</span><span>LeWM · Reacher</span></figcaption>
-  <p class="load-status" role="status">Loading measured rollouts…</p>
-  <div class="bench" inert>
-    <div class="controls" id="challenge">
-      <button data-goal="success">Clean hit</button><button data-goal="mismatch">Largest miss</button><button id="new-goal">Use result as goal</button>
-    </div>
-    <div class="film">
-      <div><b>Start</b><canvas role="img" width="224" height="224" id="start-arm"></canvas></div>
-      <div><b id="goal-title">Goal</b><canvas role="img" width="224" height="224" id="goal-arm"></canvas></div>
-      <div><b id="result-title">Result</b><canvas role="img" width="224" height="224" id="result-arm"></canvas></div>
-    </div>
-    <div class="panel-pair">
-      <div class="plan-right">
-        <div class="controls"><button id="pick">Model’s choice</button><button id="truth">Exact plan</button></div>
-        <div id="plan-result" aria-live="polite"></div>
-        <div class="specs">
-          <div>Shoulder / wrist bias <samp id="bias"></samp></div>
-          <div>Predicted cost <samp id="pred-cost"></samp></div>
-          <div>Encoded outcome cost <samp id="obs-cost"></samp></div>
-          <div>Fingertip miss <samp id="cm"></samp></div>
-        </div>
-      </div>
-      <div class="plan-left">
-        <label for="cost">Color by</label>
-        <select id="cost">
-          <option value="predictedMSE">Model’s predicted cost</option>
-          <option value="oracleMSE">Encoded outcome cost</option>
-          <option value="fingertipDistance">Physical miss (cm)</option>
-        </select>
-        <div class="plan-axis"><span>↓ Wrist bias</span><span>Shoulder bias →</span></div>
-        <div id="plans" role="group" aria-label="Choose a motor sequence. Columns increase shoulder bias, rows increase wrist bias."></div>
-        <div class="loss-ruler"></div>
-        <div class="loss-bounds"><span id="low"></span><span id="high"></span></div>
-        <div class="grid-tip">Choose a plan by touch or arrow keys.</div>
-      </div>
-    </div>
-    <div class="strip-title">Simulator frames for the selected plan, every 0.2 s</div>
-    <div id="sequence"></div>
-  </div>
-</figure>
-<p><b>Goal F3, the largest miss.</b> The model preferred F2. These two plans differ only in wrist commands. Change “Color by” to “Encoded outcome cost”. We replace the predicted vector with the encoding of the actual final camera frame. The encoder, goal and distance stay the same.</p>
-<table class="compare axes receipt">
-  <thead><tr><th>Plan</th><th>Predicted cost</th><th>Encoded outcome cost</th><th>Fingertip miss</th></tr></thead>
-  <tbody>
-    <tr><th>F2</th><td><b>0.364</b></td><td>1.169</td><td>6.58 cm</td></tr>
-    <tr><th>F3</th><td>0.546</td><td><b>0</b></td><td><b>0 cm</b></td></tr>
-  </tbody>
-</table>
-<p>F2 drops from first to third. F3 rises from second to first. Its new score is zero by construction: the goal image is compared with itself. The real codes distinguish these outcomes. The <em>forecasts</em> put them in the wrong order.</p>
-<p>One more test, just for this pair. Give the final predictor each plan’s true preceding frames instead of earlier predictions. The <a href="/lab/reacher-check.json">costs become 0.989 for F2 and 0.029 for F3</a>. Feeding back predictions mattered for the reversal. A planner making the whole decision in advance wouldn’t have those future frames.</p>
-<p>Across 49 goals the model chose the goal-generating plan 30 times. Another 14 choices missed by less than 2 mm. The other five missed by 2.52 to 6.58 cm. Many outcomes are nearly identical. This is one deliberately chosen grid from one start, with action normalization we couldn’t verify against training. It illustrates a rollout failure in this setup, not the checkpoint’s general success rate.</p>
-<details>
-  <summary>Exact experiment: commands, cost and what we changed</summary>
-  <p>Each of the seven rows and columns selects a bias between −0.54 and +0.54. A fixed time-varying weight multiplies each bias before adding it to a shared base command at each instant. The <a href="/lab/motion.json">measurements</a> include every command, score and fingertip position. Each command lasts two 20 ms simulator steps. Five commands form one model action.</p>
-  <p>A sliding window of three states and their action blocks feeds the predictor. Only the newest prediction enters the next window. Cost is the mean of the 192 squared coordinate differences between the terminal vector and the encoded goal. Physical miss uses Euclidean distance between fingertip positions in the simulator. The goal is the entire pose, so fingertip distance alone does not capture every error.</p>
-  <p>We used the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">released Reacher checkpoint</a> and a fresh <a href="https://github.com/galilai-group/stable-worldmodel/blob/0.0.4/stable_worldmodel/envs/dmcontrol/reacher.py">DeepMind Control simulation</a>. We substituted the population mean 0 and standard deviation 1/√3 of a uniform distribution on [−1, 1] for the <a href="https://github.com/lucas-maes/le-wm/issues/98">dataset action statistics</a>. The page uses precomputed results.</p>
-  <p>We selected the command schedule after a shorter-pulse pilot. The presets show the widest winning margin among exact hits and the largest physical miss. The mean miss over this grid was 0.435 cm, compared to 12.99 cm for uniform random choice.</p>
-</details>
-<h3>What a planner adds</h3>
-<p>The grid searches a small fixed menu. For a larger space the <a href="/talks/v_jDvpEGTIg/?t=1640">cross-entropy method</a> can sample action sequences, keep the lowest-cost ones, fit a new sampling distribution to the winners and repeat. Execute only the first action or a short prefix. Observe the actual result, replace the imagined history and plan again. That last loop is <b>model predictive control</b>.</p>
-<p>In long rollouts, small errors can accumulate and search can exploit a model’s mistakes. A proposed alternative in <a href="/decks/lecun-20220401-iaifi.pdf#page=68">LeCun’s hierarchy</a> is to plan long intervals in a slower, coarser representation, then use a fast model to reach intermediate subgoals. <a href="https://arxiv.org/pdf/2610.06805v2#page=3">Zhang et al.’s H-JEPA</a> builds distinct spaces at different time strides. Each coarser step bundles several actions and passes a predicted state down as a finer planner’s subgoal. Repeating one predictor five times, as we did above, is still one level.</p>
 </section>

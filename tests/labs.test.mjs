@@ -1,48 +1,43 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
-import {initial, objective, steps, train, trip} from '../public/lab/model.mjs';
 
 const asset = path => readFileSync(new URL('../public/lab/' + path, import.meta.url));
 const near = (a,b,eps=1e-6) => assert.ok(Math.abs(a-b) < eps, `${a} vs ${b}`);
 const avg = a => a.reduce((x,y) => x+y,0)/a.length;
 
-test('the answer changes but the predictor never sees the second observation', () => {
-  const when = (model,s,l) => trip(model,[-1,1],[s,l]);
-  const sample = when(initial,1,1);
-  for (const [k,v] of Object.entries({context:-.5,prediction:.5,target:1.5,loss:1,da:0,db:4,dv:1})) near(sample[k],v);
-  assert.equal(when(initial,1,-1).loss,0);
-  assert.equal(when(initial,-1,1).prediction,.5);
-  for (const l of [1,-1]) {
-    assert.equal(when({...initial,b:0},1,l).loss,0);
-    assert.equal(when({...initial,b:0},-1,l).loss,4);
-  }
-});
-
-test('all three railway objectives agree with the population formula, gradients and displayed outcomes', () => {
-  for (const [lambda,blink] of [[0,false],[2,false],[2,true]]) {
-    const history = train(lambda,blink);
-    assert.equal(history.length,steps+1);
-    for (const {a,b,v,total,variance} of history) {
-      const model = {a,b,v};
-      const loss = m => objective(m,lambda,blink).total;
-      const V = a*a + b*b;
-      near(variance,V);
-      near(total,(1+v*v)*V+2*v*(.8*a*a+Number(blink)*b*b)+lambda*(V-1)**2);
-      const result = objective(model,lambda,blink);
-      for (const k in model) {
-        const h = 1e-5;
-        near(result['d'+k],(loss({...model,[k]:model[k]+h}) - loss({...model,[k]:model[k]-h}))/(2*h));
-      }
+test('each prediction and target use the same positions and a consistent teacher color map', () => {
+  const data = JSON.parse(asset('ijepa.json'));
+  const features = JSON.parse(asset('features.json'));
+  const m = data.masks.find(m => m.id === features.mask);
+  assert.deepEqual([m.row,m.col,m.height,m.width],[5,5,7,7]);
+  for (const {id} of data.images) {
+    const {teacherMap,target,predicted,a,b,variance} = features.images[id];
+    assert.equal(teacherMap.length,256);
+    assert.deepEqual(target,m.targetIndices.map(i => teacherMap[i]));
+    assert.ok(variance >= .30 && variance <= .38);
+    for (const rows of [a,b,predicted]) assert.equal(rows.length,49);
+    for (const rgb of [...predicted,...teacherMap]) {
+      assert.equal(rgb.length,3);
+      assert.ok(rgb.every(x => Number.isInteger(x) && x>=0 && x<=255));
     }
-    const last = history.at(-1);
-    if (!lambda) {
-      near(history[1].v,-.946); near(history[1].a,.952); near(history[1].b,.38);
-      assert.ok(last.variance<.00001);
-    } else if (blink) {
-      assert.ok(last.a < .002 && last.b>.999);
-    } else {
-      near(last.variance,.91);near(last.v,-.8);near(last.b,0);
+    for (const row of [...a,...b]) {
+      assert.equal(row.length,16);
+      assert.ok(row.every(Number.isFinite));
+    }
+    const measured = data.cases.find(c => c.imageId === id && c.maskId === m.id);
+    for (const [i,row] of a.entries()) {
+      const lowerBound = row.reduce((sum,v,j) => {
+        const d = Math.max(0,Math.abs(v-b[i][j])-.0001); // rounded coordinates
+        return sum + (d < 1 ? .5*d*d : d-.5);
+      },0)/1280;
+      assert.ok(lowerBound <= measured.matched.patchSmoothL1[i] + 1e-6);
+    }
+    if (id === 'chelsea') {
+      const outside = measured.wrongByImage.find(d => d.imageId === 'coffee').swapOutside;
+      near(measured.matched.meanSmoothL1,.075097);
+      near(outside.meanSmoothL1,.392489);
+      assert.ok(outside.meanSmoothL1 > 5*measured.matched.meanSmoothL1);
     }
   }
 });

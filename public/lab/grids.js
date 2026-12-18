@@ -26,15 +26,6 @@ export function picker(container, rows, cols, choose) {
   }};
 }
 
-// Distance scale runs from dark purple through teal to hot yellow.
-export function color(fraction) {
-  const palette = [[43,17,84],[52,73,142],[21,139,145],[101,198,116],[255,219,66]];
-  const v = Math.max(0, Math.min(1, fraction)) * (palette.length-1);
-  const i = Math.min(palette.length-2, Math.floor(v));
-  const rgb = palette[i].map((c,k) => Math.round(c + (v-i)*(palette[i+1][k]-c)));
-  return `rgb(${rgb.join(',')})`;
-}
-
 // Load heavy data only as a reader approaches a lab. Keep the text lesson usable
 // on a slow connection, or when a particular file is unavailable.
 export function mount(id, start) {

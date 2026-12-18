@@ -1,38 +1,14 @@
 <section id="gaussian">
-<h2><a href="#index" aria-label="Contents">05</a> Can we train both sides directly?</h2>
-<p>One way to keep the code spread out is to test many one-dimensional views of it. <a href="#planning">Skip to the robot</a> if you want to see what the predictor can do before studying the penalty.</p>
-<p>The railway had one output number. We could keep it from shrinking to zero by asking for variance near one. With two numbers there’s a new cheat. Emit the same varying number twice: <i>(g, g)</i>. Even if each coordinate has exactly the desired distribution, all the dots lie on a line. One dimension is wasted.</p>
-<p><a href="https://arxiv.org/pdf/2511.08544v3#page=11">LeJEPA</a> asks for a particular shape for the <em>whole cloud</em> of embeddings across examples. Its target is a standard multivariate Gaussian: independent bell-shaped coordinates, each with mean zero and variance one. In that distribution, project onto <em>any</em> unit direction and you get the same one-dimensional bell curve.</p>
-<p><b>Sketched Isotropic Gaussian Regularization (SIGReg)</b> tests whether the numbers along many randomly chosen directions follow that bell curve. The score below uses the projected numbers directly, before binning.</p>
-<p><b>Rotate the yellow line to −45°.</b> Each dot’s new coordinate is its signed distance along that line after perpendicular projection. On the diagonal cloud, that’s (<i>g</i> − <i>g</i>)/√2. What had looked perfectly healthy along the horizontal axis piles up at zero.</p>
-<figure class="lab" id="scope">
-  <figcaption><span>Projection room</span><span>240 embeddings</span></figcaption>
-  <div class="bench">
+<h2>The perfect score that teaches nothing</h2>
+<p>There’s a loophole. Give the cat, coffee and every other photo the same vector at every location. Have the predictor return it every time. Zero prediction error. No classifier could tell a cat from a cup.</p>
+<p>This is <b>collapse</b>. I-JEPA’s slow teacher changes how learning proceeds, but the constant solution still exists. <a href="https://arxiv.org/pdf/2511.08544v3#page=11">LeJEPA</a> takes a different approach. Make a lack of variety cost something.</p>
+<p>In its <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal image example</a>, one network processes several crops of each photo. Pull the vectors for crops of the <em>same photo</em> toward their average. Across <em>different photos</em>, ask the vectors to spread out in every direction.</p>
+<h3>Can you spot the missing dimension?</h3>
+<p>Each dot below represents one example with just two features. The yellow line is a measuring stick. Drop each point onto it and count where the points land. At first the bars follow the pink bell curve quite closely.</p>
+<p>Choose <b>−45°</b>. Every point lands in the same place. We used the very same number for both features. Either looks healthy on its own, but the second tells us nothing new.</p>
+<figure id="scope" aria-label="Project 240 example embeddings onto a rotating line">
 <!-- slices -->
-  </div>
 </figure>
-<p>Try <b>Ring</b>. Even the variance along every line is now one. But the histogram has two horns: more points project near the ends than the middle. Matching only means and covariances would miss this.</p>
-<details>
-  <summary>Why would checking lines tell us anything about a high-dimensional cloud?</summary>
-  <p>For a vector <i>Z</i>, the average of exp(<i>i w</i>·<i>Z</i>) as a function of the vector <i>w</i> determines its distribution. Here <i>i</i> is the imaginary unit. Every nonzero <i>w</i> is a length times a unit direction. So knowing the scalar distribution along every direction gives that entire function. This is the idea behind the <a href="https://arxiv.org/html/2511.08544v3#S4">Cramér–Wold argument</a>. A minibatch, a finite number of directions and a finite set of frequencies only approximate the test.</p>
-</details>
-<h3>Where did the predictor go?</h3>
-<p>In the <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal image recipe</a>, apply the same network to several random crops of each image. The network includes a projector that maps backbone features to the vectors used by the loss. Two averages run in different directions:</p>
-<table class="compare axes">
-  <thead><tr><th>One batch</th><th>Crop 1</th><th>Crop 2</th><th>Crop 3</th><th>Across crops →</th></tr></thead>
-  <tbody>
-    <tr><th>Image A</th><td>A₁</td><td>A₂</td><td>A₃</td><td>Agree with A’s mean</td></tr>
-    <tr><th>Image B</th><td>B₁</td><td>B₂</td><td>B₃</td><td>Agree with B’s mean</td></tr>
-    <tr><th>Image C</th><td>C₁</td><td>C₂</td><td>C₃</td><td>Agree with C’s mean</td></tr>
-    <tr><th>Down ↓</th><td colspan="3">Test each column separately</td><td>SIGReg</td></tr>
-  </tbody>
-</table>
-<p>Each entry denotes a vector. Pull each row together by squared error to its mean. Push each column toward a Gaussian across images. Weight the first loss by 1 − λ and the second by λ. The code computes the mean inside the gradient graph. There’s no learned transition from crop 1 to crop 2 and no moving-average teacher. This is the alignment end of the family.</p>
-<details>
-  <summary>Check the paper against the code: which mean?</summary>
-  <p>With all crops contributing equally to the mean, the gradient through the mean itself cancels: the residuals from that mean sum to zero. Detaching just the mean would give the same alignment gradient here. That generally changes when only a subset of crops supplies the mean.</p>
-  <p>In <a href="https://arxiv.org/html/2511.08544v3#S5.SS1">Algorithm 2</a>, larger “global” crops supply the mean and all crops are compared to it. In the minimal example all views contribute. Averaging distances to <em>each</em> global view, as in Eq. 5, adds the mean squared spread of those global views about their center. That term can change the gradients. For two scalar views −1 and +1, the mean squared distance to their center is 1. The average over all four ordered pairs is (0 + 4 + 4 + 0)/4 = 2.</p>
-</details>
-<p>Spread still doesn’t specify which distinctions to keep. An independent, persistent background pattern can be shared across crops and diverse across images. Even a beautifully shaped cloud could describe it instead of the object. To find out, freeze the encoder and train a simple readout on <em>separate labels</em> for the factor you care about. Test it on held-out examples, ideally ones where that background cue breaks.</p>
-<p class="clip"><img src="/tape.png" alt=""> <a href="/talks/72Xj8k5WQX4/?t=2570">LeCun at ETH, 42:50</a> · Why random projections? &nbsp; <a href="/talks/PkaYC3fwEsc/?t=2198">Balestriero, 36:38</a> · Why this distribution?</p>
+<p>Switch to <b>Normal</b> and turn the line. The bell shape survives. That’s the target of <b>Sketched Isotropic Gaussian Regularization</b> (SIGReg). During training it checks many random directions, penalizing departures from that shape.</p>
+<p>Even a perfect spread doesn’t tell us <em>what</em> the vectors encode. If every photo has a different watermark repeated across its crops, reading only the watermark could give both agreement and variety. Remove the watermark and test again.</p>
 </section>

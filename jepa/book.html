@@ -3,28 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What is JEPA? Train a Joint-Embedding Predictive Architecture | JEPA.wiki</title>
-  <meta name="description" content="Train a tiny JEPA, inspect a real image predictor and plan a robot move. How learned targets change deep learning, and why prediction alone can fail.">
+  <title>What is JEPA? Predicting in representation space | JEPA.wiki</title>
+  <meta name="description" content="Follow a prediction through I-JEPA, look inside the learned features, and see how a world model uses the same idea to choose a robot’s next move.">
   <link rel="canonical" href="https://jepa.wiki/jepa">
   <meta property="og:site_name" content="JEPA.wiki">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="What is JEPA? An interactive course in predicting representations">
-  <meta property="og:description" content="Train a tiny JEPA, inspect a real image predictor and plan a robot move. How learned targets change deep learning, and why prediction alone can fail.">
+  <meta property="og:title" content="What is JEPA? Predicting in representation space">
+  <meta property="og:description" content="Follow a prediction through I-JEPA, look inside the learned features, and see how a world model uses the same idea to choose a robot’s next move.">
   <meta property="og:url" content="https://jepa.wiki/jepa">
   <meta property="og:image" content="https://jepa.wiki/lab/cover.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"https://jepa.wiki/jepa","name":"What is JEPA?","isPartOf":{"@id":"https://jepa.wiki/#website"},"mainEntity":{"@type":"TechArticle","headline":"What is JEPA?","image":"https://jepa.wiki/lab/cover.png","inLanguage":"en","about":{"@type":"Thing","name":"Joint-Embedding Predictive Architecture","alternateName":"JEPA"},"url":"https://jepa.wiki/jepa"}}</script>
   <link rel="icon" href="/globe.png">
-  <noscript><style>
-    #trainer, #energy, #patches, #scope, #planner, .controls, #trip button {display:none!important}
-    #trip .next .reel::after {content:'East, lamp on'}
-  </style></noscript>
   <link rel="stylesheet" href="/lab/book.css">
-  <link rel="stylesheet" href="/lab/slice.css">
-  <script type="module" src="/lab/railway.js"></script>
-  <script type="module" src="/lab/circuit.js"></script>
-  <script type="module" src="/lab/energy.js"></script>
+  <link rel="stylesheet" href="/lab/diagram.css">
   <link rel="stylesheet" href="/lab/viewers.css">
+  <link rel="stylesheet" href="/lab/slice.css">
+  <link rel="stylesheet" href="/lab/motion.css">
+  <noscript><style>#scope,#patches,#planner,.mini-tabs,.scene-nav{display:none!important}.trace-text button{pointer-events:none}</style></noscript>
+  <script type="module" src="/lab/diagram.js"></script>
   <script type="module" src="/lab/image.js"></script>
   <script type="module" src="/lab/motion.js"></script>
   <script defer src="/lab/slice.js"></script>
@@ -32,74 +29,13 @@
 <body>
 <header id="top">
   <a href="/"><img alt="JEPA.wiki home" src="/masthead.svg" width="155" height="39"></a>
-  <nav aria-label="Directory"><a href="#index">Contents</a> · <a href="/papers/">Papers</a> · <a href="/talks/">Talks</a> · <a href="/slides">Slides</a></nav>
+  <nav aria-label="Directory"><a href="#index">Contents</a> <a href="/papers/">Papers</a> <a href="/talks/">Talks</a> <a href="/slides">Slides</a></nav>
 </header>
 <main>
 <h1>What is <span>JEPA</span>?</h1>
-<p class="lead">A <strong>Joint-Embedding Predictive Architecture</strong> (JEPA) uses one observation to predict the <em>learned features</em> of another.</p>
-<p class="prompt"><b>Switch the next lamp.</b> Does the guess change, or the answer?</p>
-
-<figure class="lab" id="trip">
-  <figcaption><span>01 &nbsp; The train set</span><span>One training pair</span></figcaption>
-  <div class="bench">
-    <div class="twins">
-      <div class="lane now">
-        <strong>Context <i>x</i> · now</strong>
-        <img src="/lab/west-on.png" width="208" height="96" alt="The train is on the west side with its lamp lit.">
-        <div class="reel">West, lamp on</div>
-        <div class="bits">(−1, +1)</div>
-        <div class="down">↓</div>
-        <div class="chip"><b>Encode <i>x</i></b><samp id="zx">−1 + ½ = −0.5</samp></div>
-        <div class="down">↓</div>
-        <div class="chip guess"><b>Predict: flip sign</b><samp id="guess">+0.5</samp></div>
-      </div>
-      <div class="lane next">
-        <strong>Target <i>y</i> · next</strong>
-        <img id="next-frame" src="/lab/east-on.png" width="208" height="96" alt="The train is on the east side with its lamp lit.">
-        <div class="reel"><button id="station" aria-label="Switch next station">East</button><button id="lamp" aria-label="Switch next lamp">Lamp on</button></div>
-        <div class="bits" id="next-bits">(+1, +1)</div>
-        <div class="down">↓</div>
-        <div class="chip"><b>Encode <i>y</i></b><samp id="zy">+1 + ½ = +1.5</samp></div>
-        <div class="down">↓</div>
-        <div class="answer"><b>Answer to match</b><samp id="answer">+1.5</samp></div>
-      </div>
-    </div>
-    <div class="join"></div>
-    <div class="meter" id="error" aria-live="polite">Squared error: (+0.5 − 1.5)² = 1</div>
-    <div class="controls"><label><input id="count-lamp" type="checkbox" checked> Include ½ × lamp in both encoders</label><button id="trip-reset">Reset</button></div>
-  </div>
-</figure>
-<h2 class="opening">Who gets to decide what counts as an error?</h2>
-<p>The input here is two numbers, not the picture. Station is −1 for west or +1 for east. The lamp is −1 for off or +1 for on. An <b>encoder</b> turns those inputs into a code called an <b>embedding</b>. Here it’s a single number: station + ½ × lamp.</p>
-<p>On the left, the <b>predictor</b> gets the context code and flips its sign. On the right, the same encoder runs on the actual outcome to make the answer key. Toggle the next lamp: only the answer changes. The predictor never saw the next frame.</p>
-<p>Now <b>uncheck the box</b>. You changed the model, not the trip. The encoder changes on <em>both</em> sides, so the guess changes too. Both east arrivals get the same code. West still scores as a miss. Great for a timetable. Bad for a lamp inspector.</p>
-<details>
-  <summary>Check the numbers on one trip</summary>
-  <p>West with the lamp on gives −1 + ½ = −0.5. Flip the sign: the guess is +0.5. East with the lamp on gives +1.5. The squared error is (0.5 − 1.5)² = 1. Turn just that lamp off and the answer becomes +0.5. Same guess, zero error.</p>
-  <p>With the lamp excluded from the code, the guess is +1 and both east arrivals get code +1. Switch the destination to west: the error jumps to (1 − (−1))² = 4.</p>
-</details>
-<p>Two outcomes with the same target code are indistinguishable to this loss. We chose the code by hand. In a JEPA we can <em>learn</em> it, whether the target is a hidden patch, a sentence or what a robot sees after a move. <strong>Which distinctions will training preserve, and how can we find out?</strong></p>
-<noscript><p>JavaScript is off. The explanations, worked numbers, papers and lectures are here; turn it on to run the experiments.</p></noscript>
-
-<nav id="index" aria-label="Table of contents">
-  <table class="directory" role="presentation"><tr><td>
-    <table role="presentation">
-      <tr><td colspan="2" class="dir-head"><img src="/disk.png" width="22" height="22" alt=""> Directory of this page</td></tr>
-      <tr><td><a href="#trip">01. One prediction</a></td><td><a href="#train">02. Train a JEPA</a></td></tr>
-      <tr><td><a href="#family">03. The general idea</a></td><td><a href="#image">04. Inside I-JEPA</a></td></tr>
-      <tr><td><a href="#gaussian">05. Gaussian lab</a></td><td><a href="#planning">06. Plan a move</a></td></tr>
-      <tr><td><a href="#direction">07. What matters?</a></td><td><a href="#exam">08. Final exam</a></td></tr>
-    </table>
-  </td></tr></table>
-  <div><a href="/what-is-jepa/">Short version</a> · <a href="#shelf">09. Reference desk</a></div>
-</nav>
-
+<p class="lead">A <strong>Joint-Embedding Predictive Architecture</strong> learns to predict the features of one observation from another. Here, we hide part of a photo. Instead of guessing the missing pixels, the model predicts <em>what a network would see there</em>.</p>
 <!-- chapters -->
-<div class="badges">
-  <a href="#image"><img src="/computer.png" width="40" height="40" alt=""><span>Best viewed in<br><b>1,280 dimensions</b></span></a>
-  <a href="/lab/three_weights.py" download><img src="/disk.png" width="32" height="32" alt=""><span>Entire train set<br><b>Fits on 1 floppy</b></span></a>
-</div>
 </main>
-<footer><a href="#top">Back to the train ↑</a> · <a href="/">JEPA.wiki</a> · <a href="https://github.com/DebelToni/jepa-wiki">Source</a> · <a href="mailto:contact@jepa.wiki">Corrections</a></footer>
+<footer><a href="#top">Back to the picture ↑</a> · <a href="/">JEPA.wiki</a> · <a href="https://github.com/DebelToni/jepa-wiki">Source</a> · <a href="mailto:contact@jepa.wiki">Corrections</a></footer>
 </body>
 </html>

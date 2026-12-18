@@ -1,7 +1,2 @@
 /deck-parts/*
   X-Robots-Tag: noindex
-
-/lab/three_weights.py
-  Content-Type: text/plain; charset=utf-8
-  Content-Disposition: attachment; filename="three_weights.py"
-  X-Content-Type-Options: nosniff
