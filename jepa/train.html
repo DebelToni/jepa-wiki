@@ -6,7 +6,7 @@
   <figcaption>Yann LeCun, <a href="/decks/lecun-20250916-harvard-geometry.pdf#page=29">Harvard CMSA, slide 29</a> · <a href="/talks/yUmDRxV0krg/?t=2698">Watch at 44:58</a></figcaption>
 </figure>
 <p><b>Left: make the descriptions agree.</b> This is the joint embedding setup we saw with Barlow Twins. Its training objective also checks for redundancy across the batch.</p>
-<p><b>Middle: make the change predictable.</b> The predictor learns to transform the first embedding into the second. It can learn orbital motion without asking the encoder to treat two different positions as identical.</p>
+<p><b>Middle: make the change predictable.</b> The predictor learns to transform the first embedding into the second. For the robot, lifting the cup should change the description of its height. Here the predictor can learn that change.</p>
 <p><b>Right: allow several predictions.</b> The extra input <i>z</i> lets the predictor offer different answers for the same context. We’ll need that when we get to the fork in the road.</p>
 <h3>What counts as the same answer?</h3>
 <p>A scoreboard shows the result of a match between Red and Blue. “Red won” and “Blue lost” share no words. They report the same result. Replacing just one word in “Red won” gives “Red lost” and reverses the result.</p>

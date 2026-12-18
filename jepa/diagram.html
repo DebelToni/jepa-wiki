@@ -1,42 +1,24 @@
-<figure id="orbit">
-  <div class="sky">
-    <img width="920" height="872" src="/jupiter.jpg" alt="Jupiter photographed by Cassini. Fine eddies and storms run across the cloud bands.">
-    <svg viewBox="-34 0 464 340" role="img" aria-label="An orbit sketch replaces the entire planet with a point and a velocity arrow. The point moves along a predictable arc.">
-      <defs>
-        <marker id="speed" viewBox="0 0 12 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 12 5 0 10 3 5Z" fill="#ffdf84"/></marker>
-        <radialGradient id="glow"><stop stop-color="#ffdf84" stop-opacity=".5"/><stop offset="1" stop-color="#ffdf84" stop-opacity="0"/></radialGradient>
-      </defs>
-      <g transform="rotate(-22 206 181)">
-        <ellipse cx="206" cy="181" rx="172" ry="101" fill="none" stroke="#9f96b7" stroke-width="1.7"/>
-        <path d="M34 181 A172 101 0 0 1 136 89" stroke="#f8eaca" stroke-width="3.4" fill="none" stroke-dasharray="6 7"/>
-        <circle cx="198" cy="181" r="39" fill="url(#glow)"/>
-        <circle cx="198" cy="181" r="9" fill="#ffe3a2"/>
-        <path d="M34 181V78" fill="none" stroke-width="3" stroke="#ffdf84" marker-end="url(#speed)"/>
-        <circle cx="34" cy="181" r="9" fill="#ffdf84"/>
-        <circle cx="136" cy="89" r="8" fill="black" stroke="white" stroke-width="2.5"/>
-      </g>
-      <text x="7" y="297">Now</text>
-      <text x="103" y="88">Later</text>
-      <text x="-28" y="117" fill="#ffdf84">Velocity</text>
-      <text x="222" y="193" fill="#ffdf84">Sun</text>
-    </svg>
-  </div>
-  <figcaption>One planet, two descriptions. <a href="https://science.nasa.gov/photojournal/pj-high-resolution-globe-of-jupiter/">NASA/JPL/University of Arizona</a>. Orbit schematic, not to scale.</figcaption>
+<figure class="slide" id="opening">
+  <a href="/welch-jepa.jpg"><img src="/welch-jepa.jpg" fetchpriority="high" width="1496" height="932" alt="Welch Labs’ JEPA diagram. The left encoder reads the robot’s video. The predictor uses its features and motor commands to predict the right encoder’s description of the next frame."></a>
+  <figcaption>Welch Labs, <a href="/talks/kYkIdXwW2AE/?t=1937">Intro to JEPA, Part 1 · 32:17</a></figcaption>
 </figure>
-<p><b>Where will Jupiter be a year from now? What will its clouds look like?</b></p>
-<p>For the first question, we can throw away every storm on Jupiter. In a simple two-body model, given the masses and the law of gravity, all we need is Jupiter’s position and velocity relative to the Sun. For the second question, we just threw away the subject.</p>
-<p>In <a href="/talks/yUmDRxV0krg/?t=1780">Yann LeCun’s Harvard lecture</a>, physics gives us both a <b>representation</b> of the planet, its position and velocity, and a <b>predictor</b>, the equations that tell us how those quantities evolve.</p>
-<p>In deep learning, we rarely know in advance which variables will make the problem simple. The bet behind JEPA is that the pressure to predict can help us discover them.</p>
+<p><b>Which of the two pictures did the model generate?</b></p>
+<p>Neither. Both came from the camera. On the left is a short video of a robot lifting a cup. On the right is the next frame. The colored lines in the middle are the commands sent to the arm.</p>
+<p>The predictor gets a description of the video and the commands. Its job is to guess <em>how the other encoder will describe the next frame</em>. The actual frame is there to grade the guess.</p>
+<p>That gives the system a choice. It could learn to keep track of the cup’s position without keeping track of every reflection on its surface. How do you get a network to learn a useful description in the first place?</p>
 <nav id="index" aria-label="Contents"><a href="#siamese">Siamese networks</a><a href="#barlow">Barlow Twins</a><a href="#anatomy">JEPA</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#direction">Hierarchy</a></nav>
 <section id="siamese">
-<h2>How do you learn a description?</h2>
+<h2>One network, two signatures</h2>
 <p>In 1993, a team at Bell Labs had a very specific problem. They wanted to verify a signature using a description small enough to fit on the magnetic strip of a credit card. The budget was <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=1">80 bytes</a>.</p>
 <figure class="slide" id="signatures">
-  <a href="/bell-siamese.webp"><img src="/bell-siamese.webp" width="1284" height="1254" alt="Two signatures pass through matching networks. Their feature vectors meet at a distance measure at the top."></a>
-  <figcaption><a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=4">Bromley et al., Fig. 1</a> · <a href="/talks/kYkIdXwW2AE/?t=916">Welch Labs, 15:16</a></figcaption>
+  <a href="/welch-signatures.webp"><picture>
+    <source media="(max-width: 580px)" srcset="/welch-signatures-narrow.webp" width="920" height="1648">
+    <img src="/welch-signatures.webp" loading="lazy" width="1840" height="824" alt="Welch Labs lays out two signature pairs on a desk. Matching signatures should produce similar embeddings. A forgery should produce a different one.">
+  </picture></a>
+  <figcaption><a href="/talks/kYkIdXwW2AE/?t=974">Welch Labs, 16:14</a> · Illustration of <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=4">Bromley et al.</a></figcaption>
 </figure>
-<p>Read from the bottom. A tablet recorded how the pen moved. Run the same neural network twice, once on a reference signature and once on a new attempt. Each pass produces a short list of numbers, an <b>embedding</b>. Compare the two lists at the top.</p>
-<p>The two towers share every weight. That’s what <b>Siamese</b> means here. When training changes how the network reads one signature, it changes how it reads the other one too.</p>
+<p>Read each pair from the bottom up. In the original experiment a tablet recorded how the pen moved. Run the same neural network twice, once on a reference signature and once on a new attempt. Each pass produces a short list of numbers, an <b>embedding</b>. The numbers on the cards illustrate the comparison.</p>
+<p>The two branches share every weight. That’s what <b>Siamese</b> means here. When training changes how the network reads one signature, it changes how it reads the other one too.</p>
 <p>For two genuine signatures from one person, train the network to make the embeddings similar. For a genuine signature and a forgery, train it to make them different. Nobody has to specify which entry should record the speed of a stroke. The comparisons teach the network which clues to keep.</p>
 <h3>Take away the forgeries</h3>
 <p>Why not train only on genuine pairs? Now a network that returns the same list for every signature gets a perfect score. It would also accept every forgery. This is <b>collapse</b>.</p>
@@ -56,20 +38,19 @@
 <p><b>On the diagonal,</b> we’re comparing a feature with itself across views. If it responds strongly to the first photo and weakly to the second, we want that pattern to survive the distortions. The target correlation is one. A constant output has no variation to match.</p>
 <p><b>Off the diagonal,</b> we’re comparing different features. If every feature copies the first, the diagonal looks great, but the entire embedding only tells us one thing. So the target here is zero. This discourages linear redundancy without guaranteeing that the features are independent.</p>
 <p>Did anything useful survive? The authors discarded the projector, froze the encoder and trained a linear classifier on its features using labeled examples. It identified the correct ImageNet class on <a href="https://arxiv.org/pdf/2103.03230v3#page=4">73.2% of validation images</a>.</p>
-<p>Now go back to Jupiter. Agreement makes sense for two views of the same instant. Ask for agreement a year apart and we reward the encoder for ignoring how far the planet moved. We want the two descriptions to differ, <em>but in a predictable way</em>.</p>
+<p>Now go back to the cup. Two views of the same instant should agree about where it is. But ask for agreement before and after the robot lifts it and we reward the encoder for ignoring the motion. We want the two descriptions to differ, <em>but in a predictable way</em>.</p>
 </section>
 <section id="anatomy">
 <h2>What does a JEPA predict?</h2>
-<p>At ETH Zürich, LeCun puts two models side by side. Give both the same training example. Let <i>x</i> be a short series of telescope observations, long enough to show motion. Let <i>y</i> be the observations a year later. The extra input <i>a</i> is for a known action, which we can leave out for now.</p>
+<p>At ETH Zürich, LeCun puts two models side by side. Give both the <a href="#opening">same robot example</a>. The video so far is <i>x</i>, the motor commands are <i>a</i>, and the next frame is <i>y</i>. Follow the arrow out of <i>y</i>.</p>
 <figure class="slide" id="architecture">
   <div class="pair-titles"><b>Generative prediction</b><b>JEPA</b></div>
   <a href="/lecun-comparison.webp"><img src="/lecun-comparison.webp" width="1488" height="885" alt="On the left the observation y goes straight to the red comparison box. On the right y passes through a second encoder first."></a>
   <figcaption>Yann LeCun, <a href="/decks/lecun-20260529-zurich.pdf#page=21">ETH Zürich, slide 21</a> · <a href="/talks/72Xj8k5WQX4/?t=1510">Watch at 25:10</a></figcaption>
 </figure>
-<p><b>On the left,</b> the purple arrow takes <i>y</i> straight into the red box. That box grades the prediction against the observation itself. If the observations are photographs, the target includes every swirl in the clouds.</p>
+<p><b>On the left,</b> the purple arrow takes <i>y</i> straight into the red box. That box grades the prediction against the observation itself. Here the target includes every pixel of the cup, the arm and the background.</p>
 <p><b>On the right,</b> there’s one extra arch, <i>Enc(y)</i>. It turns the observation into the target embedding. The red box now grades the prediction against that list. Whatever the encoder leaves out, the predictor doesn’t have to get right.</p>
-<p>Now trace the other path in the JEPA. Start at <i>x</i>. The first encoder produces <i>s<sub>x</sub></i>, a description of the current state. The green predictor takes that description and guesses what the second encoder will report a year later. The little squiggle over a symbol marks a guess.</p>
+<p>Now trace the other path in the JEPA. Start at <i>x</i>. The first encoder produces <i>s<sub>x</sub></i>, a description of the current state. The green predictor combines that description with the action and guesses what the second encoder will report in the next frame. The little squiggle over a symbol marks a guess.</p>
 <p>Where the paths meet, <i>D</i> measures the discrepancy between the guess and the actual target embedding, <i>s<sub>y</sub></i>. During training we adjust the networks to reduce this error across many pairs. At prediction time we can run the green predictor without knowing <i>y</i>.</p>
-<p>In this example, the encoder could treat two views of Jupiter with different clouds but the same orbital state as equivalent. That would make the motion easier to predict. It could also ignore the planet’s position. We’ll see why training needs more than a small prediction error.</p>
-<p>The two encoders can share weights, as they might for two sets of telescope readings. They can also be entirely different. The prediction and the target must be comparable, even if the original observations are a video and a sentence.</p>
+<p>The two encoders can share weights, as they might for successive observations from the same camera. They can also be entirely different. The prediction and the target must be comparable, even if the original observations are a video and a sentence.</p>
 </section>

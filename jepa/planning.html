@@ -1,6 +1,6 @@
 <section id="planning">
 <h2>From recognizing a situation to changing it</h2>
-<p>Return to the fork. For the car ahead, the choice of turn was unknown. For our own car, a steering command is something we can propose. This is the <i>a</i> we left out of <a href="#architecture">the first diagram</a>.</p>
+<p>Return to the fork. For the car ahead, the choice of turn was unknown. For our own car, a steering command is something we can propose. Its role is the same as the robot’s motor commands, <i>a</i>, in the <a href="#architecture">first comparison</a>.</p>
 <p>To learn what actions do, collect transitions. Each training example contains a recent history, the command that was issued and the observation that followed. Predict the embedding of that last observation from the history and the command. The resulting predictor can serve as an <b>action-conditioned world model</b>.</p>
 <p>There’s a reason to include history. The same position on the road can be reached with opposite velocities. An encoder that sees only one instant may have no way to tell which way the car is moving. No amount of training can recover a distinction absent from the input.</p>
 <h3>Run the predictor before acting</h3>

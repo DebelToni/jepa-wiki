@@ -1,14 +1,10 @@
-.lectures { font-size:17px; font-style:italic; color:#4f435f; text-align:center; text-wrap:balance; margin-top:12px; }
-#orbit { max-width:850px; margin:24px auto 31px; }
-.sky { display:flex; align-items:center; background:black; padding:4px 2.5%; }
-.sky img { width:44%; height:auto; }
-.sky svg { display:block; min-width:0; flex:1; fill:white; font:italic 25px Georgia,serif; }
+#opening { max-width:790px; margin:24px auto 30px; }
 .slide { max-width:800px; margin:34px auto; scroll-margin-top:20px; }
 .slide>a { display:block; cursor:zoom-in; }
 .slide img { display:block; width:100%; height:auto; }
 .slide figcaption { margin-top:15px; font-size:16px; text-wrap:balance; }
 .slide figcaption a { white-space:nowrap; }
-#signatures { max-width:415px; }
+#signatures { max-width:780px; }
 #twins { max-width:610px; }
 #architecture { max-width:620px; }
 #landscapes { text-align:center; }
@@ -32,9 +28,7 @@
 #energy { max-width:440px; }
 #hierarchy { max-width:760px; }
 @media (max-width:580px) {
-  .sky { margin-inline:calc(-1 * var(--edge)); padding-inline:1%; }
-  .sky img { width:39%; }
-  .sky svg { font-size:30px; }
+  #opening>a, #signatures>a { margin-inline:calc(-1 * var(--edge)); }
   .slide { margin-block:24px; }
   .slide>a, .landscape-strip { margin-inline:-7px; }
   .slide figcaption { margin-top:9px; }
