@@ -1,10 +1,40 @@
-#opening { max-width:790px; margin:24px auto 30px; }
+/* Live SVG figures inherit the article typeface and share this palette. */
+.illustration {
+  --figure-font: var(--book-font);
+  --figure-bg: var(--book-bg);
+  --figure-ink: var(--ink);
+  --encoder: var(--purple);
+  --predictor: var(--teal);
+  --error: #ae2044;
+  --accent: #c97a0e;
+  font-family:var(--figure-font);
+  background:var(--figure-bg);
+  color:var(--figure-ink);
+}
+.illustration svg { display:block; width:100%; height:auto; text-anchor:middle; font-size:23px; font-weight:bold; }
+.illustration text { fill:currentColor; }
+.illustration .encoder { color:var(--encoder); }
+.illustration .predictor { color:var(--predictor); }
+.illustration .error { color:var(--error); }
+.illustration .accent { color:var(--accent); }
+.illustration .flow { fill:none; stroke:currentColor; stroke-width:2.1; marker-end:url(#flow-tip); }
+.pairs circle { fill:var(--figure-bg); stroke:currentColor; stroke-width:3.4; }
+.illustration figcaption { margin-top:10px; font-size:16px; text-wrap:balance; }
+.illustration figcaption a { white-space:nowrap; }
+#opening { max-width:714px; margin:28px auto; }
+/* <use> instances live in a shadow tree: put their paints on the referenced groups. */
+.connections { stroke:currentColor; stroke-width:1.55; opacity:.72; fill:none; }
+.nodes { fill:var(--figure-bg); stroke:currentColor; stroke-width:2.8; }
+#opening .signals path { fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+#opening .condition { font-weight:normal; font-style:italic; }
+#signatures { max-width:600px; }
+.pairs { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.pairs .letter { font-weight:normal; font-style:italic; font-size:36px; }
 .slide { max-width:800px; margin:34px auto; scroll-margin-top:20px; }
 .slide>a { display:block; cursor:zoom-in; }
 .slide img { display:block; width:100%; height:auto; }
 .slide figcaption { margin-top:15px; font-size:16px; text-wrap:balance; }
 .slide figcaption a { white-space:nowrap; }
-#signatures { max-width:780px; }
 #twins { max-width:610px; }
 #architecture { max-width:620px; }
 #landscapes { text-align:center; }
@@ -28,7 +58,11 @@
 #energy { max-width:440px; }
 #hierarchy { max-width:760px; }
 @media (max-width:580px) {
-  #opening>a, #signatures>a { margin-inline:calc(-1 * var(--edge)); }
+  #opening svg, .pairs { width:calc(100% + 2 * var(--edge)); margin-inline:calc(-1 * var(--edge)); }
+  #opening svg { font-size:26px; }
+  .pairs { gap:0; }
+  .pairs svg { font-size:26px; }
+  .pairs .letter { font-size:41px; }
   .slide { margin-block:24px; }
   .slide>a, .landscape-strip { margin-inline:-7px; }
   .slide figcaption { margin-top:9px; }

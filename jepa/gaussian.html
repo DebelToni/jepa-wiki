@@ -21,7 +21,7 @@
 <p>Each dot below represents one example with two features. The yellow line is a measuring stick. Project each dot onto it and count where the dots land. At first the bars follow the pink bell curve quite closely.</p>
 <p>Choose <b>−45°</b>. Every dot lands in the same place. We used the very same number for both features. Either looks healthy on its own, but the second tells us nothing new.</p>
 <figure id="scope" aria-label="Project 240 example embeddings onto a rotating line">
-<!-- slices -->
+<!-- slice -->
 </figure>
 <p>Try <b>Ring</b>. Now the two features have zero correlation and the same variance. Yet the histogram has two horns. Matching correlations alone doesn’t determine the shape of the cloud.</p>
 <p>Switch to <b>Normal</b> and turn the line. The bell shape survives. That’s the target of <a href="https://arxiv.org/pdf/2511.08544v3#page=11">Sketched Isotropic Gaussian Regularization</a> (SIGReg). Training penalizes departures from that shape along randomly sampled directions.</p>

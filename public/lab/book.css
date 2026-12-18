@@ -1,6 +1,6 @@
-:root { --ink:#201537; --purple:#47157b; --teal:#00685e; --edge:clamp(16px,4vw,36px); --paper:680px; --rule:#d8d0e0; }
+:root { --book-font:Georgia,'Times New Roman',serif; --book-bg:white; --ink:#201537; --purple:#47157b; --teal:#00685e; --edge:clamp(16px,4vw,36px); --paper:680px; --rule:#d8d0e0; }
 * { box-sizing:border-box; }
-body { margin:0 auto; padding:0 var(--edge); max-width:1032px; background:white; color:var(--ink); font:20px/1.49 Georgia,'Times New Roman',serif; }
+body { margin:0 auto; padding:0 var(--edge); max-width:1032px; background:var(--book-bg); color:var(--ink); font:20px/1.49 var(--book-font); }
 a { color:var(--purple); text-underline-offset:.12em; text-decoration-thickness:1px; }
 a:hover, summary:hover { color:#a51d42; }
 :focus-visible { outline:3px solid #3475ce; outline-offset:3px; }
@@ -21,7 +21,7 @@ section { margin:62px auto 0; scroll-margin-top:24px; }
 h2 { font-size:clamp(32px,4.2vw,43px); margin-block:0 .55em; }
 h3 { font-size:clamp(25px,3vw,30px); margin-block:1.35em .6em; }
 figure { margin:28px auto; max-width:var(--paper); }
-figcaption,.source-note { margin:13px auto 0; color:#4f435f; font:italic 17px/1.42 Georgia,serif; max-width:var(--paper); text-wrap:pretty; }
+figcaption,.source-note { margin:13px auto 0; color:#4f435f; font:italic 17px/1.42 var(--book-font); max-width:var(--paper); text-wrap:pretty; }
 figcaption { text-align:center; }
 blockquote { padding:0 0 0 23px; border-left:3px solid var(--purple); font-size:1.23em; font-style:italic; }
 cite { display:block; margin-top:9px; font-size:17px; font-style:normal; }

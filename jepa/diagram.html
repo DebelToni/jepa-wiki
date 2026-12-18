@@ -1,25 +1,39 @@
-<figure class="slide" id="opening">
-  <a href="/welch-jepa.jpg"><img src="/welch-jepa.jpg" fetchpriority="high" width="1496" height="932" alt="Welch Labs’ JEPA diagram. The left encoder reads the robot’s video. The predictor uses its features and motor commands to predict the right encoder’s description of the next frame."></a>
-  <figcaption>Welch Labs, <a href="/talks/kYkIdXwW2AE/?t=1937">Intro to JEPA, Part 1 · 32:17</a></figcaption>
-</figure>
+<!-- robot -->
 <p><b>Which of the two pictures did the model generate?</b></p>
-<p>Neither. Both came from the camera. On the left is a short video of a robot lifting a cup. On the right is the next frame. The colored lines in the middle are the commands sent to the arm.</p>
+<p>Neither. Both came from the camera. On the left is a short video of a robot lifting a cup. On the right is the next frame. The colored lines illustrate the commands sent to the arm.</p>
 <p>The predictor gets a description of the video and the commands. Its job is to guess <em>how the other encoder will describe the next frame</em>. The actual frame is there to grade the guess.</p>
 <p>That gives the system a choice. It could learn to keep track of the cup’s position without keeping track of every reflection on its surface. How do you get a network to learn a useful description in the first place?</p>
 <nav id="index" aria-label="Contents"><a href="#siamese">Siamese networks</a><a href="#barlow">Barlow Twins</a><a href="#anatomy">JEPA</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#direction">Hierarchy</a></nav>
 <section id="siamese">
 <h2>One network, two signatures</h2>
 <p>In 1993, a team at Bell Labs had a very specific problem. They wanted to verify a signature using a description small enough to fit on the magnetic strip of a credit card. The budget was <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=1">80 bytes</a>.</p>
-<figure class="slide" id="signatures">
-  <a href="/welch-signatures.webp"><picture>
-    <source media="(max-width: 580px)" srcset="/welch-signatures-narrow.webp" width="920" height="1648">
-    <img src="/welch-signatures.webp" loading="lazy" width="1840" height="824" alt="Welch Labs lays out two signature pairs on a desk. Matching signatures should produce similar embeddings. A forgery should produce a different one.">
-  </picture></a>
-  <figcaption><a href="/talks/kYkIdXwW2AE/?t=974">Welch Labs, 16:14</a> · Illustration of <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=4">Bromley et al.</a></figcaption>
-</figure>
-<p>Read each pair from the bottom up. In the original experiment a tablet recorded how the pen moved. Run the same neural network twice, once on a reference signature and once on a new attempt. Each pass produces a short list of numbers, an <b>embedding</b>. The numbers on the cards illustrate the comparison.</p>
+<p>A tablet recorded how the pen moved. The team ran the same network twice, once on a reference signature and once on a new attempt. Each pass produced a short list of numbers, an <b>embedding</b>.</p>
 <p>The two branches share every weight. That’s what <b>Siamese</b> means here. When training changes how the network reads one signature, it changes how it reads the other one too.</p>
-<p>For two genuine signatures from one person, train the network to make the embeddings similar. For a genuine signature and a forgery, train it to make them different. Nobody has to specify which entry should record the speed of a stroke. The comparisons teach the network which clues to keep.</p>
+<p>To train it, the team used <b>contrastive learning</b>. Call the reference <i>A</i>, another genuine signature <i>A′</i>, and a forgery <i>B</i>. Each circle represents an embedding.</p>
+<figure class="illustration" id="signatures">
+  <div class="pairs">
+    <svg viewBox="0 0 280 146" role="img" aria-label="Pull the matching embeddings A and A prime together.">
+      <text x="140" y="25">Pull together</text>
+      <g class="encoder">
+        <circle cx="58" cy="88" r="36"/><circle cx="222" cy="88" r="36"/>
+        <text class="letter" x="58" y="99">A</text><text class="letter" x="222" y="99">A′</text>
+      </g>
+      <path class="flow" d="M103 88H135"/><path class="flow" d="M177 88H145"/>
+    </svg>
+    <svg viewBox="0 0 280 146" role="img" aria-label="Push the nonmatching embeddings A and B apart.">
+      <text x="140" y="25">Push apart</text>
+      <g class="encoder">
+        <circle cx="58" cy="88" r="36"/><text class="letter" x="58" y="99">A</text>
+      </g>
+      <g class="error">
+        <circle cx="222" cy="88" r="36"/><text class="letter" x="222" y="99">B</text>
+      </g>
+      <path class="flow" d="M135 88H103"/><path class="flow" d="M145 88H177"/>
+    </svg>
+  </div>
+  <figcaption><a href="/talks/kYkIdXwW2AE/?t=974">Welch Labs, 16:14</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=4">Bromley et al.</a></figcaption>
+</figure>
+<p>Nobody has to specify which entry should record the speed of a stroke. The comparisons teach the network which clues to keep.</p>
 <h3>Take away the forgeries</h3>
 <p>Why not train only on genuine pairs? Now a network that returns the same list for every signature gets a perfect score. It would also accept every forgery. This is <b>collapse</b>.</p>
 <p>The Bell Labs team had examples of what should disagree. Can we learn useful features without supplying those pairs?</p>

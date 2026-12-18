@@ -1,0 +1,53 @@
+<figure class="illustration" id="opening">
+  <svg viewBox="0 -12 640 456" role="img" aria-labelledby="robot-title robot-desc">
+    <title id="robot-title">Predicting what happens when the robot moves</title>
+    <desc id="robot-desc">Read from the bottom. The left encoder describes recent video. The predictor uses that description and the motor commands to predict the right encoder’s description of the next frame. The two paths meet at the prediction error.</desc>
+    <defs>
+      <marker id="flow-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5 0 10 2.5 5Z" fill="currentColor"/>
+      </marker>
+      <g id="network">
+        <path class="connections" d="M-48 28L-32 0 -16 28 0 0 16 28 32 0 48 28M-48 28L0 0 48 28M-48 28L32 0 -16 28M48 28L-32 0 16 28M-32 0L-16-28 0 0 16-28 32 0M-32 0L16-28M32 0L-16-28"/>
+        <g class="nodes">
+          <circle cx="-48" cy="28" r="10"/><circle cx="-16" cy="28" r="10"/>
+          <circle cx="16" cy="28" r="10"/><circle cx="48" cy="28" r="10"/>
+          <circle cx="-32" r="10"/><circle r="10"/><circle cx="32" r="10"/>
+          <circle cx="-16" cy="-28" r="10"/><circle cx="16" cy="-28" r="10"/>
+        </g>
+      </g>
+    </defs>
+    <g class="flow">
+      <path d="M132 266V247"/><path d="M508 280V247"/>
+      <path d="M132 118V90Q132 70 152 70H269"/>
+      <path d="M320 163V124"/><path d="M371 70H436"/>
+      <path d="M508 118V97"/>
+    </g>
+    <g class="encoder">
+      <use href="#network" transform="translate(132 198)"/>
+      <text x="132" y="144">Encoder</text>
+      <use href="#network" transform="translate(508 198)"/>
+      <text x="508" y="144">Encoder</text>
+    </g>
+    <g class="predictor">
+      <use href="#network" transform="translate(320 70) rotate(90) scale(.8)"/>
+      <text x="320" y="11">Predictor</text>
+    </g>
+    <text class="error" x="508" y="61">Prediction<tspan x="508" dy="24">error</tspan></text>
+    <g class="signals" transform="translate(320 204)">
+      <path class="encoder" d="M-70 0H-54C-35 0-46-11-24-11H-15C-3-11-6-29 11-29H70"/>
+      <path class="error" d="M-70 0H-51C-25 0-38 28-14 28H2C15 28 10 13 32 13H70"/>
+      <path class="predictor" d="M-70 0H-42C-30 0-26 8-10 8H6C25 8 15-6 40-6H70"/>
+      <path class="accent" d="M-70 0H-63C-50 0-57-21-35-21H-23C-8-21-12-2 2-2H18C39-2 31 22 59 22H70"/>
+    </g>
+    <text x="320" y="261" class="condition">Motor commands</text>
+    <g class="frames">
+      <image href="/robot-video.webp" x="59" y="274" width="112" height="112" opacity=".4"/>
+      <image href="/robot-video.webp" x="67" y="281" width="112" height="112" opacity=".7"/>
+      <image href="/robot-video.webp" x="75" y="288" width="112" height="112"/>
+      <image href="/robot-next.webp" x="452" y="288" width="112" height="112"/>
+    </g>
+    <text x="132" y="429">Video so far</text>
+    <text x="508" y="429">Next frame</text>
+  </svg>
+  <figcaption>Adapted from <a href="/talks/kYkIdXwW2AE/?t=1937">Welch Labs · 32:17</a></figcaption>
+</figure>
