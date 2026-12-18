@@ -1,0 +1,12 @@
+{
+  "experiment": "Reacher final-step intervention",
+  "source": "motion.json",
+  "goalId": 19,
+  "goalLabel": "F3",
+  "metric": "Mean squared error over the 192 terminal features against the encoded goal",
+  "intervention": "Use each candidate's actual simulator frames at 0.4, 0.6 and 0.8 seconds instead of the earlier autoregressive forecasts. Encode those images and apply the final predictor with the original outgoing actions. Only these two candidates were evaluated this way.",
+  "candidates": [
+    {"id": 12, "label": "F2", "withTrueHistoryMSE": 0.988979034411637},
+    {"id": 19, "label": "F3", "withTrueHistoryMSE": 0.02878665234853218}
+  ]
+}

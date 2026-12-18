@@ -15,8 +15,8 @@ class Preview(SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = urlsplit(self.path).path
-        if path == '/slides':
-            self.path = '/slides.html'
+        if path in ('/slides', '/jepa'):
+            self.path = path + '.html'
         elif (MEDIA.fullmatch(path) and not Path(self.translate_path(path)).is_file()
               or re.fullmatch(r'/papers/[0-9a-f-]{36}/?', path)
               or path in ('/llms.txt', '/openapi.json', '/papers.xml', '/api')

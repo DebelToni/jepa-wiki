@@ -1,0 +1,41 @@
+<div class="slice-room">
+  <div class="slice-cases" role="group" aria-label="Point cloud">
+    <button type="button" data-slice-case="normal" aria-pressed="false">Normal</button>
+    <button type="button" data-slice-case="diagonal" aria-pressed="true">Diagonal</button>
+    <button type="button" data-slice-case="ring" aria-pressed="false">Ring</button>
+    <button type="button" data-slice-case="collapse" aria-pressed="false">Collapse</button>
+  </div>
+  <div class="slice-controls">
+    <div class="slice-dial">
+      <label for="slice-angle">Angle</label>
+      <input id="slice-angle" type="range" min="-180" max="180" step="1" value="0" aria-valuetext="0 degrees">
+      <span class="slice-degrees" aria-hidden="true">0°</span>
+    </div>
+    <div class="slice-angles" role="group" aria-label="Angle presets">
+      <button type="button" data-slice-angle="-45" aria-pressed="false">−45°</button>
+      <button type="button" data-slice-angle="0" aria-pressed="true">0°</button>
+      <button type="button" data-slice-angle="45" aria-pressed="false">45°</button>
+      <button type="button" data-slice-angle="90" aria-pressed="false">90°</button>
+    </div>
+  </div>
+  <div class="slice-screens" aria-hidden="true">
+    <div class="slice-channel">
+      <div class="slice-channel-label"><b>2D cloud</b><span class="slice-case-note">x₁ = x₂ ∼ N(0, 1)</span></div>
+      <svg class="slice-screen slice-scatter" viewBox="0 0 300 224" width="300" height="224" focusable="false"></svg>
+    </div>
+    <div class="slice-channel">
+      <div class="slice-channel-label"><b>Projected density</b><span class="slice-key">N(0, 1)</span></div>
+      <svg class="slice-screen slice-density" viewBox="0 0 300 224" width="300" height="224" focusable="false"></svg>
+    </div>
+  </div>
+  <div class="slice-readout">
+    <span>SIGReg · one slice</span>
+    <span class="slice-score" aria-live="off">…</span>
+  </div>
+  <p class="slice-sr" role="status" aria-atomic="true" aria-label="Projection result"></p>
+  <details class="slice-details">
+    <summary>What does SIGReg measure?</summary>
+    <p>The bars show sample density: the fraction in a bin divided by its width. SIGReg uses the unbinned projections <i>s</i> = <b>x</b> · <b>u</b>. At each frequency <i>t</i> it averages cos(<i>ts</i>) and sin(<i>ts</i>) over the points. Together these give the empirical characteristic function. The standard normal has cosine mean exp(−<i>t</i>²/2) and sine mean zero.</p>
+    <p>The <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#the-code">official minimal implementation</a> sums the two squared differences, weights the result by exp(−<i>t</i>²/2), and integrates by trapezoids over 17 equally spaced knots from 0 to 3. It doubles that integral by symmetry and multiplies by the number of points (240 here). Lower means a closer match at the sampled frequencies; even a finite normal sample usually scores above zero. In training the implementation averages over 256 random directions and over the views.</p>
+  </details>
+</div>

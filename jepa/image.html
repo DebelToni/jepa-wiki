@@ -1,0 +1,98 @@
+<section id="image">
+<h2><a href="#index" aria-label="Contents">04</a> Inside a real image JEPA</h2>
+<p>In <a href="/papers/1746cbf8-f439-4111-bc21-fd0e1af0341e/">I-JEPA</a>, the two observations come from a single photograph. The prediction is spatial: given the visible patches, <b>what would a network that saw the whole photo say at the hidden positions?</b></p>
+<p>Take the astronaut below. The photo has 224 × 224 pixels. Cutting it into 14 × 14 pixel squares gives 256 patches in a 16 × 16 grid. In this demo the student sees everything outside one hole. Actual training samples several target regions and a context block, then removes overlaps from the student’s input. The center hole below hides 7 × 7 = 49 patches. Here’s the railway calculation with a row of 1,280 numbers per patch instead of a single number per train.</p>
+<ol>
+  <li><b>Student input:</b> the encoder processes 207 visible patches. The hidden patches never get a chance to send information to the visible ones.</li>
+  <li><b>Prediction:</b> give the predictor those 207 encoded rows and 49 blank requests, each tagged with the position it should answer for. It returns 49 rows of 1,280 numbers.</li>
+  <li><b>Teacher input:</b> a second encoder sees all 256 patches. After encoding, center and scale each row, then take the 49 requested rows. Compare each prediction to the teacher’s row at the <em>same position</em>.</li>
+</ol>
+<p>Gradients update the student and predictor. After each update the teacher moves a little toward the student’s new weights. <a href="#ema">We’ll work through that rule below</a>.</p>
+<p><b>Try “Swap outside”.</b> We precomputed the errors with Meta’s ViT-H/14 checkpoint. The predictor’s input stays fixed. On the right, the teacher still sees precisely the original pixels inside the yellow rectangle. Will its answers there change?</p>
+<figure class="lab" id="patches">
+  <figcaption><span>I-JEPA · Patch viewer</span><span>224 × 224</span></figcaption>
+  <p class="load-status" role="status">Loading measured patch errors…</p>
+  <div class="bench" inert>
+    <div class="photo-pick" role="group" aria-label="Context photograph"></div>
+    <div class="controls photo-options">
+      <label>Hole <select id="region"></select></label>
+      <label>Donor <select id="donor"></select></label>
+      <button id="restore-patch">Reset</button>
+    </div>
+    <div class="patch-pair">
+      <div><b>Student input</b><canvas width="448" height="448" id="context-img" role="img" aria-label="Context with the target rectangle missing"></canvas><span id="visible-count"></span></div>
+      <div><b>Teacher input</b><canvas width="448" height="448" id="target-img" role="img" aria-label="Teacher photograph with target outline"></canvas><span id="target-count"></span></div>
+    </div>
+    <div class="swaps" role="group" aria-label="Teacher image and mean patch loss">
+      <button data-swap="matched" aria-pressed="true">Original<samp></samp></button>
+      <button data-swap="swapInside" aria-pressed="false">Swap inside<samp></samp></button>
+      <button data-swap="swapOutside" aria-pressed="false">Swap outside<samp></samp></button>
+      <button data-swap="whole" aria-pressed="false">Swap both<samp></samp></button>
+    </div>
+    <div id="patch-caption" role="status"></div>
+    <div class="patch-inspect">
+      <div><b>Error inside the hole</b><div id="heat" aria-label="Inspect a hidden patch" role="group"></div></div>
+      <div class="patch-readout">
+        <p>Mean loss over <span id="patch-count"></span> patches</p>
+        <div class="loss-ruler"><i></i></div>
+        <div class="loss-bounds"><span>0 · closer</span><span>0.6 · farther</span></div>
+        <samp id="patch-mean"></samp>
+        <hr>
+        <div id="patch-score" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="grid-tip">Select a patch by touch or arrow keys. The white square locates it in both images.</div>
+  </div>
+</figure>
+<p>With Astronaut, Center and Coffee, swapping only the outside changes the loss at row 9, column 9 from <b>0.239 to 0.329</b>. The average across the hole rises from <b>0.158 to 0.335</b>. The teacher’s answer for that patch depends on the surrounding image.</p>
+<p>Why? Inside each transformer, <b>self-attention</b> lets each patch mix information from other patches. The teacher can use the whole scene. The student can mix only what’s visible. We checked the distinction by replacing just the hidden pixels, after resizing, exactly along patch boundaries. The student’s predictions stayed identical in all 100 swaps.</p>
+<details>
+  <summary>What’s inside the predictor?</summary>
+  <p>The student maps each patch to a vector and adds a position encoding. It removes hidden rows before the first attention layer. The predictor compresses each visible output from 1,280 numbers to 384, adds position information and appends the blank requests. Each request is a learned placeholder plus a position encoding. A 12-layer transformer mixes these rows, then maps the 49 requested outputs back to 1,280 numbers each. <a href="https://arxiv.org/pdf/2301.08243v3#page=3">I-JEPA, Fig. 3</a>.</p>
+</details>
+<details>
+  <summary>Two real coordinates: how a patch gets its score</summary>
+  <p>The colors show errors in features, not reconstructed pixels. The <a href="https://arxiv.org/pdf/2301.08243v3#page=4">paper’s equation</a> uses squared Euclidean distance. In Meta’s <a href="https://github.com/facebookresearch/ijepa/blob/52c1ae95d05f743e000e8f10a1f3a79b10cff048/src/train.py#L295-L312">released code</a>, a coordinate error <i>d</i> costs ½<i>d</i>² when |<i>d</i>| &lt; 1, otherwise |<i>d</i>| − ½. The viewer uses this <b>Smooth L1</b> rule. Large misses grow linearly.</p>
+  <p>Choose Astronaut, Center, Coffee, Swap inside. At row 9, column 9, the first predicted number was −0.043161. The teacher gave +0.361487. Subtract: −0.404648. Its contribution is ½ × 0.404648² ≈ 0.08187.</p>
+  <p>The 24th number was −2.273467 against +1.001252. That miss is large, so it contributes 3.274719 − ½ = 2.774719. The mean over <em>all</em> 1,280 numbers there is 0.327371. The grid rounds it to 0.327.</p>
+</details>
+<details>
+<summary>All five photos: controls, measurements and credits</summary>
+<table class="compare axes">
+  <thead><tr><th>Teacher</th><th>Original</th><th>Swap inside</th><th>Swap outside</th><th>Swap both</th></tr></thead>
+  <tbody><tr><th>Mean loss</th><td>0.152</td><td>0.320</td><td>0.341</td><td>0.392</td></tr></tbody>
+</table>
+<p>Five photos × five masks × four donors, with 42 or 49 scored patches each. Each column averages 4,480 patch comparisons, including a repeat of each original score for all four donors. Masks overlap. The outside swap changes 4.2 to 5.1 times as many patches as the inside swap. Both swap conditions use the same set of composite photos across reciprocal pairs. But the seams alone can affect the teacher. This experiment doesn’t tell us which pixels carry more <em>semantic</em> information.</p>
+  <p>We ran the <a href="https://github.com/facebookresearch/ijepa/tree/52c1ae95d05f743e000e8f10a1f3a79b10cff048#pretrained-models">official ImageNet-1K ViT-H/14 release</a> (Assran et al., Meta, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) in float32 on CPU. The page loads the <a href="/lab/ijepa.json">measured distances</a>, not model weights. Inputs are center-square crops resized with bilinear interpolation, with ImageNet channel normalization.</p>
+  <p>We used five fixed masks, one rectangle per pass, and all other patches as context. The <a href="https://github.com/facebookresearch/ijepa/blob/52c1ae95d05f743e000e8f10a1f3a79b10cff048/src/masks/multiblock.py">training sampler</a> instead removes the overlap with four target blocks from a sampled context block and can trim the resulting token lists. Our predictor generally has more context. The training code scores each target block separately.</p>
+  <p>Photo credits via <a href="https://scikit-image.org/docs/0.24.x/api/skimage.data.html">scikit-image</a>: astronaut Eileen Collins (NASA, public domain); Chelsea (Stefan van der Walt), coffee (Rachel Michetti, courtesy Pikolo Espresso Bar), golden eagle (Dayane Machado) and photographer (Lav Varshney), CC0. The rectangles in swapped photos are exact crops, without blending.</p>
+</details>
+
+<h3 id="ema">Who updates the teacher?</h3>
+<p>On the train we differentiated through both uses of the same encoder. I-JEPA does something else. Here’s pseudocode for one target block, with <i>C</i> and <i>M</i> the visible and target patch indices. The trainer combines the batch’s target blocks before taking a single optimizer step.</p>
+<pre><code>u = student(image, keep=C)
+t = normalize(teacher(image))[M].detach()
+p = predictor(u, positions=C, queries=M)
+loss = smooth_l1(p, t)
+
+update(student, predictor, loss)
+teacher = m * teacher + (1 - m) * student</code></pre>
+<p><code>detach()</code> keeps the teacher’s numbers in the forward pass but stops the loss gradient there. The last line averages <em>parameters</em>, after the student update. With <i>m</i> = 0.99, a teacher weight at 2 and a new student weight at 3 give 2.01. The teacher follows the student with a delay. The predictor has no teacher copy.</p>
+<p>Starting from a copy of the student, this <b>exponential moving average</b> (EMA) changes training dynamics: the target can’t chase the guess directly during the same step. A constant encoder and predictor could still agree perfectly. The update rule doesn’t remove that solution from the mathematics.</p>
+
+<h3>How do we know the features helped?</h3>
+<p>Throw away the predictor. Freeze the <a href="https://arxiv.org/pdf/2301.08243v3#page=12">EMA teacher</a>, feed it full images and average its patch vectors. Fit only a linear classifier to these features. This <b>linear probe</b> asks whether the object class is easy to read out on unseen images. Top-1 is the fraction whose highest-scoring label was correct.</p>
+<table class="compare probe-table">
+  <thead><tr><th>ViT-B/16 masking</th><th>Visible patches on average</th><th>ImageNet top-1</th></tr></thead>
+  <tbody>
+    <tr><th>One quadrant predicts three</th><td>25%</td><td>15.5%</td></tr>
+    <tr><th>Large context block minus four target regions</th><td>25%</td><td>54.2%</td></tr>
+  </tbody>
+</table>
+<p><a href="https://arxiv.org/pdf/2301.08243v3#page=8">Assran et al., Table 6</a>. After 300 pretraining epochs, the probe used 1% of ImageNet-1K labels. Same average visible fraction, 38.7 percentage points apart. The layout and the targets both changed. The experiment doesn’t isolate either one.</p>
+<p>Does it matter that the teacher saw the surroundings? In a separate <a href="https://arxiv.org/pdf/2301.08243v3#page=15">ViT-H/16 ablation, Table 11</a>, the probe scored 56.1% when the teacher encoded each target region separately and 67.3% when it encoded the full image before the rows were selected.</p>
+<figure class="plate">
+  <img loading="lazy" src="/watch.jpg" width="1200" height="200" alt="A stopwatch, its masked dial and four decoder samples with different hands and markings in the green box.">
+  <figcaption><a href="https://arxiv.org/pdf/2301.08243v3#page=8">I-JEPA, Fig. 6</a>. Original, context, then four samples from a separate generative decoder conditioned on the same pooled prediction. The dial recurs. The hands vary. This tells us about the predictor <em>and decoder together</em>.</figcaption>
+</figure>
+</section>

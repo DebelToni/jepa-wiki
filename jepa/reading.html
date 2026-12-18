@@ -1,0 +1,53 @@
+<section id="direction">
+<h2><a href="#index" aria-label="Contents">07</a> What should deep learning predict?</h2>
+<p>For a robot pushing a block, two camera frames can differ at thousands of pixels because the exposure changed. A millimeter of motion at the contact point can alter far fewer pixels but reverse the direction of the push. Pixel distance gets a vote for every pixel. A learned representation can give that contact point a much larger vote. Will it?</p>
+<p>That’s the research question behind JEPA: <b>how can a system learn to keep distinctions that change the answer or the best action?</b> The task might not even be known during pretraining. The pairs determine what the predictor has a chance to learn. The loss and update rule determine what gets rewarded. The downstream test tells us what the code kept.</p>
+<p>For control, try a concrete test. An arm passes the same position moving in opposite directions. A single picture may look identical in both cases. Send the same command: momentum can carry the arm to two different places. If the context encoder merges the two histories, a deterministic predictor cannot get both outcomes right. A history of frames can supply the missing velocity cue.</p>
+<h3>Across audio, language and control</h3>
+<dl class="choices">
+  <dt>What changes between the observations?</dt>
+  <dd>In <a href="https://arxiv.org/html/2311.15830v3#S3.F2">A-JEPA</a>, turn audio into a grid of energy across time and frequency. Hide regions and predict their features. A small hole may be filled by interpolation from its neighbors; hiding an entire frequency band makes local guessing harder. What you mask changes what the learner has to use.</dd>
+  <dt>Which differences should cost very little?</dt>
+  <dd>In <a href="https://arxiv.org/pdf/2512.10942v2#page=3">VL-JEPA</a>, the model first aligns visual inputs with captions without a question. Supervised fine-tuning adds queries: a video and a question lead to a prediction of the <em>answer’s embedding</em>. “It stopped” and “The train is stationary” could be close even with different words. A contrastive loss rewards matching the paired answer over others in the batch. A separate decoder can turn a predicted embedding into text when needed. For an exact quotation, losing the wording would be a bug.</dd>
+  <dt>What evidence would show the code is useful?</dt>
+  <dd>A feature that’s easy to read out may still be ignored by the predictor. Accurate predictions on logged actions may fail on new actions. A low rollout error may rank plans incorrectly. Test the actual claim: probe on held-out data, intervene on the action, or execute the plan and measure the outcome.</dd>
+</dl>
+<div class="finding">
+  <h3>The real version of the blinking lamp</h3>
+  <p>In a simulated PushT study, <a href="https://arxiv.org/html/2611.35007v1#A4.T10">Ren et al., Table 10</a> trained a world model with a Gaussian regularizer. A linear readout on held-out episodes scored <b>R² = 0.98</b> for the pusher’s position but <b>−0.92</b> for the stationary block’s position and orientation when the pusher was at least 60 pixels away. A negative score means larger squared error than a constant mean prediction.</p>
+  <p>Their SIGReg-BN baseline is a separate model, not the Reacher checkpoint above. The result shows a failure of that readout, not proof that every trace of the block vanished. The latent space had plenty of variation. The problem was <em>which</em> variation.</p>
+</div>
+<p>Sometimes the distinction matters <em>and</em> the outcome is uncertain. If the destination matters but you can’t know whether the train will stay or switch, keep the stations distinct and <a href="#uncertainty">allow the predictor to offer both outcomes</a>.</p>
+<p>Generation remains useful whenever the missing details are the product: a photograph, a sound, a line of code. A generative model can learn excellent internal representations too. What distinguishes the JEPA objective is where we apply the pressure to predict. It allows a learner to choose what counts as an error. It also gives the learner new ways to be right for the wrong reason.</p>
+</section>
+
+<section id="exam">
+<h2><a href="#index" aria-label="Contents">08</a> Department of Railway Examinations</h2>
+<p>Three new cases. Predict the result before opening the answer.</p>
+<div class="tickets">
+  <details>
+    <summary>1. A four-digit ID is stamped on both crops. The IDs vary from photo to photo. Will a spread penalty stop the network reading only the stamp?</summary>
+    <p><b>No.</b> IDs can be mapped to distinct, well-spread codes. Crops agree and the batch looks diverse. Remove or randomize the stamp independently across views. Check whether a frozen classifier still recognizes the underlying objects when the stamp changes.</p>
+  </details>
+  <details>
+    <summary>2. Which I-JEPA branch may let every patch attend to every other patch before selecting the rows used to score the prediction?</summary>
+    <p><b>The teacher.</b> The visible rows of a full-attention student could already contain information copied from hidden patches. Removing rows afterward wouldn’t undo that communication. Change only the hidden pixels and check that the student’s predictions remain identical in evaluation mode.</p>
+  </details>
+  <details>
+    <summary>3. All the trains in a log brake at a red signal and coast at green. Next-station predictions are perfect. What will happen if we brake at green?</summary>
+    <p><b>The logs don’t decide.</b> “Stop if red” and “stop if braking” fit every observed pair. They disagree on this intervention. Training with an action input does not force the model to use it. Collect data that separates the two rules or supply a justified physical assumption.</p>
+  </details>
+  <div class="punch" aria-hidden="true">J E P A &nbsp; ★ &nbsp; ONE WAY &nbsp; ★ &nbsp; NO BACKPROP THROUGH THIS TICKET</div>
+</div>
+</section>
+
+<section id="shelf">
+<h2><a href="#index" aria-label="Contents">09</a> The reference desk</h2>
+<ul class="references">
+  <li><img src="/papers.png" alt=""><div><b>Original proposal.</b> <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">LeCun (2022), §§4.4–4.5</a>. Then <a href="https://arxiv.org/pdf/2306.02572v1#page=20">Dawid &amp; LeCun’s lecture notes, §6</a> for the energy view and hierarchy.</div></li>
+  <li><img src="/photo.png" alt=""><div><b>Two diagrams worth keeping.</b> <a href="/decks/lecun-20260529-zurich.pdf#page=21">Generative vs. embedding prediction</a> and <a href="/decks/lecun-20220401-iaifi.pdf#page=56">what each representation should retain</a>.</div></li>
+  <li><img src="/tape.png" alt=""><div><b>Watch a derivation.</b> Welch Labs on <a href="/talks/kYkIdXwW2AE/?t=480">why averages blur</a> and <a href="/talks/kYkIdXwW2AE/?t=1738">what adding a predictor changes</a>. LeCun at Harvard on <a href="/talks/yUmDRxV0krg/?t=2140">optimizing the action sequence</a>.</div></li>
+  <li><img src="/computer.png" alt=""><div><b>Audit a world model.</b> Can <a href="/papers/a2dbf31a-6ea2-4e51-89a5-33e4d10ab009/">unexpected features measure physical surprise</a>? Do <a href="/papers/19225b60-3c70-4d3d-a4da-968f7a9c0e03/">a model and a simulator agree</a> on which small changes to an action have the largest effect?</div></li>
+  <li><img src="/disk.png" alt=""><div><b>Run something.</b> Start with <a href="/lab/model.mjs">the three-parameter railway</a>, then <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md">LeJEPA’s minimal trainer</a>. Find more implementations in the <a href="/papers/">catalogue</a> or use the <a href="/developers/">free API</a>.</div></li>
+</ul>
+</section>

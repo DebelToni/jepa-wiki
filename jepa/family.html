@@ -1,0 +1,89 @@
+<section id="family">
+<h2><a href="#index" aria-label="Contents">03</a> What counts as a JEPA?</h2>
+<p>The railway uses the same encoder twice and a prediction rule with one weight. Which of those choices survive in a network trained on photographs, video or language? <b>Change the system</b> below and follow the two paths down to the comparison.</p>
+<figure class="lab" id="switchboard">
+  <figcaption><span>JEPA switchboard</span><span>Training time</span></figcaption>
+  <div class="bench">
+  <div class="controls" role="group" aria-label="Training recipe">
+    <button data-circuit="railway" aria-pressed="false">Railway</button>
+    <button data-circuit="basic" aria-pressed="true">General</button>
+    <button data-circuit="image" aria-pressed="false">I-JEPA</button>
+    <button data-circuit="align" aria-pressed="false">LeJEPA</button>
+    <button data-circuit="action" aria-pressed="false">LeWM</button>
+    <button data-circuit="language" aria-pressed="false">VL-JEPA</button>
+  </div>
+  <div class="wiring" role="group" aria-label="Training computation">
+  <div class="wire-in"><b>Context <i>x</i></b><small>available to the predictor</small></div>
+  <div class="wire-in"><b>Target observation <i>y</i></b><small>available for scoring</small></div>
+  <div class="wire-enc"><b>Encoder A</b><samp>u = A(x)</samp></div>
+  <div class="wire-enc"><b>Encoder B</b><samp>t = B(y)</samp></div>
+  <div class="wire-pred"><b>Predictor</b><samp>t̂ = P(u, c)</samp></div>
+  <div class="wire-pass"><b>Answer to match</b><samp>t</samp></div>
+  <div class="wire-loss"><b>Compare codes</b> &nbsp; <i>D</i>(<i>t̂</i>, <i>t</i>)</div>
+  </div>
+  <p class="switch-note" aria-live="polite">Only the left path makes the prediction. The right path supplies the target. D measures the discrepancy.</p>
+  </div>
+</figure>
+<p><b>Joint embedding:</b> both sides get encoded. The encoders can share weights, track each other, or be different networks. Their outputs can even have different sizes. <b>Predictive:</b> the predictor maps the context code <i>u</i> into the space of the target code <i>t</i>. The extra input <i>c</i>, if present, says <em>which</em> prediction to make: the position of a missing patch, for instance, or a proposed action.</p>
+<p>To make a prediction after training, compute the left side only. To <em>score</em> a proposed answer, use both sides. To reuse what the model learned for recognition, you might keep just one encoder and discard the predictor.</p>
+<p>An embedding can be a whole grid of long vectors. Squared distance between two vectors charges four times as much for twice the error; absolute distance charges twice as much. The discrepancy on a pair is only part of many training losses. The rest can depend on <em>other examples</em>, like the railway’s spread penalty.</p>
+<details>
+  <summary>Why does squared error favor predictable features?</summary>
+  <p>Fix the encoders. Among examples with the same context code and supplied condition, call the average target vector <i>m</i>. For any one guess <i>q</i>, assuming finite second moments,</p>
+  <div class="math">average ‖<i>t</i> − <i>q</i>‖² = average ‖<i>t</i> − <i>m</i>‖² + ‖<i>m</i> − <i>q</i>‖².</div>
+  <p>Expand the square. The cross term vanishes because the deviations <i>t</i> − <i>m</i> average to zero. So an unrestricted optimal predictor gives the conditional mean. What’s left is the sum of the conditional variances across coordinates. A finite network may do worse.</p>
+  <p>A trainable context encoder can preserve clues that distinguish cases with different outcomes. A trainable target encoder can lower the bill another way: shrink the very distinctions that are hard to predict. Neither operation checks that the result helps a particular task.</p>
+</details>
+
+<h3>Three losses that look almost identical in code</h3>
+<table class="compare">
+  <thead><tr><th>Training problem</th><th>What gets compared?</th><th>What does a perfect answer require?</th></tr></thead>
+  <tbody>
+    <tr><th>Reconstruct</th><td><code>G(A(x))</code> vs <code>y</code></td><td>Recover the actual target values. For masked RGB reconstruction, every scored color channel counts.</td></tr>
+    <tr><th>Align views</th><td><code>A(x)</code> vs <code>B(y)</code></td><td>Produce the same code. A good fit for two crops when a change of crop should leave the answer alone.</td></tr>
+    <tr><th>Predict features</th><td><code>P(A(x), c)</code> vs <code>B(y)</code></td><td>Get the target code right. The context can stay distinct: west and east can have opposite signs.</td></tr>
+  </tbody>
+</table>
+<p>Here “perfect” means zero discrepancy for an exact matching loss, before regularization. If the predictor is the identity, the last two rows coincide. The <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">original Fig. 12</a> explicitly allows this case. Some authors distinguish joint embedding from predictive architectures by requiring a predictor. <a href="#gaussian">LeJEPA</a> uses the broader family name. Look at the loss before counting boxes.</p>
+<details>
+  <summary>Is every network with a hidden layer a JEPA?</summary>
+  <p>No. A language model can have thousands of hidden features and still be trained to put probability on a specific next token. A classifier can embed an image and be graded against a human label. In neither case is a learned encoding of a second observation the prediction target. A system can also combine a JEPA loss with classification, reconstruction or a text decoder. Classify each objective separately.</p>
+  <p><b>Self-supervised</b> describes where the teaching signal comes from. Holding out part of an image gives a self-supervised task whether you predict pixels or features. <b>Contrastive</b> describes a training choice: penalize mismatched pairs for scoring too well, in addition to rewarding matches. A feature predictor can use negatives. I-JEPA and LeWorldModel don’t require them. Later we’ll see a language example that uses them.</p>
+</details>
+
+<details class="extension" id="uncertainty">
+<summary>Extra lab: how can two different predictions both be right?</summary>
+<blockquote>“A predictor module predicts the representation of y from the representation of x. The predictor may depend on a latent variable z. The energy is simply the prediction error in representation space:”
+  <cite>Yann LeCun, <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a> (2022), <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=24">p. 24, before Eq. 10</a>.</cite>
+</blockquote>
+<p>An <b>energy</b> scores how well a candidate fits. Lower is better. One way to let several answers fit is to erase a difference, as with the lamp. Another is to keep the difference and allow several predictions. A controller may need to distinguish east from west even when it cannot know which will happen.</p>
+<p>Let the train start in the west. Its next station code is +1 with probability 0.9 and −1 with probability 0.1. The best single squared-error prediction is +0.8. Now let the predictor use a hidden choice <i>h</i> (LeCun’s <i>z</i>) for “stay” or “switch”. Grade a candidate code <i>t</i> by the smallest squared error among the allowed predictions.</p>
+<figure class="lab" id="energy">
+  <figcaption><span>Which targets fit?</span><span>Lower is better</span></figcaption>
+  <div class="bench">
+    <div class="controls recipes" role="group" aria-label="Allowed predictions">
+      <button data-rule="point" aria-pressed="true">One guess</button>
+      <button data-rule="two" aria-pressed="false">Stay or switch</button>
+      <button data-rule="copy" aria-pressed="false">Copy any target</button>
+    </div>
+    <svg viewBox="0 0 500 180" role="img" aria-label="Squared distance to the nearest prediction, plotted against the proposed target code">
+      <path d="M40 14H478M40 72H478M40 130H478M259 14V130" stroke="#d5d2e6" fill="none"/>
+      <g text-anchor="end"><text x="33" y="20">4</text><text x="33" y="78">2</text><text x="33" y="136">0</text></g>
+      <text x="40" y="161">West −1</text><text x="259" y="161" text-anchor="middle">0</text><text x="478" y="161" text-anchor="end">East +1</text>
+      <path d="M40 36.04Q259 140.44 478 128.84" id="bowl" fill="none" stroke="#431378" stroke-width="4"/>
+      <line id="probe" stroke="#ad1628" stroke-dasharray="5 3" y1="12" y2="131"/>
+      <circle id="pin" r="7" fill="#ffdb42" stroke="#15132d" stroke-width="2"/>
+    </svg>
+    <label for="candidate">Candidate code <i>t</i></label>
+    <input id="candidate" type="range" min="-100" max="100" value="-100" step="1">
+    <div id="bill" class="meter" aria-live="polite">(−1 − 0.8)² = 3.24</div>
+    <p id="rule-text">One minimum, at the mean. It lies between the two stations.</p>
+  </div>
+</figure>
+<div class="math">Score(<i>x</i>, <i>y</i>) = min<sub>h</sub> <i>D</i>(B(<i>y</i>), P(A(<i>x</i>), <i>c</i>, <i>h</i>))</div>
+<p>Hold the known condition <i>c</i> fixed while trying the hidden choices <i>h</i>. The slider includes hypothetical codes between the stations. With two choices the error is zero at both stations and one at the midpoint. The score has lost the 90:10 odds. A set of plausible outcomes and their probabilities are different objects.</p>
+<p>Both actual stations fit from either end. To see the limitation, add a third stop at code zero, reachable only from the east. From the west, the two allowed choices correctly reject that stop. From the east, the predictor would have to offer a different set of choices.</p>
+<p>Allow <i>h</i> to carry the whole answer and every candidate becomes free. The predictor can ignore the context. This is a second shortcut, even when the encoders themselves have not collapsed. A proposed robot action is different: you supply it <em>before</em> seeing the outcome. You cannot pick it afterward to explain away a failed prediction.</p>
+<p class="clip"><img src="/tape.png" alt=""> <a href="/talks/xIn-Czj1g2Q/?t=1725">LeCun at NYU, 28:45</a> · Latent choices for ambiguous predictions. See also <a href="https://arxiv.org/pdf/2306.02572v1#page=12">Dawid &amp; LeCun, Fig. 4</a>: one free angle makes a whole ellipse of valid answers.</p>
+</details>
+</section>

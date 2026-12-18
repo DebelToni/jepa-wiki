@@ -1,0 +1,73 @@
+<section id="train">
+<h2><a href="#index" aria-label="Contents">02</a> Learning the answer key</h2>
+<p>The training data consists of consecutive observations. Start equally often at either station, with the lamp independently on or off half the time. The train switches stations on 90% of trips. At the end of each trip a fresh fair coin sets the lamp.</p>
+<p>What should a network predict for the next lamp? If it must guess a single number <i>q</i> under squared error, its average bill is</p>
+<div class="math">½(<i>q</i> − 1)² + ½(<i>q</i> + 1)² = <i>q</i>² + 1.</div>
+<p>The best guess is zero. It still costs one unit, every trip. Zero is neither of the possible lamp values. This is the same arithmetic that can turn two sharp futures into a blurry pixel prediction. A model that outputs a <em>distribution</em> could instead put half the probability on each lamp value. Blurring is a consequence of this particular prediction rule.</p>
+<p>Give the encoder two adjustable weights, <i>a</i> for station <i>s</i> and <i>b</i> for lamp <i>ℓ</i>. Give the predictor a multiplier <i>v</i>. We start at (1, ½, −1), the original settings above.</p>
+<div class="math"><span><b>Encode</b> &nbsp; E(<i>s</i>, <i>ℓ</i>) = <i>a s</i> + <i>b ℓ</i></span> <span><b>Predict</b> &nbsp; <i>v</i> × E(now)</span></div>
+<div class="math">Loss on a trip = (<i>v</i> × E(now) − E(next))²</div>
+<p>The two encoder weights appear on <em>both</em> sides of the subtraction. Halve them and you halve the guess and the answer, cutting the loss to a quarter. <strong>What stops the encoder from shrinking all the way to zero?</strong></p>
+<p>Press <b>+1 step</b> on “Prediction only”. One step of gradient descent adjusts all three weights to reduce the average loss over the possible trips. Then run all 150 steps. Switch recipes to compare the same point in training.</p>
+
+<figure id="trainer" class="lab">
+  <figcaption><span>Train the train</span><span>3 parameters</span></figcaption>
+  <div class="bench">
+    <div class="controls recipes" role="group" aria-label="Training recipe">
+      <button data-mode="plain" aria-pressed="true">Prediction only</button>
+      <button data-mode="spread" aria-pressed="false">Keep spread</button>
+      <button data-mode="blink" aria-pressed="false">Keep spread + flip lamp</button>
+    </div>
+    <div class="paper-screen">
+      <div class="chart-head"><b>Where each input lands on the number line</b></div>
+      <div id="tracks">
+        <div><span>West · off</span><div><i></i></div><samp>−1.500</samp></div>
+        <div><span>West · on</span><div><i></i></div><samp>−0.500</samp></div>
+        <div><span>East · off</span><div><i></i></div><samp>+0.500</samp></div>
+        <div><span>East · on</span><div><i></i></div><samp>+1.500</samp></div>
+      </div>
+      <div class="scale"><span>−1.5</span><span>0</span><span>+1.5</span></div>
+      <div class="weights"><span>Station <i>a</i> <samp>1.000</samp></span><span>Lamp <i>b</i> <samp>0.500</samp></span><span>Multiplier <i>v</i> <samp>−1.000</samp></span></div>
+      <div class="trace"><div class="plot"><svg viewBox="0 0 450 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 29H450M0 64H450M0 99H450" stroke="#d6d3e6"/><path class="total"/><path class="prediction"/><path class="variance"/><line y1="0" y2="100" stroke="#15132d" stroke-dasharray="3 2"/></svg><div class="plot-label"><span>0</span><span>Training step</span><span>150</span></div></div>
+        <div><span>Variance <samp>1.250</samp></span><span>Prediction loss <samp>0.900</samp></span><span>Total loss <samp>0.900</samp></span></div>
+      </div>
+    </div>
+    <div class="controls transport"><button id="run">▶ Train</button><button id="step">+1 step</button><button id="restart">Reset</button><label for="iteration">Step <samp>0</samp> / 150</label></div>
+    <input type="range" id="iteration" min="0" max="150" value="0" step="1" aria-label="Training step">
+    <div id="dispatch" aria-live="polite"></div>
+  </div>
+</figure>
+
+<p>After the first step, the lamp weight falls from 0.500 to 0.380, the station weight from 1 to 0.952. The average prediction loss falls from 0.900 to 0.619. Are we learning to predict better, or just making the answers smaller?</p>
+<table class="compare ledger">
+  <caption>Lost Property Office · where the dots end up in the limit</caption>
+  <thead><tr><th>Recipe</th><th>Which codes coincide?</th><th>Still readable</th></tr></thead>
+  <tbody>
+    <tr><th>Prediction only</th><td>All four</td><td>Nothing</td></tr>
+    <tr><th>Keep spread</th><td>Same station</td><td>Station</td></tr>
+    <tr><th>Keep spread + flip lamp</th><td>Same lamp state</td><td>Lamp</td></tr>
+  </tbody>
+</table>
+<p><b>Collapse.</b> At <i>a</i> = <i>b</i> = 0 the target and prediction are always zero. Perfect score. Both stations have disappeared. The first run approaches this limit; before it gets there a tiny signal may still distinguish stations in exact arithmetic.</p>
+<p><b>Keep spread.</b> Variance measures how far the four codes spread out around their mean. Here the mean is zero, so variance is the average squared code, <i>V</i> = <i>a</i>² + <i>b</i>². Add 2(<i>V</i> − 1)² to the average prediction loss. A constant now costs two. Station survives and the unpredictable lamp fades. The multiplier approaches −0.8: a 90% chance of switching and 10% of staying gives 0.9(−1) + 0.1(+1).</p>
+<p><b>Keep the penalty. Change the data.</b> The lamp now flips every trip. Its next value is perfectly predictable. Encoding just the lamp with <i>b</i> = 1 and flipping its sign earns zero <em>total</em> loss. A passenger trying to recover the station would do no better than chance from that code.</p>
+<p>Variance can rule out a constant as the best answer here. It cannot say which variation matters. <strong>The pairs you train on are part of the specification of what you learn.</strong></p>
+<details>
+  <summary>Show one backward pass and check the optimizer</summary>
+  <p>Use the original pair: west/on to east/on, with (<i>a</i>, <i>b</i>, <i>v</i>) = (1, ½, −1). The signed error <i>e</i> = <i>v</i>(<i>a s</i> + <i>b ℓ</i>) − (<i>a s′</i> + <i>b ℓ′</i>) is −1. A prime marks the next observation. For the loss <i>e</i>²:</p>
+  <div class="derivation">∂L/∂a = 2e(vs − s′) = 0<br>∂L/∂b = 2e(vℓ − ℓ′) = 4<br>∂L/∂v = 2e(as + bℓ) = 1</div>
+  <p>The <i>vℓ</i> term comes through the prediction. The <i>−ℓ′</i> comes through the answer key. With a detached target the second term would vanish and the lamp gradient would be 2 instead of 4. Sharing weights and blocking gradients are separate decisions.</p>
+  <p>One step averages gradients over all 16 possible pairs with their probabilities, adds the penalty gradients 8<i>a</i>(<i>V</i> − 1) and 8<i>b</i>(<i>V</i> − 1) when enabled, then subtracts 0.06 times each gradient simultaneously. The gradient of the penalty is also zero at exact collapse. The penalty makes that state suboptimal, but won’t move a network initialized there. <a href="/lab/model.mjs">Read the running code</a>.</p>
+</details>
+<details>
+  <summary>Why does the second run settle at variance 0.91, not 1?</summary>
+  <p>For a fair independent lamp the mean prediction loss expands to <i>a</i>²[(<i>v</i> + 0.8)² + 0.36] + <i>b</i>²(<i>v</i>² + 1). At any fixed variance the best possible loss is 0.36<i>V</i>, attained with the lamp weight zero and <i>v</i> = −0.8. Minimize 0.36<i>V</i> + 2(<i>V</i> − 1)² over nonnegative <i>V</i>. The derivative vanishes at 1 − 0.36/4 = 0.91. A soft penalty permits that trade.</p>
+</details>
+<details>
+  <summary>Train it yourself in PyTorch</summary>
+  <p><a download href="/lab/three_weights.py">Download three_weights.py</a>. It runs on CPU and prints the final (<i>a</i>, <i>b</i>, <i>v</i>) for all three settings. PyTorch computes the derivatives automatically; the browser computes them by hand.</p>
+  <pre><code><!-- torch --></code></pre>
+  <p>Try replacing <code>target</code> in the prediction loss with <code>target.detach()</code>. This blocks the gradient through the target without changing the forward loss.</p>
+  <p><b>Check:</b> set <i>b</i> = 0 and <i>v</i> = −0.8. The average prediction loss is 0.36<i>a</i>². Its full derivative is 0.72<i>a</i>. With the target detached, the remaining derivative averages to zero: the signed error already has mean zero at each station. This calculation excludes the variance penalty.</p>
+</details>
+</section>

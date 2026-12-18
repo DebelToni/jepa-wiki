@@ -229,6 +229,14 @@ for heading in ['Intro to JEPA', 'Randall Balestriero', 'Yann LeCun', 'Other res
 page('talks/index.html', 'Talks & Lectures', '\n'.join(index),
      'Search JEPA talks by speaker, topic or event. Find Yann LeCun and Randall Balestriero lectures, the Welch Labs introduction, summaries and timestamped chapters.',
      'talks', headline='JEPA talks and lectures by Yann LeCun, Randall Balestriero and others')
+# The long explainer has its own layout and is available by direct link during review.
+book = root / 'jepa'
+chapters = ['train', 'family', 'image', 'gaussian', 'planning', 'reading']
+text = '\n'.join((book / f'{name}.html').read_text() for name in chapters)
+text = text.replace('<!-- slices -->', (book / 'slice.html').read_text())
+text = text.replace('<!-- torch -->', escape((public / 'lab/three_weights.py').read_text().rstrip()))
+(public / 'jepa.html').write_text((book / 'book.html').read_text().replace('<!-- chapters -->', text))
+
 entries = '\n'.join(f'  <url><loc>{origin}{route}</loc></url>' for route in sorted(urls))
 (public / 'sitemap.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
