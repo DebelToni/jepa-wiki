@@ -1,14 +1,19 @@
 <section id="gaussian">
-<h2>The perfect score that teaches nothing</h2>
-<p>There’s a loophole. Give the cat, coffee and every other photo the same vector at every location. Have the predictor return it every time. Zero prediction error. No classifier could tell a cat from a cup.</p>
-<p>This is <b>collapse</b>. I-JEPA’s slow teacher changes how learning proceeds, but the constant solution still exists. <a href="https://arxiv.org/pdf/2511.08544v3#page=11">LeJEPA</a> takes a different approach. Make a lack of variety cost something.</p>
-<p>In its <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal image example</a>, one network processes several crops of each photo. Pull the vectors for crops of the <em>same photo</em> toward their average. Across <em>different photos</em>, ask the vectors to spread out in every direction.</p>
+<h2>How to get zero error and learn nothing</h2>
+<p>Give every observation the same embedding. Make the predictor always output that embedding. Now every prediction is perfect, and a car taking the wrong road looks as good as one taking the right road.</p>
+<p>This is <b>representation collapse</b>. It reveals the tension at the heart of the problem. We want descriptions that are easy to predict, but also rich enough to distinguish different situations.</p>
+<p>One approach is contrastive learning. A matching pair should score better than mismatched pairs. A constant embedding can’t win that contest. Another approach is to directly encourage the embeddings of different examples to spread out.</p>
 <h3>Can you spot the missing dimension?</h3>
-<p>Each dot below represents one example with just two features. The yellow line is a measuring stick. Drop each point onto it and count where the points land. At first the bars follow the pink bell curve quite closely.</p>
-<p>Choose <b>−45°</b>. Every point lands in the same place. We used the very same number for both features. Either looks healthy on its own, but the second tells us nothing new.</p>
+<p>The <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md#L165-L177">minimal LeJEPA recipe</a> is a particularly simple case. Apply the same network to several views of each example. Each view is supposed to predict the same thing: the group’s average embedding. So we can skip the learned predictor and pull the views directly toward their average. The <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">original definition</a> allows this limiting case.</p>
+<p>What keeps every group from landing at the same point? Across different examples, LeJEPA checks the spread in many directions.</p>
+<p>Each dot below represents one example with two features. The yellow line is a measuring stick. Project each dot onto it and count where the dots land. At first the bars follow the pink bell curve quite closely.</p>
+<p>Choose <b>−45°</b>. Every dot lands in the same place. We used the very same number for both features. Either looks healthy on its own, but the second tells us nothing new.</p>
 <figure id="scope" aria-label="Project 240 example embeddings onto a rotating line">
 <!-- slices -->
 </figure>
-<p>Switch to <b>Normal</b> and turn the line. The bell shape survives. That’s the target of <b>Sketched Isotropic Gaussian Regularization</b> (SIGReg). During training it checks many random directions, penalizing departures from that shape.</p>
-<p>Even a perfect spread doesn’t tell us <em>what</em> the vectors encode. If every photo has a different watermark repeated across its crops, reading only the watermark could give both agreement and variety. Remove the watermark and test again.</p>
+<p>Switch to <b>Normal</b> and turn the line. The bell shape survives. That’s the target of <a href="https://arxiv.org/pdf/2511.08544v3#page=11">Sketched Isotropic Gaussian Regularization</a> (SIGReg). Training penalizes departures from that shape along randomly sampled directions.</p>
+<h3>What a healthy cloud can hide</h3>
+<p>A unique watermark repeated across every view of each example could give us excellent agreement and plenty of variety. The model could ignore everything underneath it.</p>
+<p>There’s a real version of this problem in robotic manipulation. In a <a href="https://arxiv.org/html/2611.35007v1#A4.T10">PushT experiment</a>, a robot moves a T-shaped block with a pusher. For one model trained with a Gaussian regularizer, a simple linear readout located the pusher accurately. When the pusher was far away, the same kind of readout did worse at estimating the resting block’s pose than always guessing the mean.</p>
+<p>That test doesn’t prove the block vanished from the representation. It shows why checking the spread of the numbers cannot replace checking what we can do with them.</p>
 </section>

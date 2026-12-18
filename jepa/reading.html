@@ -1,25 +1,18 @@
 <section id="direction">
-<h2>What makes these all JEPAs?</h2>
-<blockquote>“A predictor module predicts the representation of y from the representation of x.”
-  <cite>Yann LeCun, <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a> (2022), <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=24">p. 24</a></cite>
-</blockquote>
-<p>The word <em>joint</em> means the two sides meet in a common space. The word <em>predictive</em> tells us which problem we set there. Given the context, and possibly a condition such as an action, produce something that matches the representation of the target.</p>
-<p>That leaves a great deal open. The two sides can share weights. They can even handle different kinds of data. In <a href="https://arxiv.org/pdf/2512.10942v2#page=3">VL-JEPA</a> during supervised fine-tuning, the context is visual, the question tells the predictor what to look for, and the target is the embedding of a text answer. A separate decoder can turn a prediction into words.</p>
-<p>At one extreme we just want two views to agree, as with the crops in LeJEPA. The prediction is “the same vector again.” There’s no learned predictor in that recipe, a limiting case allowed by <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">LeCun’s original diagram</a>. At the other extreme the predictor must learn the dynamics of a moving arm.</p>
-<h3>Which mistakes should count?</h3>
-<p>A change in exposure can alter every pixel in a robot’s camera. A tiny motion at the point of contact can alter hardly any pixels and reverse the direction of a push. A learned representation can give that contact point a much larger vote.</p>
-<p>But what if the outcome is uncertain <em>and</em> the difference matters? A predictor can take an extra input representing an unknown factor. Try different values and get several possible futures. Score a candidate by how closely its embedding matches the best of those predictions. This is one way to build an <a href="https://arxiv.org/pdf/2306.02572v1#page=20">energy</a>: low means compatible. It doesn’t say how likely each future is.</p>
-<p>Here’s a test for any proposed representation. Find two situations that ought to lead to different decisions. Can the model still tell them apart?</p>
-<details>
-  <summary>The arm passes through the same pose twice, moving in opposite directions. Is one frame enough?</summary>
-  <p>No, if the two frames look identical and momentum affects what happens next. The encoder can’t recover information that never reached it. A history of frames supplies a velocity cue. Now apply the same command in both cases and check whether the forecasts separate in the right direction.</p>
-</details>
+<h2>What changes when we predict further ahead?</h2>
+<p>A driver planning the next second needs the car’s speed, the curvature of the lane and the distance to the vehicle ahead. A driver planning the next hour needs a route. The route can be right even if every prediction about the exact moment of braking is wrong.</p>
+<p>This motivates <a href="/decks/lecun-20220401-iaifi.pdf#page=68">hierarchical JEPA</a>. A lower level predicts detailed states over short intervals. A higher level learns another description of those states and predicts over longer intervals. Simply running the same predictor a hundred times leaves us with the original description and a hundred opportunities to accumulate error.</p>
+<p>Planning can go in the opposite direction. First choose a sequence of coarse subgoals. Then search for detailed actions whose predicted outcomes, <em>when encoded at the higher level</em>, match each subgoal. A route can specify the exit without prescribing a steering angle.</p>
+<p>Does the upper level really learn to leave out the right details? In <a href="https://arxiv.org/pdf/2610.06805v2#page=5">Zhang et al.’s H-JEPA</a>, a simulated four-legged agent navigates a maze. As the researchers moved up the hierarchy, the agent’s location remained easy to recover while the rapidly changing pose of its joints became harder to recover. Hierarchical planning helped in the maze and <a href="https://arxiv.org/pdf/2610.06805v2#page=29">hurt in PushT</a>. The right level of detail depends on the task.</p>
+<p>That brings us back to Jupiter. We knew in advance that the storms could go and the velocity had to stay. For a learned representation we have to find out. Change the weather while holding the orbit fixed. Then change the velocity while holding the planet’s appearance fixed. <strong>Does the forecast ignore the first change and respond to the second?</strong></p>
 </section>
 <section id="shelf">
 <h2>Further reading and watching</h2>
 <ul class="references">
-  <li><b>Draw it.</b> <a href="/decks/lecun-20260529-zurich.pdf#page=21">LeCun’s side-by-side slide</a> on generative and embedding prediction. <a href="/talks/kYkIdXwW2AE/?t=1738">Welch Labs, 28:58</a> on adding the predictor.</li>
-  <li><b>Train it.</b> <a href="https://github.com/galilai-group/lejepa/blob/c293d291ca87cd4fddee9d3fffe4e914c7272052/MINIMAL.md">LeJEPA’s minimal trainer</a>. <a href="/talks/PkaYC3fwEsc/?t=2198">Balestriero, 36:38</a> on why this distribution.</li>
-  <li><b>Plan with it.</b> <a href="/talks/v_jDvpEGTIg/?t=1640">Welch Labs, 27:20</a> on searching over actions. <a href="/decks/lecun-20220401-iaifi.pdf#page=68">LeCun on planning at multiple timescales</a>.</li>
+  <li><a href="https://openreview.net/forum?id=BZ5a1r-kVsf">LeCun’s original proposal</a>, §§4.4–4.6. See also the <a href="/decks/lecun-20220401-iaifi.pdf#page=56">four competing training objectives</a> on one slide.</li>
+  <li><a href="/talks/kYkIdXwW2AE/?t=1738">Welch Labs on the predictor</a> and <a href="/talks/v_jDvpEGTIg/?t=498">what changes when the target is language</a>.</li>
+  <li><a href="https://arxiv.org/pdf/2306.02572v1#page=20">Dawid and LeCun’s lecture notes</a> for the energy formulation. <a href="/talks/72Xj8k5WQX4/?t=2570">LeCun at ETH</a> on checking distributions with random projections.</li>
+  <li><a href="/talks/v_jDvpEGTIg/?t=1640">How to search over actions</a> and <a href="/talks/yUmDRxV0krg/?t=2475">how to plan at different timescales</a>.</li>
+  <li><a href="/lab/ijepa.json">I-JEPA measurements and photo credits</a> and <a href="/lab/features.json">projected features</a> from five photos. We used Meta’s <a href="https://github.com/facebookresearch/ijepa/tree/52c1ae95d05f743e000e8f10a1f3a79b10cff048#pretrained-models">ViT-H/14</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>).</li>
 </ul>
 </section>

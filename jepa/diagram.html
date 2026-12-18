@@ -1,98 +1,83 @@
-<figure id="anatomy" aria-label="One image prediction in I-JEPA">
-  <div class="stage">
-    <svg viewBox="0 0 504 489" role="img" aria-labelledby="graph-title graph-desc">
-      <title id="graph-title">How an image JEPA learns</title>
-      <desc id="graph-desc">Read upwards. The student sees the outside of a photo and predicts features for the missing region. The teacher sees the full photo. Compare the prediction with teacher outputs at the same locations. Gradients only go back through the predictor and student.</desc>
+<figure id="orbit">
+  <div class="sky">
+    <img width="920" height="872" src="/jupiter.jpg" alt="Jupiter photographed by Cassini. Fine eddies and storms run across the cloud bands.">
+    <svg viewBox="-34 0 464 340" role="img" aria-label="An orbit sketch replaces the entire planet with a point and a velocity arrow. The point moves along a predictable arc.">
       <defs>
-        <marker id="query" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#ffe277"/></marker>
-        <marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10 2 5Z" fill="#fbf6ff"/></marker>
-        <marker id="back" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#ff95ae"/></marker>
-        <pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#685884" stroke-width="1"/></pattern>
-        <g id="encoder-glyph">
-          <path d="M-65 32 V12 Q-65 -36 0 -36 T65 12 V32 Z" fill="#201737" stroke="currentColor" stroke-width="2"/>
-          <g class="nodes"/>
-        </g>
+        <marker id="speed" viewBox="0 0 12 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 12 5 0 10 3 5Z" fill="#ffdf84"/></marker>
+        <radialGradient id="glow"><stop stop-color="#ffdf84" stop-opacity=".5"/><stop offset="1" stop-color="#ffdf84" stop-opacity="0"/></radialGradient>
       </defs>
-      <g class="pathway" data-part="0">
-        <image href="/lab/images/chelsea.png" x="43" y="316" width="144" height="144"/>
-        <path d="M88 361h63v63H88Z" fill="#211731"/>
-        <path d="M88 361h63v63H88Z" fill="url(#mesh)" stroke="#ffe277" stroke-width="2"/>
-        <text x="115" y="482">Visible context</text>
-        <path class="flow" d="M115 310V280"/>
-        <g class="student"><use href="#encoder-glyph" x="115" y="241"/><text x="115" y="191">Student encoder</text></g>
+      <g transform="rotate(-22 206 181)">
+        <ellipse cx="206" cy="181" rx="172" ry="101" fill="none" stroke="#9f96b7" stroke-width="1.7"/>
+        <path d="M34 181 A172 101 0 0 1 136 89" stroke="#f8eaca" stroke-width="3.4" fill="none" stroke-dasharray="6 7"/>
+        <circle cx="198" cy="181" r="39" fill="url(#glow)"/>
+        <circle cx="198" cy="181" r="9" fill="#ffe3a2"/>
+        <path d="M34 181V78" fill="none" stroke-width="3" stroke="#ffdf84" marker-end="url(#speed)"/>
+        <circle cx="34" cy="181" r="9" fill="#ffdf84"/>
+        <circle cx="136" cy="89" r="8" fill="black" stroke="white" stroke-width="2.5"/>
       </g>
-      <g class="pathway" data-part="1">
-        <path class="flow" d="M115 170V96 Q115 63 142 63H149"/>
-        <path class="flow dash" d="M151 390 Q252 390 252 309V255 M252 208V168Q252 152 233 152H229Q210 152 210 133V109"/>
-        <text class="label" x="252" y="227">Missing</text><text class="label" x="252" y="248">positions</text>
-        <g class="predictor" transform="translate(-40 0)">
-          <path d="M197 27H249 Q301 27 301 63 T249 99H197Z" fill="#302339" stroke="currentColor" stroke-width="2"/>
-          <g class="nodes" transform="translate(247 63) rotate(90) scale(.83 1)"/>
-          <text x="248" y="16">Predictor</text>
-        </g>
-        <path class="flow" d="M266 63H276 M327 63H346"/>
-        <!-- Coordinates 9–16 at the middle patch of Chelsea, 4 SVG units per feature unit. -->
-        <g class="predictor">
-          <path transform="translate(301 63)" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M-21 0v.05M-15 0v1.54M-9 0v.38M-3 0v-.34M3 0v-8.36M9 0v-2.97M15 0v14.31M21 0v-8.66"/>
-          <text class="vector-label" x="306" y="102">Prediction</text>
-        </g>
-      </g>
-      <g class="pathway" data-part="2">
-        <image href="/lab/images/chelsea.png" x="317" y="316" width="144" height="144"/>
-        <path d="M362 361h63v63H362Z" fill="none" stroke="#ffe277" stroke-width="2"/>
-        <text x="389" y="482">Whole photo</text>
-        <path class="flow" d="M389 310V280"/>
-        <g class="teacher"><use href="#encoder-glyph" x="389" y="241"/><text x="389" y="191">Teacher encoder</text></g>
-        <path class="flow" d="M389 170V157 M389 124V105"/>
-        <g class="teacher">
-          <path transform="translate(389 136)" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M-21 0v.03M-15 0v2.55M-9 0v.61M-3 0v-.41M3 0v-10.44M9 0v-.78M15 0v18.59M21 0v-9.75"/>
-          <text class="vector-label" x="451" y="142">Target</text>
-        </g>
-      </g>
-      <g class="pathway" data-part="3">
-        <circle cx="389" cy="63" r="34" fill="#211934" stroke="#fff7ed" stroke-width="2"/>
-        <g id="differences" transform="translate(389 63)" fill="none" stroke-width="3">
-          <path d="M-20 1h7l5 14 6-16 7-10 7 6H20" stroke="#ffe277"/>
-          <path d="M-20 1h7l5 17 6-18 7-14 7 6H20" stroke="#91e8d5"/>
-        </g>
-        <text x="389" y="16">Compare</text>
-      </g>
-      <g class="reverse" opacity="0">
-        <path class="grad" d="M352 37H263"/>
-        <path class="grad" d="M150 37H144Q88 37 88 93V163"/>
-        <path class="grad" d="M88 199V219"/>
-        <path class="stop" d="M373 112H405"/>
-        <path d="M188 262Q252 304 316 262" stroke="#91e8d5" stroke-width="2" marker-end="url(#up)" fill="none"/>
-        <text class="vector-label" x="252" y="307" style="fill:#91e8d5">Slow copy</text>
-      </g>
+      <text x="7" y="297">Now</text>
+      <text x="103" y="88">Later</text>
+      <text x="-28" y="117" fill="#ffdf84">Velocity</text>
+      <text x="222" y="193" fill="#ffdf84">Sun</text>
     </svg>
   </div>
-  <figcaption class="trace-text">
-    <div class="scene-nav"><button type="button" id="play-path">▶ Play the steps</button><button type="button" id="prev-step" aria-label="Previous step">‹</button><button type="button" id="next-step" aria-label="Next step">›</button><button type="button" id="see-all">Full diagram</button></div>
-    <ol>
-      <li><button type="button"><b>Encode the context</b></button><p>Cut the picture into small squares called patches. The student turns each visible patch into a list of numbers, its <em>embedding</em>.</p></li>
-      <li><button type="button"><b>Predict the missing features</b></button><p>The predictor gets those lists and the locations of the missing patches. It guesses a list for each one.</p></li>
-      <li><button type="button"><b>Make the answer key</b></button><p>The teacher encodes the whole photo. Keep its lists at the hidden positions. These are the targets.</p></li>
-      <li><button type="button"><b>Measure the error</b></button><p>For each hidden patch, compare the guess and the teacher’s answer, entry by entry. Larger differences cost more.</p></li>
-      <li><button type="button"><b>Learn from the error</b></button><p>Update the predictor and student to reduce the error. The teacher follows the student’s weights slowly.</p></li>
-    </ol>
-  </figcaption>
+  <figcaption>One planet, two descriptions. <a href="https://science.nasa.gov/photojournal/pj-high-resolution-globe-of-jupiter/">NASA/JPL/University of Arizona</a>. Orbit schematic, not to scale.</figcaption>
 </figure>
-<p>This image model is <a href="/papers/1746cbf8-f439-4111-bc21-fd0e1af0341e/">I-JEPA</a>. Nobody had to label the picture “cat”. The picture itself supplies both the question and the evidence needed to grade the answer. That’s what <b>self-supervised</b> means here.</p>
-<p>The same diagram can describe a robot. Put a video of the arm so far on the left, its next frame on the right, and motor commands on the dashed arrow. We’ll <a href="#planning">try that below</a>. First, why build a second network to grade an answer when we already have the missing pixels?</p>
-<nav id="index" aria-label="Contents"><a href="#watch">Pixels</a><a href="#image">Features</a><a href="#train">Learning</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#direction">The general idea</a></nav>
-<section id="watch">
-<h2>Which way do the hands point?</h2>
-<p>The metal rim and buttons give away the stopwatch. They tell you almost nothing about the exact positions of the hands. A model graded on every missing pixel still pays for drawing a perfectly good hand at the wrong angle.</p>
-<figure class="samples" id="decoder">
-  <div class="contact">
-    <div><span>Context</span><div class="crop masked"></div></div>
-    <div><span id="sample-title">Decoder sample 1</span><div class="crop sample"></div></div>
-    <div><span>Original</span><div class="crop original"></div></div>
-  </div>
-  <div class="mini-tabs"><button id="resample">Show another sample ↻</button><button id="subject">Try the bird →</button></div>
-  <figcaption>One predicted representation, four possible decodings. <a href="https://arxiv.org/pdf/2301.08243v3#page=8">Assran et al., I-JEPA, Fig. 6</a>.</figcaption>
+<p><b>Where will Jupiter be a year from now? What will its clouds look like?</b></p>
+<p>For the first question, we can throw away every storm on Jupiter. In a simple two-body model, given the masses and the law of gravity, all we need is Jupiter’s position and velocity relative to the Sun. For the second question, we just threw away the subject.</p>
+<p>In <a href="/talks/yUmDRxV0krg/?t=1780">Yann LeCun’s example</a>, physics gives us both a <b>representation</b> of the planet, its position and velocity, and a <b>predictor</b>, the equations that tell us how those quantities evolve.</p>
+<p>In deep learning, we rarely know in advance which variables will make the problem simple. The bet behind JEPA is that the pressure to predict can help us discover them.</p>
+<nav id="index" aria-label="Contents"><a href="#anatomy">Architecture</a><a href="#train">Learning</a><a href="#uncertainty">Uncertainty</a><a href="#gaussian">Collapse</a><a href="#planning">Planning</a><a href="#shelf">Sources</a></nav>
+<section id="anatomy">
+<h2>Where the prediction happens</h2>
+<p>Take a pair of observations, <i>x</i> and <i>y</i>. They might be a recording and its transcript, two views of one object, or observations of a system before and after a command. During training we have both. Only <i>x</i> goes into the branch that makes the prediction.</p>
+<figure class="drawing" id="architecture">
+  <svg viewBox="0 -26 550 446" role="img" aria-labelledby="diagram-title diagram-desc">
+    <title id="diagram-title">The two paths through a JEPA</title>
+    <desc id="diagram-desc">Read from the bottom. Encode the context x and use the predictor to produce a predicted embedding. Independently encode y to form the target embedding. The two paths meet at the prediction error.</desc>
+    <defs>
+      <marker id="ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="#322347"/></marker>
+      <g id="arch">
+        <path d="M-59 30V8C-59-47 59-47 59 8V30Z" fill="#fff" stroke="currentColor" stroke-width="2.4"/>
+        <g transform="translate(0 1)" stroke="currentColor" fill="white" stroke-width="1.6">
+          <path opacity=".55" d="M-40 16L-23 0 0-16 23 0 40 16 M-20 16L-23 0 0 16 23 0 20 16 M-40 16L0 0 40 16 M-20 16L0 0 20 16 M-23 0L0-16 0 0 23 0"/>
+          <circle cx="-40" cy="16" r="4"/><circle cx="-20" cy="16" r="4"/><circle cy="16" r="4"/><circle cx="20" cy="16" r="4"/><circle cx="40" cy="16" r="4"/>
+          <circle cx="-23" r="4"/><circle r="4"/><circle cx="23" r="4"/><circle cy="-16" r="4"/>
+        </g>
+      </g>
+    </defs>
+    <g class="wires">
+      <path d="M112 360V329"/><path d="M112 208V174"/><path d="M112 131V99Q112 65 150 65H197"/>
+      <path d="M276 65H392"/><path d="M437 360V329"/><path d="M437 208V174"/><path d="M437 131V101"/>
+      <path d="M240 238V130" stroke-dasharray="5 5"/>
+    </g>
+    <g class="context">
+      <text class="variable" x="112" y="386">x</text><text x="112" y="409">Context</text>
+      <use href="#arch" transform="translate(112 290)"/>
+      <text class="label" x="112" y="239">Encoder</text>
+      <text x="112" y="160">Embedding</text>
+    </g>
+    <g class="outcome">
+      <text class="variable" x="437" y="386">y</text><text x="437" y="409">Observation</text>
+      <use href="#arch" transform="translate(437 290)"/>
+      <text class="label" x="437" y="239">Encoder</text>
+      <text x="437" y="160">Target</text>
+    </g>
+    <g class="forecast">
+      <use href="#arch" transform="translate(237 65) rotate(90) scale(.92 1)"/>
+      <text class="label" x="237" y="-5">Predictor</text>
+      <text x="332" y="49">Prediction</text>
+      <text x="241" y="262">Condition</text><text x="241" y="285" class="note">if supplied</text>
+    </g>
+    <circle cx="437" cy="65" r="31" stroke="#322347" stroke-width="2" fill="white"/>
+    <text class="variable" x="437" y="74">D</text><text class="label" x="437" y="11">Compare</text>
+  </svg>
+  <figcaption>Read up from <i>x</i> and <i>y</i>. The two paths meet only at <i>D</i>, the discrepancy between the predicted and observed embeddings. After <a href="https://web.archive.org/web/20220627184311id_/https://openreview.net/pdf?id=BZ5a1r-kVsf#page=25">LeCun, Fig. 12</a>.</figcaption>
 </figure>
-<p>The middle image needs an explanation. I-JEPA never drew a dial. The researchers froze the predictor, averaged its predicted vectors over the region and trained a <b>separate image generator</b> to turn that average into a picture. Each sample uses the same average with a different random seed.</p>
-<p>The dial keeps coming back. Its markings and hands vary. This tells us what the decoder can recover reliably, not exactly which details survived in the features. To see the prediction itself, we have to look one step earlier.</p>
+<p><b class="context">Start on the left.</b> Use a short series of telescope observations as <i>x</i>, long enough to show motion. An encoder turns this context into a list of numbers called an <em>embedding</em>. Unlike position and velocity, the entries usually have no names we could write down in advance.</p>
+<p><b class="forecast">Follow the bend.</b> The predictor takes that embedding and guesses what the encoder will report a year later. If the time interval varies, we can supply it as a condition, along the dashed arrow.</p>
+<p><b class="outcome">Now go up the right.</b> Take the actual observations a year later, <i>y</i>, and encode them. This gives the target. During training we adjust the networks to reduce the discrepancy between the guess and this target across many pairs.</p>
+<p>That’s where the branches join. The prediction and target have to be comparable, but the original observations can be very different. We could reuse one encoder for both sets of telescope readings. We’d use different encoders to go from a sound recording to a written description.</p>
+<p>The word <em>predictive</em> matters. Simply pulling the two embeddings together would reward ignoring how far the planet moved. With a predictor between them, the embeddings can change substantially as long as that change can be predicted.</p>
+<p>Here’s the decisive detail. If two observations have identical target embeddings, <strong>no prediction can score better against one than against the other</strong> under this comparison. That’s convenient if they differ only in cloud patterns. What keeps the encoder from ignoring the planet’s position too?</p>
 </section>

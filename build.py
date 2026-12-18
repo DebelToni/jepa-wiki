@@ -231,10 +231,9 @@ page('talks/index.html', 'Talks & Lectures', '\n'.join(index),
      'talks', headline='JEPA talks and lectures by Yann LeCun, Randall Balestriero and others')
 # The long explainer has its own layout and is available by direct link during review.
 book = root / 'jepa'
-chapters = ['diagram', 'image', 'train', 'gaussian', 'planning', 'reading']
+chapters = ['diagram', 'train', 'uncertainty', 'gaussian', 'planning', 'reading']
 text = '\n'.join((book / f'{name}.html').read_text() for name in chapters)
 text = text.replace('<!-- slices -->', (book / 'slice.html').read_text())
-text = text.replace('<!-- planner -->', (book / 'planner.html').read_text())
 (public / 'jepa.html').write_text((book / 'book.html').read_text().replace('<!-- chapters -->', text))
 
 entries = '\n'.join(f'  <url><loc>{origin}{route}</loc></url>' for route in sorted(urls))

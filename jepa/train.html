@@ -1,32 +1,28 @@
 <section id="train">
-<h2>How does the answer key learn?</h2>
-<p>At the start, the teacher is a copy of the randomly initialized student. It has no special knowledge of cats. It has one enormous advantage: <b>it can see the cat’s nose.</b></p>
-<p>For one training step, hold the teacher fixed. Trace the error back through the predictor and the student. This gives a gradient: how changing each weight would affect the error. The optimizer uses those gradients to adjust the two networks.</p>
-<p>Only then do we update the teacher. Nudge each of its weights toward the corresponding student weight. Over many steps this makes the teacher a smoothed history of the student, called an <b>exponential moving average</b>. The target changes as the student learns, but it can’t move to meet a bad guess on the same step.</p>
-<details id="ema">
-  <summary>One target block in pseudocode</summary>
-  <pre><code>with no_grad():
-    full = layer_norm(teacher(photo))
-    target = full[hidden]
-
-context = student(photo, keep=visible)
-guess = predictor(context, visible, hidden)
-loss = smooth_l1(guess, target)
-
-optimizer.zero_grad()
-loss.backward()
-optimizer.step()  # student and predictor
-ema_update(teacher, student)</code></pre>
-  <p>The predictor gets <em>indices</em>, not hidden pixels. It appends a learned placeholder tagged with each requested position. Attention lets those requests read the context. See <a href="https://arxiv.org/pdf/2301.08243v3#page=3">Fig. 3</a>.</p>
-  <p>The <a href="https://arxiv.org/pdf/2301.08243v3#page=4">paper</a> describes squared distance. We follow the <a href="https://github.com/facebookresearch/ijepa/blob/52c1ae95d05f743e000e8f10a1f3a79b10cff048/src/train.py#L295-L312">released trainer</a>: Smooth L1 averages a penalty over coordinates and patches. It grows quadratically for small differences and linearly for large ones. The cat errors above were 0.075 and 0.392. Across 100 separate checks, changing only hidden pixels left the student predictions identical.</p>
-</details>
-<h3>Throw away the predictor</h3>
-<p>Why would that leave us with anything useful? The same student has to help solve millions of different puzzles. Recognizing the shape of a face can help locate a hidden eye on a cat it has never seen. A representation that captures shape could also help classify animals.</p>
-<p>Here’s how the authors tested that idea. Freeze the teacher. Give it complete images and average the patch vectors. Train just a linear classifier on top, using labels for 1% of ImageNet. Can it identify the objects in new images?</p>
-<figure class="probe">
-  <div>Teacher saw only the target regions <strong>56.1%</strong><i style="width:56.1%"></i></div>
-  <div>Teacher saw the whole photo <strong>67.3%</strong><i style="width:67.3%"></i></div>
-  <figcaption>Fraction classified correctly. Same ViT-H/16 architecture and 300 pretraining epochs. <a href="https://arxiv.org/pdf/2301.08243v3#page=15">I-JEPA, Table 11</a>.</figcaption>
+<h2>What would count as the same answer?</h2>
+<p>A scoreboard shows the final result of a match between Red and Blue. The question is “Who won?” Consider three answers.</p>
+<figure class="answers">
+  <svg viewBox="0 0 540 175" role="img" aria-label="A sketch of a useful answer space. Red won and Blue lost are close, while Red lost is far away.">
+    <path d="M37 78Q42 35 127 48T233 98Q224 147 137 130T37 78Z" fill="#e2f5ef"/>
+    <path d="M363 83Q378 45 437 54T498 97Q477 134 406 123T363 83Z" fill="#fbe9ef"/>
+    <g fill="#00685e"><circle cx="108" cy="75" r="7"/><circle cx="159" cy="100" r="7"/></g>
+    <circle cx="435" cy="88" r="7" fill="#a12248"/>
+    <g stroke="#574866" fill="none"><path d="M108 63V39M159 112V139M435 76V39"/></g>
+    <text x="108" y="29">“Red won.”</text><text x="159" y="164">“Blue lost.”</text><text x="435" y="29">“Red lost.”</text>
+  </svg>
+  <figcaption>A desirable arrangement of answer embeddings, drawn by hand.</figcaption>
 </figure>
-<p>Letting the teacher see the surroundings made object identity easier to read out. The difference showed up on a task the predictor never practiced.</p>
+<p>“Red won” and “Blue lost” share no words. They report the same result. Replacing just one word in “Red won” gives “Red lost” and reverses the result.</p>
+<p>A language model also learns embeddings internally. The difference is where the training signal comes from. In next-token training on “Red won”, the first target token is fixed by the wording of that answer. The model can learn to give both phrasings high probability, but this example rewards the tokens that were written.</p>
+<p>In the question-answering stage of <a href="https://arxiv.org/pdf/2512.10942v2#page=3">VL-JEPA</a>, a visual encoder reads the scene. The predictor receives those features and the question. A text encoder reads the supplied answer. The predictor is trained to land near that answer’s embedding, relative to other answers in the batch.</p>
+<p>If the text encoder puts the two paraphrases close together, a single prediction can fit both. At inference we can rank written choices by similarity to the prediction. We only need a language decoder if we want the system to write its own sentence.</p>
+<h3>How the description changes during training</h3>
+<p>Start with a predictor that gets a particular distinction wrong. If we hold the target encoder fixed, the predictor and context encoder have to find better clues. If we train the target encoder too, the system has another option. It can make the distinction smaller.</p>
+<p>This can be exactly what we want for wording and a disaster for who won. It explains why so much JEPA research concerns <em>how the targets are learned</em>.</p>
+<p>In VL-JEPA, gradients from the comparison update both the predictor and the text encoder. This means we calculate how a small change in each weight would affect the loss and use that information to adjust the weights.</p>
+<p>In <a href="https://arxiv.org/pdf/2301.08243v3#page=4">I-JEPA</a>, the image model, the target branch sees the full photograph. The predictor gets features from the visible regions and the locations of the missing ones. Gradients stop at the target. Instead its encoder slowly tracks the weights of the context encoder, keeping the target fixed during each update while letting it evolve over training.</p>
+<p>Both use learned targets. Only the second example needs a mask. Only the first needs someone to supply an answer. The source of supervision and the space in which you predict are separate choices.</p>
+<h3>The training data chooses part of the problem</h3>
+<p>Take a collection of piano recordings. Pair performances of <em>the same piece by different pianists</em>. The notes of the score help predict the other recording, while a particular performer’s timing may not. Now pair <em>different pieces by the same pianist</em>. The exact notes stop being a reliable clue. A characteristic touch or rhythm could still carry over.</p>
+<p>We changed no network layers. We changed which observations have to predict each other. That changes which features are worth learning. It also exposes a shortcut: if each pianist always records in one studio, the acoustics may be a more reliable clue than the playing.</p>
 </section>

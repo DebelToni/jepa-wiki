@@ -1,9 +1,8 @@
 :root { --ink:#201537; --purple:#47157b; --teal:#00685e; --edge:clamp(16px,4vw,36px); --paper:680px; --rule:#d8d0e0; }
 * { box-sizing:border-box; }
-body { margin:0 auto; padding:0 var(--edge); max-width:1100px; background:white; color:var(--ink); font:20px/1.49 Georgia,'Times New Roman',serif; }
+body { margin:0 auto; padding:0 var(--edge); max-width:1032px; background:white; color:var(--ink); font:20px/1.49 Georgia,'Times New Roman',serif; }
 a { color:var(--purple); text-underline-offset:.12em; text-decoration-thickness:1px; }
 a:hover, summary:hover { color:#a51d42; }
-button,summary { cursor:pointer; }
 :focus-visible { outline:3px solid #3475ce; outline-offset:3px; }
 header, header nav, #index, footer { display:flex; flex-wrap:wrap; align-items:center; }
 header { justify-content:space-between; gap:9px; border-bottom:1px solid var(--rule); padding:12px 0; }
@@ -14,22 +13,17 @@ footer { margin-top:60px; padding:22px 0; border-bottom:none; gap:4px 10px; }
 h1,h2,h3 { line-height:1.1; text-wrap:balance; letter-spacing:-.025em; }
 h1 { text-align:center; font-size:clamp(43px,6.6vw,74px); margin:30px auto 14px; }
 h1 span, h3 { color:var(--purple); }
-main>p, section>p, h2,h3, main section>details, blockquote, #index, .references { max-width:var(--paper); margin-inline:auto; }
+main>p, section>p, h2,h3, blockquote, #index, .references { max-width:var(--paper); margin-inline:auto; }
 main>p, section>p { margin-block:.85em; }
-main>.lead { font-size:clamp(20px,2.1vw,23px); line-height:1.37; max-width:770px; margin-block:0; text-align:center; text-wrap:pretty; }
-section { margin:65px auto 0; scroll-margin-top:24px; }
-#watch { margin-top:40px; }
+main>.lead { font-size:clamp(21px,2.4vw,25px); line-height:1.32; max-width:800px; margin-block:0; text-align:center; text-wrap:balance; }
+section { margin:62px auto 0; scroll-margin-top:24px; }
+#anatomy { margin-top:40px; }
 h2 { font-size:clamp(32px,4.2vw,43px); margin-block:0 .55em; }
 h3 { font-size:clamp(25px,3vw,30px); margin-block:1.35em .6em; }
-figure { margin:30px auto; }
-section figure { max-width:800px; }
-section figcaption { margin:13px auto 0; color:#4f435f; font:italic 17px/1.4 Georgia,serif; max-width:var(--paper); text-align:center; text-wrap:pretty; }
-.mini-tabs { display:flex; gap:0 24px; justify-content:center; flex-wrap:wrap; }
-.mini-tabs button { font:600 16px/1.3 Arial,sans-serif; color:var(--purple); background:none; padding:8px 0; border:0; text-decoration:underline; text-underline-offset:3px; }
-main section>details { border-block:1px solid var(--rule); font-size:18px; margin-block:25px; overflow-wrap:anywhere; }
-section>details summary { padding:11px 0; color:var(--purple); font-weight:bold; }
-pre { padding:14px; overflow:auto; background:#221837; color:#f8f5fb; line-height:1.5; font-size:clamp(12px,2.1vw,16px); }
-blockquote { padding:0 0 0 23px; border-left:3px solid var(--purple); font-size:1.25em; font-style:italic; }
+figure { margin:28px auto; max-width:var(--paper); }
+figcaption,.source-note { margin:13px auto 0; color:#4f435f; font:italic 17px/1.42 Georgia,serif; max-width:var(--paper); text-wrap:pretty; }
+figcaption { text-align:center; }
+blockquote { padding:0 0 0 23px; border-left:3px solid var(--purple); font-size:1.23em; font-style:italic; }
 cite { display:block; margin-top:9px; font-size:17px; font-style:normal; }
 .references { padding-left:1.2em; }
 .references li { margin:13px 0; }
@@ -40,14 +34,13 @@ cite { display:block; margin-top:9px; font-size:17px; font-style:normal; }
   header img { width:133px; }
   header nav, #index { font-size:16px; gap:6px 16px; justify-content:center; }
   h1 { margin:23px 0 12px; }
-  main>.lead { text-align:left; font-size:19px; }
+  main>.lead { font-size:21px; }
   section { margin-top:46px; }
-  section figcaption { font-size:16px; }
+  figcaption { font-size:16px; }
 }
-@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 @media print {
   body { max-width:none; font-size:12pt; padding:0; }
-  figure, pre, blockquote { break-inside:avoid; print-color-adjust:exact; }
-  header nav, #index, footer, .scene-nav, .mini-tabs { display:none !important; }
+  figure, blockquote { break-inside:avoid; print-color-adjust:exact; }
+  header nav, #index, footer { display:none !important; }
   h2,h3 { break-after:avoid; }
 }

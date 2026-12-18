@@ -1,19 +1,31 @@
 <section id="planning">
-<h2>Which way should the robot turn?</h2>
-<p>A hole in a photo asks <em>what belongs here?</em> A robot has a harder question: <em>what will happen if I do this?</em></p>
-<p>Simply moving to video doesn’t solve it. <a href="/papers/65368a87-725a-48a0-aa28-bcb8e0a6c264/">V-JEPA</a> predicts features of hidden video regions, sometimes with the help of frames <em>after</em> the gap. A robot has no future frames. It does have a proposed action.</p>
-<p>We ran <a href="https://arxiv.org/pdf/2603.19312v3#page=4">LeWorldModel</a> on a simulated arm. Starting from three camera frames, give the predictor a set of motor commands. It forecasts the next frame’s embedding. Feed that forecast back in as part of the history and repeat. Five steps take us one second into the future. This chain of predictions is a <b>rollout</b>.</p>
-<p>Now give the robot a goal photo. Run a rollout for each candidate plan. Choose the one whose final prediction comes closest to the goal’s embedding. The predictor never sees the goal. The planner uses it to score the forecasts.</p>
-<h3>Catch a bad forecast</h3>
-<p>Of 49 plans, the model picked <b>F2</b>. We know <b>F3</b> works because we used its final frame as the goal. The two plans differ only at the wrist.</p>
-<p>Replay both runs, then switch from <b>Forecast</b> to <b>Actual outcome</b>. Every frame comes from the simulator. The switch changes only how we measure the distance to the goal. The smaller that distance, the lower the plan’s cost.</p>
-<!-- planner -->
-<p>F2 misses by more than six centimeters. When we encode the actual final frames instead of forecasting their features, F3 wins. The encoder can tell these outcomes apart. The rollout put them in the wrong order.</p>
-<p>Where did it go wrong? We reran just the last step with the true preceding frames. <a href="/lab/reacher-check.json">F3 now wins even on forecast.</a> Feeding the model its own earlier guesses mattered. One practical response is to execute just the first action, look again and replan. That’s <b>model predictive control</b>.</p>
-<details>
-  <summary>How we chose these runs and which checkpoint we used</summary>
-  <p>These are selected examples from one starting position. F3 gave the largest miss. G1 gave a clean hit. Across 49 goals the model chose the exact plan 30 times, missed by less than 2 mm on another 14 and by 2.52 to 6.58 cm on five. This is a demonstration, not a general success rate.</p>
-  <p>We used the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">released Reacher checkpoint</a> with <a href="https://github.com/galilai-group/stable-worldmodel/blob/0.0.4/stable_worldmodel/envs/dmcontrol/reacher.py">DeepMind Control</a>. Each model action groups five commands. We normalized actions using the population statistics of a uniform distribution between −1 and 1. We couldn’t verify that approximation against the <a href="https://github.com/lucas-maes/le-wm/issues/98">training data statistics</a>.</p>
-  <p>LeWorldModel trains the encoder and predictor together with next-step prediction and SIGReg. As <a href="https://arxiv.org/html/2603.19312v3#S3">Maes et al.</a> put it, “Gradients are propagated through all components of the loss.” Another option, <a href="https://arxiv.org/pdf/2506.09985v1#page=9">V-JEPA 2-AC</a>, freezes a pretrained video encoder and learns a new causal predictor from robot data.</p>
-</details>
+<h2>From recognizing a situation to changing it</h2>
+<p>Return to the fork. For the car ahead, the choice of turn was unknown. For our own car, a steering command is something we can propose. It belongs on the dashed arrow in the <a href="#architecture">diagram</a>.</p>
+<p>To learn what actions do, collect transitions. Each training example contains a recent history, the command that was issued and the observation that followed. Predict the embedding of that last observation from the history and the command. The resulting predictor can serve as an <b>action-conditioned world model</b>.</p>
+<p>There’s a reason to include history. The same position on the road can be reached with opposite velocities. An encoder that sees only one instant may have no way to tell which way the car is moving. No amount of training can recover a distinction absent from the input.</p>
+<h3>Run the predictor before acting</h3>
+<p>At decision time the right branch has no future observation to encode. If we’ve trained the predictor to output the same kind of state it takes as input, we can run it again. Append the predicted state to the history, supply the next command and predict another step. This chain of forecasts is a <em>rollout</em>.</p>
+<figure id="rollout" class="drawing">
+  <svg viewBox="0 0 550 226" role="img" aria-label="From a common starting state, two sequences of actions lead to two predicted endpoints. The second prediction is closer to the encoded goal.">
+    <g fill="none" stroke-width="2.5">
+      <path d="M59 113Q103 61 165 51T291 51L407 39" stroke="#6e429a"/>
+      <path d="M59 113Q103 170 165 174T291 158L435 144" stroke="#00685e"/>
+      <path d="M407 39L483 128M435 144L483 128" stroke="#a12248" stroke-dasharray="3 5"/>
+      <circle cx="59" cy="113" r="9" stroke="#322347" fill="#322347"/>
+      <g stroke="#6e429a" fill="white"><circle cx="165" cy="51" r="8"/><circle cx="291" cy="51" r="8"/><circle cx="407" cy="39" r="8"/></g>
+      <g stroke="#00685e" fill="white"><circle cx="165" cy="174" r="8"/><circle cx="291" cy="158" r="8"/><circle cx="435" cy="144" r="8"/></g>
+      <path d="M483 115L496 128 483 141 470 128Z" stroke="#a12248" fill="#fcd1cd"/>
+    </g>
+    <text x="52" y="91">Start</text><text x="210" y="27" fill="#6e429a">First plan</text><text x="210" y="211" fill="#00685e">Second plan</text>
+    <text x="482" y="175" fill="#a12248">Goal</text>
+  </svg>
+  <figcaption>Each open circle is a predicted embedding. The dashed lines measure distance to the goal in this learned space. The curves are not paths on a road.</figcaption>
+</figure>
+<p>A <b>planner</b> proposes different sequences of commands and uses the world model to evaluate them. A separate objective specifies which futures we prefer. One option is to encode a goal observation and choose the plan whose last prediction comes closest.</p>
+<p>Notice how the question changed. During training we asked, “Does this prediction agree with what happened?” During planning we ask, “Would I like this to happen?” A perfectly accurate forecast of a crash should have low prediction error and a very high cost to the driver.</p>
+<h3>Where prediction fails</h3>
+<p>We ran a released <a href="https://arxiv.org/pdf/2603.19312v3#page=4">LeWorldModel</a> on a simulated arm. The model learned its encoder and predictor together, using SIGReg to keep states spread out. We asked it to look five steps ahead, one second in total. Among 49 candidate plans was the exact sequence we’d used to make the goal image. The model preferred a different sequence. Its fingertip missed by more than six centimeters.</p>
+<p>We changed just one thing: instead of forecasting the final embeddings, we encoded the actual simulator outcomes. The two plans switched order. The representation could distinguish the outcomes. The forecasts ranked them incorrectly.</p>
+<p>Then we gave the predictor the real history for the final step instead of its own earlier guesses. <a href="/lab/reacher-check.json">The correct plan won again.</a> One reason to execute only the first command and plan again is that each real observation replaces a guess. This is <b>model predictive control</b>.</p>
+<p class="source-note">Selected largest miss from <a href="/lab/motion.json">one start and 49 goals</a>. We used the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">Reacher checkpoint</a> with approximate <a href="https://github.com/lucas-maes/le-wm/issues/98">action normalization</a>. The model picked the exact sequence for 30 goals. This small experiment illustrates an error mechanism, not a general success rate.</p>
 </section>
