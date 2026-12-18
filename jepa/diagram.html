@@ -9,49 +9,76 @@
 <p>In 1993, a team at Bell Labs had a very specific problem. They wanted to verify a signature using a description small enough to fit on the magnetic strip of a credit card. The budget was <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=1">80 bytes</a>.</p>
 <p>A tablet recorded how the pen moved. The team ran the same network twice, once on a reference signature and once on a new attempt. Each pass produced a short list of numbers, an <b>embedding</b>.</p>
 <p>The two branches share every weight. That’s what <b>Siamese</b> means here. When training changes how the network reads one signature, it changes how it reads the other one too.</p>
-<p>To train it, the team used <b>contrastive learning</b>. Call the reference <i>A</i>, another genuine signature <i>A′</i>, and a forgery <i>B</i>. Each circle represents an embedding.</p>
+<p>To train it, the team used <b>contrastive learning</b>. Start at the bottom with a reference signature <i>A</i>, another genuine signature <i>A′</i>, and a forgery <i>B</i>. The same encoder reads each one. The bars at the top show the resulting embeddings.</p>
 <figure class="illustration" id="signatures">
   <div class="pairs">
-    <svg viewBox="0 0 280 146" role="img" aria-label="Pull the matching embeddings A and A prime together.">
-      <text x="140" y="25">Pull together</text>
+    <svg viewBox="0 0 340 299" role="img" aria-label="The same encoder processes genuine signatures A and A prime. Training pulls their embeddings together.">
+      <defs>
+        <g id="signature-branches">
+          <g class="pair-flow">
+            <path d="M65 220V195"/><path d="M275 220V195"/>
+            <path d="M65 118V90"/><path d="M275 118V90"/>
+          </g>
+          <use href="#network" transform="translate(65 156) scale(.8)"/>
+          <use href="#network" transform="translate(275 156) scale(.8)"/>
+          <text class="shared" x="170" y="150">Shared<tspan x="170" dy="22">encoder</tspan></text>
+        </g>
+        <g id="reference-a">
+          <circle class="pair-input" cx="65" cy="259" r="30"/>
+          <text class="letter" x="65" y="269">A</text>
+          <path class="vector" d="M30 65v-10M40 65v13M50 65v-5M60 65v-19M70 65v-12M80 65v16M90 65v7M100 65v-14"/>
+        </g>
+      </defs>
+      <text x="170" y="25">Pull together</text>
+      <use href="#signature-branches" class="encoder"/>
+      <use href="#reference-a" class="encoder"/>
       <g class="encoder">
-        <circle cx="58" cy="88" r="36"/><circle cx="222" cy="88" r="36"/>
-        <text class="letter" x="58" y="99">A</text><text class="letter" x="222" y="99">A′</text>
+        <circle class="pair-input" cx="275" cy="259" r="30"/>
+        <text class="letter" x="275" y="269">A′</text>
+        <path class="vector" d="M240 65v-13M250 65v10M260 65v-7M270 65v-17M280 65v-13M290 65v15M300 65v4M310 65v-12"/>
       </g>
-      <path class="flow" d="M103 88H135"/><path class="flow" d="M177 88H145"/>
+      <path class="flow" d="M117 65H161"/><path class="flow" d="M223 65H179"/>
     </svg>
-    <svg viewBox="0 0 280 146" role="img" aria-label="Push the nonmatching embeddings A and B apart.">
-      <text x="140" y="25">Push apart</text>
-      <g class="encoder">
-        <circle cx="58" cy="88" r="36"/><text class="letter" x="58" y="99">A</text>
-      </g>
+    <svg viewBox="0 0 340 299" role="img" aria-label="The same encoder processes reference A and forgery B. Training pushes their embeddings apart.">
+      <text x="170" y="25">Push apart</text>
+      <use href="#signature-branches" class="encoder"/>
+      <use href="#reference-a" class="encoder"/>
       <g class="error">
-        <circle cx="222" cy="88" r="36"/><text class="letter" x="222" y="99">B</text>
+        <circle class="pair-input" cx="275" cy="259" r="30"/>
+        <text class="letter" x="275" y="269">B</text>
+        <path class="vector" d="M240 65v11M250 65v-19M260 65v-10M270 65v8M280 65v16M290 65v-8M300 65v-14M310 65v6"/>
       </g>
-      <path class="flow" d="M135 88H103"/><path class="flow" d="M145 88H177"/>
+      <path class="flow" d="M161 65H117"/><path class="flow" d="M179 65H223"/>
     </svg>
   </div>
   <figcaption><a href="/talks/kYkIdXwW2AE/?t=974">Welch Labs, 16:14</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/1993/file/288cc0ff022877bd3df94bc9360b9c5d-Paper.pdf#page=4">Bromley et al.</a></figcaption>
 </figure>
-<p>Nobody has to specify which entry should record the speed of a stroke. The comparisons teach the network which clues to keep.</p>
+<p>Training changes the encoder’s weights so that <i>A</i> and <i>A′</i> get similar embeddings while <i>A</i> and <i>B</i> get different ones. Nobody has to specify which entry should record the speed of a stroke.</p>
 <h3>Take away the forgeries</h3>
 <p>Why not train only on genuine pairs? Now a network that returns the same list for every signature gets a perfect score. It would also accept every forgery. This is <b>collapse</b>.</p>
 <p>The Bell Labs team had examples of what should disagree. Can we learn useful features without supplying those pairs?</p>
 </section>
 <section id="barlow">
 <h2>Barlow Twins: compare the columns</h2>
-<p>Take a batch of photographs. Make two independently distorted views of each one, for instance by changing the crop and colors. Run both sets through the same network. We know which views belong together without anyone labeling the photographs.</p>
-<p>Write the embeddings of the first views as a table, one photograph per row and one feature per column. Do the same for the second views, keeping the photos in the same order.</p>
-<p>We could compare two <em>rows</em>: did both views of this photo get similar embeddings? <a href="/talks/kYkIdXwW2AE/?t=1194">Barlow Twins</a> compares <em>columns</em>: does this feature respond to the same photos in both views?</p>
-<figure class="slide" id="twins">
-  <a href="/barlow-twins.webp"><img loading="lazy" src="/barlow-twins.webp" width="1044" height="573" alt="Two batches of distorted views go through the same encoder and projector. Compare their feature correlations to a target with a black diagonal and white everywhere else."></a>
-  <figcaption><a href="https://arxiv.org/pdf/2103.03230v3#page=1">Zbontar et al., Fig. 1</a> · <a href="/talks/kYkIdXwW2AE/?t=1269">Welch Labs, 21:09</a></figcaption>
+<p>Take a batch of photographs. Make two versions of each photo by changing the crop or colors. Run the first set through a network. Now run the second set through <em>that very same network</em>. The two branches are twins.</p>
+<p>Each pass has two steps. The <b>encoder</b> extracts features, then a <b>projector</b> turns those features into the list of numbers used for training. Both passes share the encoder <em>and</em> the projector.</p>
+<p>Write each set of outputs as a table. Each row is a photograph, each column a feature. Keep the photos in the same order in both tables.</p>
+<!-- barlow -->
+<p>We could compare two <em>rows</em>: did both views of this photo get similar embeddings? <a href="/talks/kYkIdXwW2AE/?t=1194">Barlow Twins</a> compares <em>columns</em>. Follow the outlined column down each table. Does that feature respond strongly to the same photos in both views?</p>
+<p>Now compare every column on the left with every column on the right. Each comparison gives a correlation: how closely the two features rise and fall together across photos. Put those correlations into a new grid. Both axes now refer to <em>features</em>.</p>
+<figure class="illustration" id="correlation">
+  <svg viewBox="0 0 460 180" role="img" aria-label="Target cross-correlation matrix. Corresponding features should have correlation one. Different features should have correlation zero.">
+    <text x="230" y="24">Target correlations</text>
+    <path class="diagonal" d="M170 44h40v40h-40z M210 84h40v40h-40z M250 124h40v40h-40z"/>
+    <path class="grid" d="M170 44H290V164H170Z M210 44V164M250 44V164M170 84H290M170 124H290"/>
+    <path class="flow" d="M86 89V64H165"/><path class="flow" d="M374 89V64H295"/>
+    <text x="86" y="110">Same<tspan x="86" dy="23">feature</tspan><tspan x="86" dy="26">1</tspan></text>
+    <text x="374" y="110">Different<tspan x="374" dy="23">features</tspan><tspan x="374" dy="26">0</tspan></text>
+  </svg>
 </figure>
-<p>In the paper’s diagram, the two blue branches share weights. The encoder extracts features. A second network called a <em>projector</em> turns them into the lists used for training.</p>
-<p>Look at the two little squares on the right. The first is a grid of correlations. Each row picks a feature from the top branch, each column a feature from the bottom branch. A cell asks whether the two features rise and fall together across the batch. The second square is the target.</p>
 <p><b>On the diagonal,</b> we’re comparing a feature with itself across views. If it responds strongly to the first photo and weakly to the second, we want that pattern to survive the distortions. The target correlation is one. A constant output has no variation to match.</p>
 <p><b>Off the diagonal,</b> we’re comparing different features. If every feature copies the first, the diagonal looks great, but the entire embedding only tells us one thing. So the target here is zero. This discourages linear redundancy without guaranteeing that the features are independent.</p>
-<p>Did anything useful survive? The authors discarded the projector, froze the encoder and trained a linear classifier on its features using labeled examples. It identified the correct ImageNet class on <a href="https://arxiv.org/pdf/2103.03230v3#page=4">73.2% of validation images</a>.</p>
+<p>Did anything useful survive? The authors discarded the projector, froze the ResNet-50 encoder and trained a linear classifier on its features using labeled examples. It identified the correct ImageNet class on <a href="https://arxiv.org/pdf/2103.03230v3#page=4">73.2% of validation images</a>.</p>
 <p>Now go back to the cup. Two views of the same instant should agree about where it is. But ask for agreement before and after the robot lifts it and we reward the encoder for ignoring the motion. We want the two descriptions to differ, <em>but in a predictable way</em>.</p>
 </section>
 <section id="anatomy">

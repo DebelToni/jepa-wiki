@@ -17,8 +17,8 @@
 .illustration .predictor { color:var(--predictor); }
 .illustration .error { color:var(--error); }
 .illustration .accent { color:var(--accent); }
-.illustration .flow { fill:none; stroke:currentColor; stroke-width:2.1; marker-end:url(#flow-tip); }
-.pairs circle { fill:var(--figure-bg); stroke:currentColor; stroke-width:3.4; }
+.illustration .flow, .pair-flow { fill:none; stroke:var(--figure-ink); stroke-width:2.1; marker-end:url(#flow-tip); }
+.pair-input { fill:var(--figure-bg); stroke:currentColor; stroke-width:3; }
 .illustration figcaption { margin-top:10px; font-size:16px; text-wrap:balance; }
 .illustration figcaption a { white-space:nowrap; }
 #opening { max-width:714px; margin:28px auto; }
@@ -27,15 +27,25 @@
 .nodes { fill:var(--figure-bg); stroke:currentColor; stroke-width:2.8; }
 #opening .signals path { fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
 #opening .condition { font-weight:normal; font-style:italic; }
-#signatures { max-width:600px; }
-.pairs { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
-.pairs .letter { font-weight:normal; font-style:italic; font-size:36px; }
+#signatures { max-width:750px; }
+.pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; }
+.letter { fill:currentColor; font-weight:normal; font-style:italic; font-size:32px; }
+.shared { fill:currentColor; font-size:20px; }
+.vector { fill:none; stroke:currentColor; stroke-width:7; }
 .slide { max-width:800px; margin:34px auto; scroll-margin-top:20px; }
 .slide>a { display:block; cursor:zoom-in; }
 .slide img { display:block; width:100%; height:auto; }
 .slide figcaption { margin-top:15px; font-size:16px; text-wrap:balance; }
 .slide figcaption a { white-space:nowrap; }
-#twins { max-width:610px; }
+#twins { max-width:635px; }
+#twins .tied { stroke:var(--encoder); stroke-dasharray:3 4; stroke-width:2; }
+#twins .feature { fill:var(--encoder); }
+#twins .highlight { fill:none; stroke:var(--predictor); stroke-width:2.7; }
+#twins .example { font-size:21px; font-weight:normal; font-style:italic; }
+#correlation { max-width:480px; }
+#correlation .diagonal { fill:var(--predictor); }
+#correlation .grid { stroke:var(--figure-ink); stroke-width:1.6; fill:none; }
+#correlation text { font-size:21px; }
 #architecture { max-width:620px; }
 #landscapes { text-align:center; }
 #change-motion { accent-color:var(--purple); vertical-align:middle; margin:0 6px 0 0; }
@@ -58,11 +68,9 @@
 #energy { max-width:440px; }
 #hierarchy { max-width:760px; }
 @media (max-width:580px) {
-  #opening svg, .pairs { width:calc(100% + 2 * var(--edge)); margin-inline:calc(-1 * var(--edge)); }
-  #opening svg { font-size:26px; }
-  .pairs { gap:0; }
-  .pairs svg { font-size:26px; }
-  .pairs .letter { font-size:41px; }
+  #opening svg, #twins svg { width:calc(100% + 2 * var(--edge)); margin-inline:calc(-1 * var(--edge)); font-size:26px; }
+  #twins .example { font-size:24px; }
+  .pairs { grid-template-columns:1fr; max-width:320px; margin:auto; gap:20px; }
   .slide { margin-block:24px; }
   .slide>a, .landscape-strip { margin-inline:-7px; }
   .slide figcaption { margin-top:9px; }

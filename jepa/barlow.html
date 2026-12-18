@@ -1,0 +1,55 @@
+<figure class="illustration" id="twins">
+  <svg viewBox="0 0 560 422" role="img" aria-labelledby="twins-title twins-desc">
+    <title id="twins-title">One network applied to two sets of views</title>
+    <desc id="twins-desc">Each side starts with the same four photos in the same order. The right views have been flipped and desaturated. Both sets go through the very same encoder and projector. Compare one feature across the four photos in each output table.</desc>
+    <defs>
+      <image id="batch-cat" href="/lab/images/chelsea.png" width="51" height="51"/>
+      <image id="batch-coffee" href="/lab/images/coffee.png" width="51" height="51"/>
+      <image id="batch-astronaut" href="/lab/images/astronaut.png" width="51" height="51"/>
+      <image id="batch-eagle" href="/lab/images/eagle.png" width="51" height="51"/>
+      <rect id="cell" width="36" height="20"/>
+    </defs>
+    <g transform="translate(0 336)">
+      <g transform="translate(16 0)">
+        <use href="#batch-cat"/><use href="#batch-coffee" x="55"/>
+        <use href="#batch-astronaut" x="110"/><use href="#batch-eagle" x="165"/>
+      </g>
+      <g transform="translate(379 0) scale(-1 1)" style="filter:grayscale(1)">
+        <use href="#batch-cat"/><use href="#batch-coffee" x="-55"/>
+        <use href="#batch-astronaut" x="-110"/><use href="#batch-eagle" x="-165"/>
+      </g>
+      <text x="124" y="78">First views</text>
+      <text x="436" y="78">Second views</text>
+    </g>
+    <g class="flow">
+      <path d="M124 328V296"/><path d="M436 328V296"/>
+      <path d="M124 196V159"/><path d="M436 196V159"/>
+    </g>
+    <g class="encoder">
+      <use href="#network" transform="translate(124 246)"/>
+      <use href="#network" transform="translate(436 246)"/>
+      <path class="tied" d="M173 243H201 M359 243H387"/>
+      <text x="280" y="238">Same network</text>
+      <text x="280" y="268" class="example">Same weights</text>
+    </g>
+    <!-- Illustrative activations, not measurements. Each row is one photograph. -->
+    <g class="feature" transform="translate(66 53)">
+      <use href="#cell" opacity=".24"/><use href="#cell" x="40" opacity=".92"/><use href="#cell" x="80" opacity=".4"/>
+      <use href="#cell" y="24" opacity=".87"/><use href="#cell" x="40" y="24" opacity=".18"/><use href="#cell" x="80" y="24" opacity=".55"/>
+      <use href="#cell" y="48" opacity=".6"/><use href="#cell" x="40" y="48" opacity=".48"/><use href="#cell" x="80" y="48" opacity=".9"/>
+      <use href="#cell" y="72" opacity=".37"/><use href="#cell" x="40" y="72" opacity=".81"/><use href="#cell" x="80" y="72" opacity=".17"/>
+      <rect class="highlight" x="38" y="-3" width="40" height="98"/>
+    </g>
+    <g class="feature" transform="translate(378 53)">
+      <use href="#cell" opacity=".3"/><use href="#cell" x="40" opacity=".85"/><use href="#cell" x="80" opacity=".52"/>
+      <use href="#cell" y="24" opacity=".78"/><use href="#cell" x="40" y="24" opacity=".2"/><use href="#cell" x="80" y="24" opacity=".4"/>
+      <use href="#cell" y="48" opacity=".47"/><use href="#cell" x="40" y="48" opacity=".4"/><use href="#cell" x="80" y="48" opacity=".85"/>
+      <use href="#cell" y="72" opacity=".44"/><use href="#cell" x="40" y="72" opacity=".73"/><use href="#cell" x="80" y="72" opacity=".1"/>
+      <rect class="highlight" x="38" y="-3" width="40" height="98"/>
+    </g>
+    <path class="highlight" d="M124 50V22H187 M373 22H436V50"/>
+    <text class="predictor" x="280" y="29">Same feature</text>
+    <text class="example" x="280" y="94">One row<tspan x="280" dy="24">per photo</tspan></text>
+  </svg>
+  <figcaption>Illustrative features. Darker cells represent larger values. <a href="https://arxiv.org/pdf/2103.03230v3#page=1">Zbontar et al.</a> · <a href="/talks/kYkIdXwW2AE/?t=1269">Welch Labs, 21:09</a></figcaption>
+</figure>

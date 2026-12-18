@@ -222,18 +222,19 @@ for heading in ['Intro to JEPA', 'Randall Balestriero', 'Yann LeCun', 'Other res
     {player}{restart}
     <h2>Chapters</h2>
     <ul class="chapters">{chapters}</ul>
-    <p><a href="/talks/">All talks</a> · <a href="/what-is-jepa/">What is JEPA?</a> · <a href="/papers/">Paper index</a></p>''', description, 'watch', headline=headline, video=video)
+    <p><a href="/talks/">All talks</a> · <a href="/jepa">What is JEPA?</a> · <a href="/papers/">Paper index</a></p>''', description, 'watch', headline=headline, video=video)
         index.append(f'''      <li data-summary="{escape(t['summary'])}"><a href="{url}">{title}</a><br> {byline}
         <ul class="hits" hidden>{chapters}</ul></li>''')
     index.append('    </ul></section>')
 page('talks/index.html', 'Talks & Lectures', '\n'.join(index),
      'Search JEPA talks by speaker, topic or event. Find Yann LeCun and Randall Balestriero lectures, the Welch Labs introduction, summaries and timestamped chapters.',
      'talks', headline='JEPA talks and lectures by Yann LeCun, Randall Balestriero and others')
-# The long explainer has its own layout and is available by direct link during review.
+# The illustrated explainer has its own layout.
+urls.append('/jepa')
 book = root / 'jepa'
 chapters = ['diagram', 'train', 'uncertainty', 'gaussian', 'planning', 'reading']
 text = '\n'.join((book / f'{name}.html').read_text() for name in chapters)
-for fragment in ('robot', 'slice'):
+for fragment in ('robot', 'barlow', 'slice'):
     text = text.replace(f'<!-- {fragment} -->', (book / f'{fragment}.html').read_text())
 (public / 'jepa.html').write_text((book / 'book.html').read_text().replace('<!-- chapters -->', text))
 
