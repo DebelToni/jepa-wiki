@@ -16,6 +16,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://jepa.wiki/#website","name":"JEPA.wiki","alternateName":"JEPA Wiki","url":"https://jepa.wiki/","inLanguage":"en","description":"The open research wiki for Joint-Embedding Predictive Architectures (JEPA). Explore 3,000+ papers, implementations, lectures, slides and interactive demos.","about":{"@type":"Thing","name":"Joint-Embedding Predictive Architecture","alternateName":"JEPA"}}</script>
   <link rel="icon" href="globe.png">
   <link rel="stylesheet" href="wiki.css">
+  <script defer src="lab/cem.js"></script>
   <script defer src="wiki.js"></script>
 </head>
 <body>
@@ -66,7 +67,7 @@
             <a href="#part1" data-film="kYkIdXwW2AE">Part 1: Learning without labels</a> (37:25)<br>
             <a href="#part2" data-film="v_jDvpEGTIg">Part 2: Planning with world models</a> (40:57)
           </p>
-          <a class="preview" href="#cem"><img src="cem.jpg" alt="Random paths and the 30 selected trajectories" width="624" height="265">Push-T: how CEM plans a move</a>
+          <a class="preview" href="#push"><img src="cem.jpg" alt="Random paths and the 30 selected trajectories" width="624" height="265">Push-T: how CEM plans a move</a>
         </section>
         <section>
           <h2><img src="tape.png" alt="">Yann LeCun on Tape</h2>
@@ -82,52 +83,96 @@
     </div>
 
     <section id="show">
-      <h2><img src="photo.png" alt="">Demos</h2>
+      <div class="demo-head">
+        <h2><img src="photo.png" alt="">Demos</h2>
+        <a id="prev" href="#photos" aria-label="Previous demo">&laquo; Prev</a>
+        <span id="position" aria-live="polite">1 of 8</span>
+        <a id="next" href="#arm" aria-label="Next demo">Next &raquo;</a>
+      </div>
       <nav aria-label="Demos">
-        <a href="#photos" aria-current="true">I-JEPA</a> &bull;
-        <a href="#notebook">Masked video</a> &bull;
-        <a href="#cem">CEM</a> &bull;
-        <a href="#push">Push-T</a> &bull;
-        <a href="#arm">Robot arm</a> &bull;
-        <a href="#maze">Ant maze</a> &bull;
-        <a href="#boat">Hidden current</a>
+        <a href="#cem" aria-current="true"><img src="demos/reach.webp" alt="">CEM</a>
+        <a href="#arm"><img src="demos/arm.webp" alt="">Robot arm</a>
+        <a href="#maze"><img src="demos/maze.webp" alt="">Ant maze</a>
+        <a href="#push"><img src="demos/push.webp" alt="">Push-T</a>
+        <a href="#kitchen"><img src="demos/vl-jepa-kitchen.webp" alt="">Captions</a>
+        <a href="#boat"><img src="demos/boat.webp" alt="">Current</a>
+        <a href="#notebook"><img src="demos/notebook.webp" alt="">Video</a>
+        <a href="#photos"><img src="watch.jpg" alt="">Photos</a>
       </nav>
-      <figure id="photos">
+      <figure id="cem">
+        <h3>LeWorldModel: plan a reach</h3>
+        <div id="search-replay" hidden>
+          <div class="choices" id="goals" role="group" aria-label="Goal pose">
+            <b>Goal</b>
+            <button value="5">High</button><button value="3">Right</button><button value="19">Near</button><button value="0">Low</button>
+          </div>
+          <div class="trials">
+            <div>64 paths · <strong>best 8</strong><svg id="paths" viewBox="-255 -255 510 510" aria-hidden="true"></svg></div>
+            <div>Top plan in motion<svg id="move" viewBox="-255 -255 510 510" aria-hidden="true"></svg></div>
+          </div>
+          <div class="choices" id="rounds" role="group" aria-label="Search round">
+            <b>Round</b>
+            <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button>
+            <button id="play-search">Play all</button>
+          </div>
+          <p id="finding" aria-live="polite"></p>
+          <p id="takeaway"></p>
+        </div>
+        <p>Can the <b class="actual">arm</b> match the <b class="target">dashed goal</b> in one second? <a href="/papers/0a136e3c-716a-4c8c-870c-97a9e16d8ab6/">LeWorldModel</a> predicts the final embedding of each plan. The <b>cross-entropy method</b> (CEM) takes the eight closest to the goal embedding and samples the next round around them. The paths show what happened in simulation, not what the model saw.</p>
+        <details>
+          <summary>How we ran the search</summary>
+          <p>These are recorded searches with the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">Reacher checkpoint</a> and <a href="https://github.com/lucas-maes/le-wm/issues/98">approximate action normalization</a>. Each goal is an image of a reachable pose in MuJoCo. All four searches start with the same 64 plans.</p>
+          <p>We vary two offsets, one per joint, over a fixed sequence of 25 commands. After each round we fit an independent Gaussian to each offset among the best eight. The score is mean squared error in the predicted embedding after five steps. Only after ranking do we replay the plans in MuJoCo and measure the fingertip miss. <a href="/lab/cem.json">Search data</a> · <a href="/jepa#planning">Why forecasts fail</a></p>
+        </details>
+      </figure>
+      <figure id="photos" hidden>
+        <h3>I-JEPA: what survived the mask?</h3>
         <div class="shots">
           <span>Original</span><span>Visible</span>
           <img id="strip" src="watch.jpg" alt="Stopwatch: original and masked context.">
           <span>Four decodings of the same prediction</span>
           <img id="samples" src="watch.jpg" alt="Four decoded dials with different markings and hand positions.">
         </div>
-        <figcaption>The green box marks the target. Each sample decodes the same predicted features with fresh noise. <a href="https://arxiv.org/pdf/2301.08243#page=8">Assran et al., Fig. 6</a></figcaption>
         <p id="observation" aria-live="polite">The dial survives. Can you still tell the time?</p>
-        <button id="prev">&laquo; Prev</button> <span id="position" aria-live="polite">1 of 8</span> <button id="next">Next &raquo;</button>
+        <select id="photo" aria-label="Choose an I-JEPA example"></select>
+        <figcaption>The green box marks the target. Each sample decodes the same predicted features with fresh noise. <a href="https://arxiv.org/pdf/2301.08243#page=8">Assran et al., Fig. 6</a></figcaption>
       </figure>
       <figure id="notebook" hidden>
-        <video muted loop playsinline controls preload="none" width="448" height="448" src="demos/notebook.mp4" aria-label="A hand turns a notebook page in three different decodings of the masked video"></video>
+        <h3>V-JEPA: turn the page</h3>
+        <video muted loop playsinline controls preload="none" width="448" height="448" poster="demos/notebook.webp" src="clips/notebook.mp4" aria-label="A hand turns a notebook page in three different decodings of the masked video"></video>
         <figcaption><a href="https://github.com/facebookresearch/jepa#visualizations">V-JEPA</a> sees the top left clip. Three samples decode its predicted features inside the blue squares. Watch the page turn, then compare what’s written on it.</figcaption>
       </figure>
-      <figure id="cem" hidden>
+      <figure id="push" hidden>
+        <h3>LeWorldModel: one hit, one miss</h3>
+        <video muted loop playsinline controls preload="none" width="448" height="448" poster="demos/push.webp" src="clips/push.mp4" aria-label="Two Push-T planning trials, each beside its own goal"></video>
+        <p><a href="https://le-wm.github.io/">LeWorldModel</a> moves the blue dot to push the T. Each trial is on the left, its goal on the right. The top trial succeeds. Where does the bottom one go wrong?</p>
+        <h3>How CEM picks a push</h3>
         <ol>
           <li><img src="demos/random-trajectories.webp" width="550" height="460" alt="Hundreds of initial trajectories in pink."><b>1. Sample.</b> Draw 500 possible sequences of pushes. Roll each one forward in the world model.</li>
           <li><img src="demos/embedding-distance-scoring.webp" width="550" height="460" alt="The predicted T and goal T are encoded as vectors."><b>2. Score.</b> How close is the final predicted embedding to the embedding of the goal image?</li>
           <li><img src="demos/elite-set.webp" width="550" height="460" alt="The best 30 paths are highlighted in green."><b>3. Refit.</b> Keep the closest 30. Use their mean and variance at each step to sample the next batch. Repeat.</li>
         </ol>
-        <figcaption>The cross-entropy method in <a href="#part2">Welch Labs, Part 2</a>. Frames from <a href="#planner" data-film="v_jDvpEGTIg" data-start="1640">27:20–29:51</a>. <a href="#push">See two Push-T trials &raquo;</a></figcaption>
-      </figure>
-      <figure id="push" hidden>
-        <video muted loop playsinline controls preload="none" width="448" height="448" src="demos/push.mp4" aria-label="Two Push-T planning trials, each beside its own goal"></video>
-        <figcaption><a href="https://le-wm.github.io/">LeWorldModel</a> moves the blue dot to push the T. Each trial is on the left, its goal on the right. The top trial succeeds. Where does the bottom one go wrong? <a href="#cem">See how the planner picks a push.</a></figcaption>
+        <figcaption>Frames from <a href="#planner" data-film="v_jDvpEGTIg" data-start="1640">Welch Labs, Part 2, 27:20–29:51</a> · <a href="#cem">Step through a CEM search &raquo;</a></figcaption>
       </figure>
       <figure id="arm" hidden>
-        <video muted loop playsinline controls preload="none" width="640" height="360" src="demos/arm.mp4" aria-label="A robot uses a goal image to plan how to move a cup"></video>
-        <figcaption><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2-AC</a> scores candidate moves by comparing predicted features with a goal image. The grid illustrates the search. Then watch the real gripper.</figcaption>
+        <h3>V-JEPA 2-AC: put the cup on the shelf</h3>
+        <video muted loop playsinline controls preload="none" width="640" height="360" poster="demos/arm.webp" src="clips/arm.mp4" aria-label="A robot uses a goal image to plan how to move a cup"></video>
+        <figcaption>The grid illustrates a search over possible moves. <a href="https://arxiv.org/pdf/2506.09985#page=11">V-JEPA 2-AC</a> scores each sequence against a goal image. The robot executes the first action, observes the result and plans again. <a href="clips/arm.mp4#t=18" id="gripper">Skip to the real gripper at 0:18</a>.</figcaption>
+      </figure>
+      <figure id="kitchen" hidden>
+        <h3>VL-JEPA: what is the cook doing?</h3>
+        <video muted loop playsinline controls preload="none" width="820" height="410" poster="demos/vl-jepa-kitchen.webp" src="clips/vl-jepa-kitchen.mp4" aria-label="A first-person kitchen video with changing answers and a plot of predicted language embeddings"></video>
+        <button class="focus-clip" aria-pressed="false">Enlarge kitchen view</button>
+        <figcaption>Same sink, different vegetable. <a href="https://arxiv.org/html/2512.10942v1#S4.SS5">VL-JEPA</a> predicts a language embedding from the video and question. Watch the answer switch from cucumbers to a carrot. On the right, compare the instant answer (red) with the stabilized one (blue). <a href="https://www.linkedin.com/posts/pascale-fung-a3aa05139_introducing-vl-jepa-vision-language-joint-activity-7406455417632874496-gvoE">Pascale Fung, 1:06–1:14</a></figcaption>
       </figure>
       <figure id="maze" hidden>
-        <video muted loop playsinline controls preload="none" width="820" height="402" src="demos/maze.mp4" aria-label="A simulated ant follows subgoals at three time scales to reach a target around a wall"></video>
+        <h3>H-JEPA: take the long way around</h3>
+        <video muted loop playsinline controls preload="none" width="820" height="402" poster="demos/maze.webp" src="clips/maze.mp4" aria-label="A simulated ant follows subgoals at three time scales to reach a target around a wall"></video>
+        <button class="focus-clip" aria-pressed="false">Enlarge maze</button>
         <figcaption><a href="https://h-jepa.com/">H-JEPA</a> plans around a wall. The long-range model sets a waypoint for the next level. Follow the three coloured markers as the ant moves.</figcaption>
       </figure>
       <figure id="boat" hidden>
+        <h3>Counterfactual world models: infer the current</h3>
         <a href="demos/boat.webp"><img src="demos/boat.webp" alt="The orange prediction follows the dotted true drift curve while the green prediction stays near zero." width="820" height="448"></a>
         <figcaption>A boat drifts in an unseen current. What if it had turned the other way? The green curve averages over currents. The orange curve uses the drift observed on one heading to predict the others. <a href="https://arxiv.org/abs/2611.24778">Counterfactual World Models, Fig. 1</a></figcaption>
       </figure>

@@ -1,6 +1,7 @@
 """Build the two reference sections from public notes and the verified deck inventory."""
 import csv
 from datetime import date
+import hashlib
 from html import escape
 from itertools import groupby
 import json
@@ -17,7 +18,17 @@ if len(decks) != len(files) or {row['filename'] for row in decks} != files.keys(
     raise ValueError('slides.csv must list each decks.json filename once')
 if not all(re.fullmatch(r'lecun-[a-z0-9-]+\.(pdf|odp)', name) for name in files):
     raise ValueError('Invalid slide filename')
-nav = (public / 'index.html').read_text().split('<nav class="site">')[1].split('</nav>')[0]
+home = (public / 'index.html').read_text()
+nav = home.split('<nav class="site">')[1].split('</nav>')[0]
+clips = json.loads((root / 'clips.json').read_text())
+if set(re.findall(r'<video [^>]*src="clips/([a-z0-9-]+\.mp4)"', home)) != clips.keys():
+    raise ValueError('clips.json must match the homepage videos')
+for name, (size, digest) in clips.items():
+    if not 0 < size <= 6 * 1024 * 1024:
+        raise ValueError(f'Clip exceeds single-part serving limit: {name}')
+    path = public / 'demos' / name
+    if path.parent.is_dir() and (path.stat().st_size != size or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+        raise ValueError(f'Clip does not match clips.json: {name}')
 
 
 origin = 'https://jepa.wiki'

@@ -9,25 +9,39 @@ const slides = [
   ['bridge', 'The viaduct disappears into the trees.'],
   ['terrier', 'Notice how much the colour of the fur changes.']
 ];
-let slide = 0;
-function advance(direction) {
-  slide = (slide + direction + slides.length) % slides.length;
-  const [name, note] = slides[slide];
+const photo = $('#photo');
+for (const [name] of slides) photo.add(new Option(name[0].toUpperCase() + name.slice(1), name));
+photo.onchange = () => {
+  const [name, note] = slides[photo.selectedIndex];
   $('#strip').src = $('#samples').src = `${name}.jpg`;
   $('#strip').alt = `${name}: original and masked context`;
   $('#samples').alt = `Four decoded samples for the ${name}`;
   $('#observation').textContent = note;
-  $('#position').textContent = `${slide + 1} of ${slides.length}`;
-}
-$('#prev').onclick = () => advance(-1);
-$('#next').onclick = () => advance(1);
+};
 
+function play(clip, start = 0) {
+  clip.currentTime = start;
+  clip.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+}
+$('#gripper').onclick = event => {
+  event.preventDefault();
+  play($('#arm video'), 18);
+};
+
+for (const button of document.querySelectorAll('.focus-clip')) {
+  const label = button.textContent;
+  button.onclick = () => {
+    const enlarged = button.previousElementSibling.classList.toggle('enlarged');
+    button.textContent = enlarged ? 'Show both panels' : label;
+    button.setAttribute('aria-pressed', String(enlarged));
+  };
+}
 const player = $('#player');
 const films = [...document.querySelectorAll('[data-film]')];
 const demos = [...document.querySelectorAll('#show nav a')];
 function openMedia() {
   const film = films.find(link => link.hash === location.hash);
-  const demo = demos.find(link => link.hash === location.hash);
+  const demo = !location.hash || location.hash === '#show' ? demos[0] : demos.find(link => link.hash === location.hash);
   player.querySelector('iframe')?.remove();
   player.hidden = !film;
   for (const clip of document.querySelectorAll('video')) clip.pause();
@@ -48,12 +62,13 @@ function openMedia() {
       $(link.hash).hidden = link !== demo;
       link.setAttribute('aria-current', String(link === demo));
     }
+    const index = demos.indexOf(demo);
+    $('#prev').href = demos.at(index - 1).hash;
+    $('#next').href = demos[(index + 1) % demos.length].hash;
+    $('#position').textContent = `${index + 1} of ${demos.length}`;
     const clip = $(demo.hash).querySelector('video');
-    if (clip) {
-      clip.currentTime = 0;
-      clip.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
-    }
-    $('#show').scrollIntoView({block: 'start'});
+    if (clip && !matchMedia('(prefers-reduced-motion: reduce)').matches) play(clip);
+    if (location.hash) $('#show').scrollIntoView();
   } else if (location.hash === '#directory') {
     $('#directory').scrollIntoView();
   }
@@ -62,7 +77,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (link && link.hash === location.hash) {
     event.preventDefault();
-    (films.includes(link) ? player : $('#show')).scrollIntoView();
+    $(link.hash === '#directory' ? '#directory' : films.includes(link) ? '#player' : '#show').scrollIntoView();
   }
 });
 window.addEventListener('hashchange', openMedia);

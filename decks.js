@@ -1,21 +1,24 @@
 import decks from './decks.json';
+import clips from './clips.json';
 import { catalogue } from './catalogue.mjs';
 
-// Static assets are served first. Unmatched paths go to the catalogue or slide handler.
+// Static assets are served first. /clips/ adds seeking to the small MP4 assets.
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const clip = url.pathname.match(/^\/clips\/([a-z0-9-]+\.mp4)$/)?.[1];
     const response = await catalogue(request, url, ctx);
     if (response) return response;
-    const name = url.pathname.match(/^\/decks\/(lecun-[a-z0-9-]+\.(?:pdf|odp))$/)?.[1];
-    if (!name || !decks.files[name]) return new Response('Not found', {status: 404});
+    const name = clip || url.pathname.match(/^\/decks\/(lecun-[a-z0-9-]+\.(?:pdf|odp))$/)?.[1];
+    const file = clip ? clips[name] : decks.files[name];
+    if (!file) return new Response('Not found', {status: 404});
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
-    const [size, hash] = decks.files[name];
+    const [size, hash] = file;
     const pdf = name.endsWith('.pdf');
     const etag = `"${hash}"`;
     const headers = new Headers({
-      'Content-Type': pdf ? 'application/pdf' : 'application/vnd.oasis.opendocument.presentation',
-      'Content-Disposition': `${pdf ? 'inline' : 'attachment'}; filename="${name}"`,
+      'Content-Type': clip ? 'video/mp4' : pdf ? 'application/pdf' : 'application/vnd.oasis.opendocument.presentation',
+      'Content-Disposition': `${clip || pdf ? 'inline' : 'attachment'}; filename="${name}"`,
       'X-Content-Type-Options': 'nosniff',
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'public, max-age=86400',
@@ -33,6 +36,13 @@ export default {
     }
     headers.set('Content-Length', last - first + 1);
     if (request.method === 'HEAD') return new Response(null, {status, headers});
+    if (clip) {
+      const asset = await env.ASSETS.fetch(`${url.origin}/demos/${name}`);
+      if (!asset.ok) return new Response('Missing clip', {status: 502});
+      const bytes = new Uint8Array(await asset.arrayBuffer());
+      if (bytes.length !== size) return new Response('Clip size mismatch', {status: 502});
+      return new Response(bytes.subarray(first, last + 1), {status, headers});
+    }
     const stream = new FixedLengthStream(last - first + 1);
     const writer = stream.writable.getWriter();
     async function send() {

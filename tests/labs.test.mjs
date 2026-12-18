@@ -85,6 +85,41 @@ test('photo swaps use the same positions and the article numbers follow from the
   }
 });
 
+test('CEM replays use the same initial sample, actual fingertip endpoints and goal images as Reacher', () => {
+  const runs = JSON.parse(asset('cem.json'));
+  const {cells} = JSON.parse(asset('motion.json'));
+  const paths = runs[0].rounds[0].paths.map(String).sort();
+  assert.deepEqual(runs.map(r => r.goal), [5,0,3,19]);
+  for (const {goal,target,rounds} of runs) {
+    assert.equal(rounds.length,5);
+    assert.deepEqual(rounds[0].paths.map(String).sort(), paths);
+    cells[goal].fingertipXY.forEach((v,i) => near(1000*v,target[i+2],.051));
+    for (const {paths,best,miss,mse} of rounds) {
+      assert.equal(paths.length,64);
+      assert.equal(best.length,26);
+      assert.ok(mse > 0);
+      const [,,x,y] = best.at(-1);
+      near(Math.hypot(x-target[2],y-target[3]),miss,.2);
+      near(paths[0].at(-1)[0],x,.56);
+      near(paths[0].at(-1)[1],y,.56);
+      for (const [a,b,c,d] of best) {
+        near(Math.hypot(a,b),120,.08);
+        near(Math.hypot(a-c,b-d),120,.15);
+      }
+    }
+  }
+  const [high,low,right,nearby] = runs.map(run => run.rounds);
+  assert.ok(high.at(-1).miss < 10 && low.at(-1).miss > 420);
+  const distances = low[1].paths.map(path => Math.hypot(path.at(-1)[0]-runs[1].target[2],path.at(-1)[1]-runs[1].target[3]));
+  near(distances.at(-1),70,1);
+  assert.equal(distances.indexOf(Math.min(...distances)),63);
+  assert.ok(right[1].miss > right[0].miss);
+  for (let i=2;i<5;i++) {
+    assert.ok(nearby[i].miss > nearby[i-1].miss);
+    assert.ok(nearby[i].mse < nearby[i-1].mse);
+  }
+});
+
 test('Reacher actually selects the illustrated plans from the full grid of costs', () => {
   const {cells, scores, atlas} = JSON.parse(asset('motion.json'));
   const png = asset(atlas.path);
