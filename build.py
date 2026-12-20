@@ -8,19 +8,21 @@ import json
 from pathlib import Path
 import re
 
-root = Path(__file__).parent
-public = root / 'public'
-archive = root / 'slides.csv'
+src = Path(__file__).parent / 'src'
+public = src.parent / 'public'
+media = src / 'media'
+pages = src / 'pages'
+archive = media / 'slides.csv'
 with archive.open() as f:
     decks = sorted(csv.DictReader(f), key=lambda row: row['date'], reverse=True)
-files = json.loads((root / 'decks.json').read_text())['files']
+files = json.loads((media / 'decks.json').read_text())['files']
 if len(decks) != len(files) or {row['filename'] for row in decks} != files.keys():
     raise ValueError('slides.csv must list each decks.json filename once')
 if not all(re.fullmatch(r'lecun-[a-z0-9-]+\.(pdf|odp)', name) for name in files):
     raise ValueError('Invalid slide filename')
 home = (public / 'index.html').read_text()
 nav = home.split('<nav class="site">')[1].split('</nav>')[0]
-clips = json.loads((root / 'clips.json').read_text())
+clips = json.loads((media / 'clips.json').read_text())
 if set(re.findall(r'<video [^>]*src="clips/([a-z0-9-]+\.mp4)"', home)) != clips.keys():
     raise ValueError('clips.json must match the homepage videos')
 for name, (size, digest) in clips.items():
@@ -33,7 +35,7 @@ for name, (size, digest) in clips.items():
 
 origin = 'https://jepa.wiki'
 urls = ['/', '/papers/', '/topics/']
-uploads = json.loads((root / 'upload-dates.json').read_text())
+uploads = json.loads((media / 'upload-dates.json').read_text())
 
 
 def page(path, title, body, description, script='', *, headline=None, video=None, style=''):
@@ -128,16 +130,16 @@ for year, group in groupby(decks, key=lambda row: row['date'][:4]):
 page('slides.html', 'Yann LeCun’s Slides', '\n'.join(slides),
      'Browse Yann LeCun’s lecture slides on JEPA, energy-based models and self-supervised learning, with direct PDF links to key diagrams and an editable workshop deck.',
      headline='Yann LeCun’s JEPA and world model slides')
-page('what-is-jepa/index.html', 'What is JEPA?', (root / 'guide.html').read_text().rstrip(),
+page('what-is-jepa/index.html', 'What is JEPA?', (pages / 'guide.html').read_text().rstrip(),
      'How does a Joint-Embedding Predictive Architecture learn? Follow a masked stopwatch through I-JEPA, then see how an action-conditioned world model plans a push.',
      headline='What is JEPA? From image features to world models', style='guide')
 
 
-page('developers/index.html', 'The JEPA.wiki API', (root / 'developers.html').read_text().rstrip(),
+page('developers/index.html', 'The JEPA.wiki API', (pages / 'developers.html').read_text().rstrip(),
      'Free public JEPA research API. Point your agent at llms.txt or search papers, findings and citations with no API key.', 'developers')
-page('data/index.html', 'Download the catalogue', (root / 'data.html').read_text().rstrip(),
+page('data/index.html', 'Download the catalogue', (pages / 'data.html').read_text().rstrip(),
      'Download the JEPA research catalogue, findings, numerical results, topics and citation edges as JSON or JSONL.')
-page('methodology/index.html', 'How the catalogue works', (root / 'methodology.html').read_text().rstrip(),
+page('methodology/index.html', 'How the catalogue works', (pages / 'methodology.html').read_text().rstrip(),
      'How JEPA.wiki discovers papers, identifies versions and reports AI-extracted evidence, contribution reviews and limitations.')
 
 
@@ -148,7 +150,7 @@ def clock(seconds):
 
 
 videos = {}
-for path in sorted((root / 'notes').glob('*.json')):
+for path in sorted((src / 'notes').glob('*.json')):
     for talk in json.loads(path.read_text()):
         key = talk['id']
         if not re.fullmatch(r'[A-Za-z0-9_-]{11}', key) or key in videos:
@@ -242,7 +244,7 @@ page('talks/index.html', 'Talks & Lectures', '\n'.join(index),
      'talks', headline='JEPA talks and lectures by Yann LeCun, Randall Balestriero and others')
 # The illustrated explainer has its own layout.
 urls.append('/jepa')
-book = root / 'jepa'
+book = src / 'jepa'
 chapters = ['diagram', 'train', 'uncertainty', 'gaussian', 'planning', 'reading']
 text = '\n'.join((book / f'{name}.html').read_text() for name in chapters)
 for fragment in ('robot', 'barlow', 'slice'):

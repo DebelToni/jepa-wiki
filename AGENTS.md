@@ -15,12 +15,12 @@ Restart the preview after changing build inputs. Missing media, paper details an
 | --- | --- |
 | Reading list | `public/papers/index.html`: use the `/papers/{work_id}/` link from `/api/search?q=ARXIV_ID` first, then authors, year, a specific result or question and the original source. `data-terms` adds editorial search synonyms. |
 | Catalogue and topics | `public/papers.js`, `public/topics.js`, `public/topics/index.html`, `public/catalogue.css`. Use same-origin paths. Keep editorial ranking out of the API. |
-| Paper details | `paper.mjs` renders public JSON, with `public/paper.css`. Escape all record text, validate outgoing URLs, and handle metadata-only records. |
-| API and downloads | `developers.html`, `methodology.html`, `data.html` are built by `build.py`. `decks.js` delegates allowlisted research routes to `catalogue.mjs`. Never forward visitor credentials or cache mutable API results. |
-| Talk | `notes/*.json`: follow `notes/featured.json`. Use a unique YouTube ID, integer duration in seconds and increasing `[second, topic]` chapters. For embeddable recordings add the upload date (`YYYY-MM-DD`) to `upload-dates.json`. |
-| Slides | `slides.csv` maps events to the hosted files in `decks.json`. For a new deck, open an issue with its official source, date and event so a maintainer can verify and stage it. |
-| Short explainer | `guide.html` is the article body. `build.py` wraps it and renders talks, slides and the sitemap. |
-| Interactive course | Edit the chapter fragments in `jepa/` and experiments in `public/lab/`. `build.py` assembles `/jepa`. Keep measured scores, image credits and the matching controls together; `tests/labs.test.mjs` checks the published numbers. |
+| Paper details | `src/worker/paper.mjs` renders public JSON, with `public/paper.css`. Escape all record text, validate outgoing URLs, and handle metadata-only records. |
+| API and downloads | `src/pages/{developers,methodology,data}.html` are built by `build.py`. `src/worker/decks.js` delegates allowlisted research routes to `src/worker/catalogue.mjs`. Never forward visitor credentials or cache mutable API results. |
+| Talk | `src/notes/*.json`: follow `src/notes/featured.json`. Use a unique YouTube ID, integer duration in seconds and increasing `[second, topic]` chapters. For embeddable recordings add the upload date (`YYYY-MM-DD`) to `src/media/upload-dates.json`. |
+| Slides | `src/media/slides.csv` maps events to the hosted files in `src/media/decks.json`. For a new deck, open an issue with its official source, date and event so a maintainer can verify and stage it. |
+| Short explainer | `src/pages/guide.html` is the article body. `build.py` wraps it and renders talks, slides and the sitemap. |
+| Interactive course | Edit the chapter fragments in `src/jepa/` and experiments in `public/lab/`. `build.py` assembles `/jepa`. Keep measured scores, image credits and the matching controls together; `tests/labs.test.mjs` checks the published numbers. |
 | Home and demos | `public/index.html`, `public/wiki.js`, `public/wiki.css`. Keep the flat directory layout, native links and mobile widths. |
 | Talk search and playback | `public/talks.js`, `public/watch.js`. |
 

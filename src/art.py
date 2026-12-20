@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-out = Path(__file__).resolve().parent / "public"
+out = Path(__file__).resolve().parents[1] / "public"
 fig = Image.open(sys.argv[1])
 assert fig.size == (2508, 915)
 navy = "#151042"

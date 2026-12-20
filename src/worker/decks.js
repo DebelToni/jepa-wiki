@@ -1,5 +1,5 @@
-import decks from './decks.json';
-import clips from './clips.json';
+import decks from '../media/decks.json';
+import clips from '../media/clips.json';
 import { catalogue } from './catalogue.mjs';
 
 // Static assets are served first. /clips/ adds seeking to the small MP4 assets.

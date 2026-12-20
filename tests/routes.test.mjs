@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalogue} from '../catalogue.mjs';
+import {catalogue} from '../src/worker/catalogue.mjs';
 
 const run = (path, init) => {
   const url = new URL(path, 'https://jepa.wiki');

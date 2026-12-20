@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { renderPaper } from '../paper.mjs';
+import { renderPaper } from '../src/worker/paper.mjs';
 
 const id = '832c45a8-022e-4f7f-a501-917b6cb367da';
 const cited = 'f7758b92-5b39-4b24-85fa-a0674db30370';
