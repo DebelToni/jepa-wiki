@@ -7,6 +7,19 @@ const run = (path, init) => {
   return catalogue(new Request(url, init), url, {waitUntil(promise) { return promise; }});
 };
 
+test('only the public browser index is proxied for the timeline', async t => {
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'https://jepa.toni.foo/catalog-index.json');
+    assert.equal(init.headers.has('cookie'), false);
+    assert.equal(init.cache, 'no-store');
+    return Response.json({view:'browser-index'});
+  });
+  assert.equal(await run('/private/catalog-index.json'), null);
+  assert.equal((await run('/catalog-index.json', {method:'POST'})).status, 405);
+  const res = await run('/catalog-index.json', {headers:{cookie:'private'}});
+  assert.deepEqual(await res.json(), {view:'browser-index'});
+});
+
 test('no forwarding of unrelated routes, credentials, or non-read methods', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (url, init) => {
     assert.equal(url, 'https://jepa.toni.foo/api/search?q=test');

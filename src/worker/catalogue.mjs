@@ -6,7 +6,7 @@ const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const paperRoute = new RegExp(`^/papers/(${uuid})/?$`);
 const download = new RegExp(`^/data/(?:papers/${uuid}\\.(?:json|md)|(?:catalog|dictionary|edges|manifest|schema|taxonomy)\\.json|(?:papers|paper-categories|findings|results)\\.jsonl)$`);
 const api = /^\/api(?:\/[a-zA-Z0-9_-]+)*\/?$/;
-const info = new Set(['/llms.txt', '/openapi.json']);
+const info = new Set(['/llms.txt', '/openapi.json', '/catalog-index.json']);
 const common = {
   'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff',
   'Link': '</llms.txt>; rel="describedby", </openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',

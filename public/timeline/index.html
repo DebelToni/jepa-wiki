@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEPA papers over time | JEPA.wiki</title>
+  <meta name="description" content="Browse research papers by publication year, month, week or day. Compare JEPA titles with the wider world model catalogue and open the papers behind each bar.">
+  <link rel="canonical" href="https://jepa.wiki/timeline/">
+  <link rel="icon" href="/globe.png">
+  <link rel="stylesheet" href="/wiki.css">
+  <link rel="stylesheet" href="/catalogue.css">
+  <link rel="stylesheet" href="/timeline/chart.css">
+  <script type="module" src="/timeline/chart.mjs"></script>
+</head>
+<body class="index">
+  <header>
+    <a href="/"><img width="230" src="/masthead.svg" alt="JEPA.wiki home"></a>
+    <nav class="site"><a href="/">Home</a> &bull; <a href="/papers/">Papers</a> &bull; <a href="/talks/">Talks</a> &bull; <a href="/slides">Slides</a> &bull; <a href="/#show">Demos</a> &bull; <a href="/#source">Code</a> &bull; <a href="/developers/">API</a></nav>
+    <h1>JEPA papers over time</h1>
+  </header>
+  <main>
+    <p id="status" role="status">Loading publication dates…</p>
+    <noscript>JavaScript is required for the interactive plot. <a href="/data/">Download the catalogue</a>.</noscript>
+    <div id="timeline" hidden>
+      <div class="tools">
+        <label>Count <select id="scope"><option value="jepa">JEPA titles</option><option value="all">Entire catalogue</option></select></label>
+        <div id="units" role="group" aria-label="Group papers by">
+          <button value="year">Year</button><button value="month">Month</button><button value="week">Week</button><button value="day">Day</button>
+        </div>
+      </div>
+      <div class="window">
+        <div id="range">
+          <button id="prev" aria-label="Previous period">◀</button>
+          <select id="period" aria-label="Chart date range"></select>
+          <button id="next" aria-label="Next period">▶</button>
+        </div>
+        <strong id="total"></strong>
+      </div>
+      <div id="plot" role="group" aria-label="Paper counts. Select a bar to list papers.">
+        <div id="grid" aria-hidden="true"></div>
+        <div id="bars"></div>
+      </div>
+      <p class="caption"><span id="cutoff"></span> <a id="coverage" href="#dates"></a></p>
+      <section aria-labelledby="selection">
+        <h2><img src="/papers.png" alt=""><span id="selection" aria-live="polite"></span></h2>
+        <ol id="papers"></ol>
+        <button id="more">Show more</button>
+      </section>
+      <details id="dates">
+        <summary>Which papers and dates count?</summary>
+        <p>JEPA titles contain “JEPA” or “joint embedding predictive architecture”, including variants such as LeJEPA. The entire catalogue also includes related work and background papers. Each catalogue entry counts once.</p>
+        <p>We use the source’s publication date, usually the first arXiv submission, rather than a revision or the day we found the paper. Dates use UTC. Weeks start on Monday. Coverage depends on which papers we have indexed.</p>
+        <p id="precision"></p>
+        <div id="missing"></div>
+      </details>
+    </div>
+  </main>
+  <footer><a href="/papers/">Search papers</a> &bull; <a href="/topics/">Browse by topic</a> &bull; <a href="/data/">Download data</a></footer>
+</body>
+</html>

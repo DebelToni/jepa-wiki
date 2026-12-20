@@ -19,7 +19,7 @@ class Preview(SimpleHTTPRequestHandler):
             self.path = path + '.html'
         elif (MEDIA.fullmatch(path) and not Path(self.translate_path(path)).is_file()
               or re.fullmatch(r'/papers/[0-9a-f-]{36}/?', path)
-              or path in ('/llms.txt', '/openapi.json', '/papers.xml', '/api')
+              or path in ('/llms.txt', '/openapi.json', '/catalog-index.json', '/papers.xml', '/api')
               or path.startswith(('/api/', '/data/')) and path != '/data/'):
             self.send_response(302)
             query = urlsplit(self.path).query
