@@ -104,7 +104,7 @@
         <div id="search-replay" hidden>
           <div class="choices" id="goals" role="group" aria-label="Goal pose">
             <b>Goal</b>
-            <button value="5">High</button><button value="3">Right</button><button value="19">Near</button><button value="0">Low</button>
+            <button value="5">High</button><button value="3">Right</button><button value="17">Near</button><button value="8">Low</button>
           </div>
           <div class="trials">
             <div>64 paths · <strong>best 8</strong><svg id="paths" viewBox="-255 -255 510 510" aria-hidden="true"></svg></div>
@@ -116,12 +116,11 @@
             <button id="play-search">Play all</button>
           </div>
           <p id="finding" aria-live="polite"></p>
-          <p id="takeaway"></p>
         </div>
         <p>Can the <b class="actual">arm</b> match the <b class="target">dashed goal</b> in one second? <a href="/papers/0a136e3c-716a-4c8c-870c-97a9e16d8ab6/">LeWorldModel</a> predicts the final embedding of each plan. The <b>cross-entropy method</b> (CEM) takes the eight closest to the goal embedding and samples the next round around them. The paths show what happened in simulation, not what the model saw.</p>
         <details>
           <summary>How we ran the search</summary>
-          <p>These are recorded searches with the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">Reacher checkpoint</a> and <a href="https://github.com/lucas-maes/le-wm/issues/98">approximate action normalization</a>. Each goal is an image of a reachable pose in MuJoCo. All four searches start with the same 64 plans.</p>
+          <p>We selected four successful searches with the <a href="https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca">Reacher checkpoint</a> and <a href="https://github.com/lucas-maes/le-wm/issues/98">approximate action normalization</a>. Each goal is an image of a reachable pose in MuJoCo. All four searches start with the same 64 plans, shown in pale ink behind later rounds.</p>
           <p>We vary two offsets, one per joint, over a fixed sequence of 25 commands. After each round we fit an independent Gaussian to each offset among the best eight. The score is mean squared error in the predicted embedding after five steps. Only after ranking do we replay the plans in MuJoCo and measure the fingertip miss. <a href="/lab/cem.json">Search data</a> · <a href="/jepa#planning">Why forecasts fail</a></p>
         </details>
       </figure>

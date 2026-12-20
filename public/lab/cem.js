@@ -9,14 +9,9 @@
   const play = panel.querySelector('#play-search');
   const paths = panel.querySelector('#paths');
   const move = panel.querySelector('#move');
-  const takeaway = panel.querySelector('#takeaway');
   const finding = panel.querySelector('#finding');
-  const notes = {
-    5: 'Try Low, round two. How does the planner miss a goal within reach?',
-    3: 'The second round misses by more than the first. Each round draws a fresh batch.',
-    19: 'After round two, the embedding score improves while the fingertip drifts farther away.',
-    0: 'The goal is below the pivot. Watch how the search narrows above it.'
-  };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const finalRound = rounds.length - 1;
   let search = data[0];
   let frame;
   function shape(parent, tag, attrs) {
@@ -46,10 +41,11 @@
     goals.forEach(b => b.setAttribute('aria-pressed', Number(b.value) === search.goal));
     paths.replaceChildren();
     move.replaceChildren();
+    if (index > 0) {
+      for (const path of search.rounds[0].paths) trace(paths, path, 'initial');
+    }
     // The exported paths are already sorted by the model's predicted cost.
     for (let i = samples.length - 1; i >= 0; --i) trace(paths, samples[i], i < 8 ? 'elite' : 'sample');
-    const rejected = search.goal === 0 && index === 1;
-    if (rejected) trace(paths, samples.at(-1), 'rejected');
     arm(paths, best[0], 'actual');
     trace(move, best.map(p => p.slice(2)), 'elite');
     const update = arm(move, best.at(-1), 'actual');
@@ -57,47 +53,48 @@
       arm(svg, search.target, 'target');
       shape(svg, 'circle', {r: 10, fill: '#241339'});
     }
-    const error = `${(distance / 10).toFixed(1)} cm`;
-    finding.textContent = `Embedding MSE: ${mse.toPrecision(3)} · Miss: ${error}`;
-    takeaway.textContent = rejected
-      ? 'The orange path gets closest, just 7 cm away. The model ranks it last out of 64.'
-      : notes[search.goal];
+    finding.textContent = `Fingertip error: ${distance.toFixed(1)} mm · Embedding MSE: ${mse.toPrecision(3)}`;
     return time => update(best[Math.min(best.length - 1, Math.floor(time / 40))]);
   }
   let animate;
+  function playAll() { replay(0, finalRound); }
   function stop() {
     cancelAnimationFrame(frame);
-    frame = undefined;
     animate?.(1000);
     animate = undefined;
     play.textContent = 'Play all';
+    play.onclick = playAll;
   }
-  goals.forEach(button => button.onclick = () => {
+  function replay(first, last) {
     stop();
-    search = data.find(d => d.goal === Number(button.value));
-    draw(0);
-  });
-  rounds.forEach((button, i) => button.onclick = () => { stop(); draw(i); });
-  play.onclick = () => {
-    if (frame !== undefined) { stop(); return; }
-    play.textContent = 'Stop';
+    if (first === last && reducedMotion.matches) { draw(first); return; }
+    if (first !== last) {
+      play.textContent = 'Stop';
+      play.onclick = stop;
+    }
     const start = performance.now();
     let index = -1;
     function tick(now) {
       const elapsed = Math.max(0, now - start);
-      const current = Math.min(rounds.length - 1, Math.floor(elapsed / 1600));
+      const current = Math.min(last, first + Math.floor(elapsed / 1600));
       if (current !== index) {
         index = current;
         animate = draw(index);
       }
-      animate(elapsed - index * 1600);
-      if (elapsed < (rounds.length - 1) * 1600 + 1000) frame = requestAnimationFrame(tick);
+      animate(elapsed - (index - first) * 1600);
+      if (elapsed < (last - first) * 1600 + 1000) frame = requestAnimationFrame(tick);
       else stop();
     }
-    frame = requestAnimationFrame(tick);
-  };
+    tick(start);
+  }
+  goals.forEach(button => button.onclick = () => {
+    search = data.find(d => d.goal === Number(button.value));
+    replay(finalRound, finalRound);
+  });
+  rounds.forEach((button, i) => button.onclick = () => replay(i, i));
+  play.onclick = playAll;
   window.addEventListener('hashchange', stop);
-  draw(0);
+  draw(finalRound);
   panel.hidden = false;
 })().catch(error => {
   document.querySelector('#search-replay').replaceWith('Search replay unavailable.');

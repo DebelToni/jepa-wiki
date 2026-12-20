@@ -133,14 +133,13 @@ nav [aria-current=true] { color: #491078; text-decoration: none; }
 .trials .sample { stroke: #73639f; stroke-opacity: .38; stroke-width: 3; }
 .trials strong { color: #006451; }
 .trials .elite { stroke: #007661; stroke-width: 5; }
-.trials .rejected { stroke: #cd5400; stroke-width: 8; }
+.trials .initial { stroke: #73639f; stroke-opacity: .24; stroke-width: 3; }
 #cem .actual { color: #491078; stroke: currentColor; }
 #cem .target { color: #bf1140; stroke: currentColor; }
 .trials .target polyline { stroke-dasharray: 17 10; stroke-width: 9; }
+.trials .target circle { r: 21px; stroke-width: 5; }
 .trials .actual circle { fill: #ffc43c; }
-#finding, #takeaway { margin: 8px auto; text-wrap: balance; }
-#finding { font-variant-numeric: tabular-nums; }
-#takeaway { font-style: italic; max-width: 580px; }
+#finding { margin: 8px auto; text-wrap: balance; font-variant-numeric: tabular-nums; }
 .focus-clip { display: none; }
 figure { margin: 0; }
 figure video, #boat img { display: block; max-width: 100%; height: auto; margin: 0 auto 8px; }
