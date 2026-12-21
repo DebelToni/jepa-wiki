@@ -34,7 +34,7 @@ for name, (size, digest) in clips.items():
 
 
 origin = 'https://jepa.wiki'
-urls = ['/', '/papers/', '/topics/', '/timeline/']
+urls = ['/', '/checks/', '/papers/', '/topics/', '/timeline/']
 uploads = json.loads((media / 'upload-dates.json').read_text())
 
 

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five checks for world models | JEPA.wiki</title>
+  <meta name="description" content="A reading list of ten experiments on world models. Test for lost plans, physical shortcuts, selective collapse, unused forecasts and misleading action labels.">
+  <link rel="canonical" href="https://jepa.wiki/checks/">
+  <link rel="icon" href="/globe.png">
+  <link rel="stylesheet" href="/wiki.css">
+  <style>
+    body { max-width: 720px; }
+    nav.contents { display:flex; flex-wrap:wrap; justify-content:center; gap:5px 16px; padding:9px; background:#e6e5ff; border-block:1px solid #8380b3; }
+    section { scroll-margin-top:12px; padding-bottom:12px; }
+    section + section { border-top:2px groove #eee; }
+    section:target h2 { text-decoration:underline; text-underline-offset:5px; }
+    h2 { line-height:1.12; text-wrap:balance; }
+    h2 a, h2 a:visited { color:inherit; text-decoration:none; }
+    h2 a:hover { text-decoration:underline; }
+    .archive main p { line-height:1.38; margin:11px 0; }
+    .test { border-left:3px solid #491078; padding-left:10px; }
+    table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+    caption { font-weight:bold; text-align:left; padding:5px 0; }
+    th,td { padding:5px 8px; border-bottom:1px solid #c8c4de; text-align:right; }
+    th:first-child { text-align:left; }
+    thead { background:#eeeefe; }
+    td:last-child { color:#77152d; font-weight:bold; }
+    @media(max-width:480px) { th,td { font-size:15px; padding:5px 4px; } h2 { font-size:22px; } }
+  </style>
+</head>
+<body class="archive" id="top">
+  <header>
+    <a href="/"><img width="230" src="/masthead.svg" alt="JEPA.wiki home"></a>
+    <nav class="site"><a href="/papers/">Papers</a> &bull; <a href="/topics/">Topics</a> &bull; <a href="/timeline/">Timeline</a> &bull; <a href="/jepa">What is JEPA?</a></nav>
+    <h1>Five checks for world models</h1>
+    <nav class="contents" aria-label="Experiments"><a href="#planning">Planning</a><a href="#physics">Physics</a><a href="#collapse">Selective collapse</a><a href="#readout">Policy readout</a><a href="#actions">Action labels</a></nav>
+  </header>
+  <main>
+    <section id="planning">
+      <h2><a href="#planning">Did the planner find a solution and throw it away?</a></h2>
+      <p><a href="/papers/ae502799-3414-40ff-9e2c-7a503a361b18/">Tian, Wen &amp; Li</a> replayed each round’s mean plan from the original start. On Reacher, 137 problems had a successful plan at some point. The final plan failed on 64 of them. The lost share excludes problems the planner never solved.</p>
+      <table>
+        <caption>LeWM with cross-entropy search · <a href="https://arxiv.org/html/2611.27124v1#S3.T3.4">Table&nbsp;3</a></caption>
+        <thead><tr><th scope="col">Task</th><th scope="col">Ever solved</th><th scope="col">Then lost</th><th scope="col">Lost share</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Reacher</th><td>137</td><td>64</td><td>47%</td></tr>
+          <tr><th scope="row">Cube</th><td>152</td><td>25</td><td>16%</td></tr>
+          <tr><th scope="row">PushT</th><td>178</td><td>15</td><td>8%</td></tr>
+          <tr><th scope="row">TwoRoom</th><td>165</td><td>12</td><td>7%</td></tr>
+        </tbody>
+      </table>
+      <p>Where did the ranking go wrong? <a href="/papers/3b9aecd4-7b98-47c6-858b-ae0bfb967210/">Zeng et al.</a> replayed candidate plans from the same state. In <a href="https://arxiv.org/html/2608.05720v2#S3.SS0.SSS0.Px2.p1.1">one Cube example</a>, the latent goal cost applied to <em>actual</em> endpoints favored a 10 cm miss over a 1.49 cm success. In <a href="https://arxiv.org/html/2608.05720v2#S3.SS0.SSS0.Px3.p1.1">another example</a>, the actual endpoints ranked correctly and the forecast reversed them. These examples distinguish two failures without measuring their frequency.</p>
+      <p class="test"><b>Try it.</b> Save the winning plan at every round. For each reversal, compare task distance, cost from actual endpoint images and cost from forecasts on the same pair of plans. <a href="/jepa#planning">Explore candidate rankings</a>.</p>
+    </section>
+    <section id="physics">
+      <h2><a href="#physics">Can the score improve without better physics?</a></h2>
+      <p>In the original IntPhys benchmark, <a href="/papers/4c2ed503-63c8-46c0-9e76-16d8a4ce635e/">Villar-Corrales et al.</a> correctly picked the impossible clip in 99.8% of pairs using only a change in the static background. <a href="https://arxiv.org/html/2611.37579v1#A8.SS4.SSS0.Px2.p1.1">Repairing the splice</a> preserved all 6,480 clip pairs and the scoring rule. AVJ-WM’s vision-only accuracy fell from <a href="https://arxiv.org/html/2611.37579v1#A8.T11.23">99.4% to 70.8%</a>. The drop alone cannot identify what this model used.</p>
+      <p>A different shortcut appears in video generation. <a href="/papers/0352d93b-6cc8-4e64-962a-8f564adde806/">Zhu et al.</a> compared a uniform pick from four videos with the one preferred by WMReward. The share of pixels flagged as moving fell from 3.76% to 1.82%, yet average motion-mask overlap with the reference rose. Frames where both masks were empty scored a perfect 1 and accounted for <a href="https://arxiv.org/html/2612.04640v1#S5.SS2.p4.1">98.5% of that gain</a>.</p>
+      <p class="test"><b>Try it.</b> Cross the suspected cue with physical validity. Include lawful and impossible stops, and swap the background discontinuity independently. Does the preference follow the event or the cue?</p>
+    </section>
+    <section id="collapse">
+      <h2><a href="#collapse">Which object does the representation keep?</a></h2>
+      <p><a href="/papers/aef71275-817a-4b5e-a3b8-308d1cd1d29e/">Zhu et al.</a> put a controlled ball and an autonomous ball in the same scene. Distances between LeWM embeddings <a href="https://arxiv.org/html/2609.04264v3#S3.p2.3">varied widely</a>. A two-layer probe predicted the autonomous ball’s position with a Pearson correlation of 0.9999, but scored just <a href="https://arxiv.org/html/2609.04264v3#A1.T10.2.1">0.058 on the controlled ball</a>. A weak probe cannot rule out every possible readout.</p>
+      <p><a href="/papers/402f7f2e-8f25-47a6-b847-d850c60997fc/">Pendharkar</a> tested the opposite case: a visible bit that the agent cannot control but must consult to choose the right action. After inverse-dynamics training on random actions, a linear probe scored <a href="https://arxiv.org/html/2606.30068v1#S4.T2.4">52%</a> on that bit in Quadrant, near the 50% chance baseline. When the behavior policy consulted the bit with 20% exploration, the probe scored <a href="https://arxiv.org/html/2606.30068v1#A3.p1.1">100%</a>.</p>
+      <p class="test"><b>Try it.</b> Vary what the agent can change separately from what it needs to know. Repeat the probe on demonstrations from a policy that ignores the cue.</p>
+    </section>
+    <section id="readout">
+      <h2><a href="#readout">Does the policy use the future you can decode?</a></h2>
+      <p><a href="/papers/6319e27f-c39a-44e2-9218-9d04272b1fb5/">Wang et al.</a> fit a linear probe to predict the first principal component of the observed latent change. At layer 29 of Fast-WAM, all features gave a held-out R² of 0.89. The eight directions most sensitive to the action loss gave <a href="https://arxiv.org/html/2611.22994v1#A3.T5.6">0.41 versus 0.71</a> for the median of 12 covariance-matched random subspaces. A strong full-feature probe can hide that mismatch.</p>
+      <p>In a different policy, <a href="/papers/60e282ed-cb62-4ffd-8bc1-c25e8da45748/">Chao et al.</a> <a href="https://arxiv.org/html/2612.11015v1#A4.SS4.p4.1">shuffled only the temporal slots</a> of predicted tokens entering the router. Latent errors on recorded futures stayed fixed. LIBERO-Long success dropped from <a href="https://arxiv.org/html/2612.11015v1#S4.T5.10.1">98.0% to 88.4%</a>. This shows sensitivity to the trained ordering; a shuffle can also disrupt the interface itself.</p>
+      <p class="test"><b>Try it.</b> Hold forecasts fixed and intervene where the policy reads them. Compare the effect with a matched perturbation to unrelated features.</p>
+    </section>
+    <section id="actions">
+      <h2><a href="#actions">What do correctly paired actions buy?</a></h2>
+      <p>On Push-T, <a href="/papers/1d59248b-a372-4aae-880c-d553c5693de7/">Shi et al.</a> kept the physical trajectories fixed and <a href="https://arxiv.org/html/2610.21612v1#S4.SS3.SSS0.Px1.p1.1">varied their appearance</a>. With 24 familiar appearances, training the encoder to recover actions from consecutive states gave 75.5% closed-loop success in a matched ablation. Blocking the auxiliary gradient at the encoder cut this to 21.1%; <a href="https://arxiv.org/html/2610.21612v1#S4.SS2.SSS0.Px4.p1.1">shuffling action targets</a> cut it to 9.4%.</p>
+      <p>Now change the intervention to online memory writes. <a href="/papers/b4005967-66fd-4d97-bfd5-27e6d97d568a/">Cho &amp; Chunara</a> froze model weights on 64 paired pushing goals. They counted actions to first success, charging failures the full 150 actions. With cross-entropy search, writing observed outcomes saved 29.45 actions per attempt over no writes. <a href="https://arxiv.org/html/2612.08301v1#S5.SS4.p2.1">Rotating outcomes across recent actions</a> while matching per-layer gradient norms saved another 9.30 (paired 95% interval 0.94 to 18.36). The first write was identical.</p>
+      <p class="test"><b>Try it.</b> Shuffle the correspondence at the point where learning occurs. For online adaptation, match update size and compare against disabled writes. A gain over doing nothing alone cannot tell you what the update learned.</p>
+    </section>
+  </main>
+  <footer>AI-assisted readings of the linked papers. Experiments marked “Try it” are suggestions. &bull; <a href="#top">Back to top</a></footer>
+</body>
+</html>
