@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogue} from '../src/worker/catalogue.mjs';
+import {first, firstId, snapshot} from './fixtures/finding-reviews.mjs';
 
 const run = (path, init) => {
   const url = new URL(path, 'https://jepa.wiki');
@@ -51,6 +52,36 @@ test('snapshot conflicts, throttling and upstream failures are not successful HT
   const res = await run('/api');
   assert.equal(res.status, 503);
   assert.doesNotMatch(await res.text(), /private upstream details/);
+});
+
+test('finding review routes pass through the bridge; downloads use the exact allowlist', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({snapshot}));
+  for (const path of ['/api/finding-reviews?significance=fundamental', '/data/finding-reviews.jsonl', '/data/finding-review-schema.json']) {
+    const response = await run(path);
+    assert.equal(response.status, 200);
+    assert.equal(fetch.mock.calls.at(-1).arguments[0], 'https://jepa.toni.foo' + path);
+    assert.equal(fetch.mock.calls.at(-1).arguments[1].cache, 'no-store');
+    if (path.endsWith('.jsonl')) assert.match(response.headers.get('Content-Type'), /ndjson/);
+  }
+  assert.equal(await run('/data/finding-review-private.jsonl'), null);
+  assert.equal(await run('/data/finding-reviews.json'), null);
+  assert.equal(await run('/findings/'), null, 'findings are a static UI route');
+});
+
+test('paper routes render review-first HTML from a pinned response and support HEAD', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async url => {
+    if (url.endsWith(`/api/papers/${firstId}`)) return Response.json({paper: first, snapshot});
+    assert.ok(url.endsWith(`/citations?limit=100&offset=0&snapshot=${snapshot.id}`));
+    return Response.json({results: [], total: 0, snapshot});
+  });
+  const response = await run(`/papers/${firstId}/`);
+  assert.equal(response.headers.get('X-JEPA-Snapshot'), snapshot.id);
+  assert.match(response.headers.get('Content-Security-Policy'), /default-src 'self'/);
+  assert.match(await response.text(), /<section id="finding-review".*<p class="review-note">AI assessment/);
+  const head = await run(`/papers/${firstId}/`, {method: 'HEAD'});
+  assert.equal(head.status, 200);
+  assert.equal(head.body, null);
+  assert.equal(fetch.mock.callCount(), 3);
 });
 
 test('only snapshot-specific data uses long-lived edge caching', async (t) => {

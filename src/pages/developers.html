@@ -11,21 +11,28 @@
       <label for="q">Search:</label><input id="q" name="q" aria-label="Research query" value="world models" maxlength="500">
       <input type="hidden" name="limit" value="5"><button>Get JSON</button>
     </form>
-    <p>Every example below is a working GET request. Start with a title, DOI or arXiv ID. Follow <code>links.api</code> for a paper and <code>next</code> for another page.</p>
+    <p>Start with a title, DOI or arXiv ID. Follow <code>links.api</code> for a paper and <code>next</code> for another page.</p>
     <dl>
       <dt>Find papers with code links</dt>
       <dd><a href="/api/search?q=JEPA&amp;has_code=true&amp;limit=5">/api/search?q=JEPA&amp;has_code=true&amp;limit=5</a></dd>
-      <dt>Search the experiments themselves</dt>
+      <dt>Search reviewed findings, when published</dt>
+      <dd><a href="/api/finding-reviews?q=planning&amp;limit=3">/api/finding-reviews?q=planning&amp;limit=3</a> &bull; <a href="/findings/">Findings browser and side-by-side comparison</a></dd>
+      <dt>Compare studies on a research question</dt>
+      <dd><a href="/synthesis.json">/synthesis.json</a> &bull; <a href="/synthesis/">Browse comparisons</a>. A static collection independent of catalogue snapshots. Join each study by <code>work_id, version, revision, finding_id</code>; citation IDs belong to that review. The proposed experiment and its predictions are separate from reported observations.</dd>
+      <dt>Query legacy experimental extractions</dt>
       <dd><a href="/api/findings?q=planning&amp;limit=3">/api/findings?q=planning&amp;limit=3</a></dd>
       <dt>Get only the fields you need, for up to 30 papers</dt>
       <dd><a href="/api/papers?ids=832c45a8-022e-4f7f-a501-917b6cb367da,0a136e3c-716a-4c8c-870c-97a9e16d8ab6&amp;fields=title,arxiv_id,version,resources,extraction.summary">LeJEPA and LeWorldModel: identifiers, resources and summaries</a></dd>
       <dt>Follow observed citations</dt>
       <dd><a href="/api/papers/1746cbf8-f439-4111-bc21-fd0e1af0341e/citations?direction=incoming">Papers citing I-JEPA</a></dd>
-      <dt>Browse by topic or contribution</dt>
-      <dd><a href="/api/taxonomy">Topic tree</a> &bull; <a href="/api/facets">Available filters</a> &bull; <a href="/api/search?contribution=core_advance&amp;limit=5">Potential core advances</a></dd>
+      <dt>Browse by topic or historical contribution label</dt>
+      <dd><a href="/api/taxonomy">Topic tree</a> &bull; <a href="/api/facets">Available filters</a> &bull; <a href="/api/search?contribution=core_advance&amp;limit=5">Core advance (historical v1)</a></dd>
       <dt>Keep a local copy up to date</dt>
       <dd><a href="/api/changes">Available snapshots</a> &bull; <code>/api/changes?since=YOUR_SNAPSHOT_ID</code></dd>
     </dl>
+    <h2><img src="/papers.png" alt="">Finding reviews</h2>
+    <p>Check <a href="/api"><code>/api</code></a> for <code>endpoints.finding_reviews</code> and <code>coverage.finding_review</code>. Older snapshots may omit both. <code>/api/finding-reviews</code> browses without a query; <code>q</code> requires all lexical terms. Filter by <code>significance</code>, <code>kind</code>, <code>category</code> (including descendants), <code>research</code>, <code>application</code> or exact <code>work_id</code>. Counts apply after filters and before paging. In global facets, research and application count papers; significance and kind count findings.</p>
+    <p>Paper search accepts independent <code>research</code> and <code>application</code> filters, including <code>not_reviewed</code>. Paper detail and batch accept <code>fields=finding_review</code> (include <code>work_id,version</code> to join batch rows). A missing or null review is not a verdict. Resolve evidence IDs within that review. Bookmark a finding with <code>/papers/{work_id}/#&lt;finding_id&gt;</code>; when citing or comparing, record the version, review revision and finding ID. Comparison links check those exact identifiers against the current snapshot; they do not retrieve superseded reviews.</p>
     <h2><img src="/papers.png" alt="">Read the fine print</h2>
     <p>Read-only access. No daily quota. Download the <a href="/data/papers.jsonl">full collection</a> for large jobs. Respect <code>Retry-After</code> on 429 or 503. If a pinned request returns 409, restart on the new snapshot.</p>
     <p>AI annotations can be wrong or incomplete. Check the <a href="/methodology/">methodology</a> and original papers before citing a result. An arXiv ID and version are enough to request the PDF or TeX directly from arXiv when available.</p>

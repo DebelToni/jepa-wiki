@@ -45,5 +45,15 @@ header .catalogue-links {
   .search-line { gap: 6px; }
   .search-line label { flex-basis: 100%; text-align: left; }
   .catalogue-filters { justify-content: flex-start; }
+  .catalogue-filters label:has(select:is([name="research"], [name="application"], [name="contribution"])) {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .catalogue-filters select:is([name="research"], [name="application"], [name="contribution"]) {
+    display: block;
+    max-width: none;
+    width: 100%;
+  }
   .catalogue-search button, .search-line input, .catalogue-filters select { min-height: 30px; }
 }

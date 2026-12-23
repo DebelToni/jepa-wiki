@@ -4,7 +4,7 @@ import { renderPaper } from './paper.mjs';
 const origin = 'https://jepa.toni.foo';
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const paperRoute = new RegExp(`^/papers/(${uuid})/?$`);
-const download = new RegExp(`^/data/(?:papers/${uuid}\\.(?:json|md)|(?:catalog|dictionary|edges|manifest|schema|taxonomy)\\.json|(?:papers|paper-categories|findings|results)\\.jsonl)$`);
+const download = new RegExp(`^/data/(?:papers/${uuid}\\.(?:json|md)|(?:catalog|dictionary|edges|finding-review-schema|manifest|schema|taxonomy)\\.json|(?:papers|paper-categories|finding-reviews|findings|results)\\.jsonl)$`);
 const api = /^\/api(?:\/[a-zA-Z0-9_-]+)*\/?$/;
 const info = new Set(['/llms.txt', '/openapi.json', '/catalog-index.json']);
 const common = {

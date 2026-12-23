@@ -93,6 +93,16 @@ iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; b
 .hits li { margin-bottom: 4px; }
 #matches { text-align: center; }
 .intro { font-size: 17px; margin-left: auto; }
+.synthesis main { max-width: 720px; margin-inline: auto; }
+.synthesis h2 { font-size: 21px; }
+.synthesis form { margin-bottom: 20px; flex-wrap: wrap; }
+.synthesis #questions { margin-bottom: 20px; }
+.synthesis .answer { font-size: 19px; }
+.synthesis section { padding-bottom: 8px; border-bottom: 1px solid #8380b3; }
+.synthesis table { border-collapse: collapse; line-height: 1.35; margin: 14px 0; }
+.synthesis thead { background: #e6e5ff; }
+.synthesis th, .synthesis td { vertical-align: top; text-align: left; padding: 6px 9px; border: 1px solid #8380b3; }
+.synthesis tbody th { color: #491078; }
 .guide main { max-width: 720px; margin: auto; }
 .guide figure img { width: 100%; height: auto; display: block; margin: 15px 0 6px; }
 .guide figcaption { text-align: center; }

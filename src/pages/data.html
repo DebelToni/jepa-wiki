@@ -6,11 +6,13 @@
     </ul>
     <h2><img src="/papers.png" alt="">Tables and schemas</h2>
     <ul>
-      <li><a href="/data/findings.jsonl">Experimental findings</a> and <a href="/data/results.jsonl">selected results</a>. Keep the dataset, split, protocol and units with each number.</li>
+      <li><a href="/data/finding-reviews.jsonl">Finding reviews (JSONL)</a> and <a href="/data/finding-review-schema.json">review schema</a>. One row per reviewed paper, with <code>work_id</code>, <code>version</code> and <code>finding_review</code>. These files are available when listed in the snapshot manifest.</li>
+      <li><a href="/data/findings.jsonl">Legacy experimental findings</a> and <a href="/data/results.jsonl">selected results</a>. Keep the dataset, split, protocol and units with each number.</li>
       <li><a href="/data/taxonomy.json">Topic hierarchy</a> and <a href="/data/paper-categories.jsonl">paper memberships</a>.</li>
       <li><a href="/data/edges.json">Observed citation edges</a>.</li>
       <li><a href="/data/dictionary.json">Data dictionary</a> and <a href="/data/schema.json">extraction schema</a>.</li>
     </ul>
+    <p>Join a reviewed finding by work ID, version, review revision and finding ID. Resolve evidence IDs within that review, separately from the legacy extraction.</p>
     <h2><img src="/computer.png" alt="">Updating a local copy</h2>
     <p>The SHA-256 of the decompressed <code>catalog.json</code> is the snapshot ID. Verify downloads against the manifest and retry with a fresh manifest if publication changed. Use <a href="/api/changes">changes</a> to update individual records. <a href="/developers/">API and agent guide &raquo;</a></p>
     <p>Credit <a href="/methodology/">JEPA research landscape, Anton Hristov</a>, and include the snapshot ID. Original annotations are available under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Third-party material retains its original terms.</p>

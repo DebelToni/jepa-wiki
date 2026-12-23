@@ -1,0 +1,217 @@
+{
+  "schema": "jepa-synthesis-v1",
+  "assessment": "editorial_ai_synthesis",
+  "questions": [
+    {
+      "slug": "physical-surprise",
+      "edition": 1,
+      "question": "Does higher prediction error mean a physical law was broken?",
+      "answer": "A high score can follow a change in the renderer, or a particular motion, even when the violation changes sides. A physics test has to separate both alternatives from physical validity.",
+      "topics": ["physical reasoning", "video", "IntPhys", "shortcuts", "violation of expectation", "V-JEPA"],
+      "relation": "complementary",
+      "studies": [
+        {
+          "work_id": "4c2ed503-63c8-46c0-9e76-16d8a4ce635e",
+          "arxiv_id": "2611.37579",
+          "version": "v1",
+          "revision": "32d345e0ba752bb777120a98cf862aa68fbb47ca064390e6a13a7085a40586f5",
+          "finding_id": "f-4938cead685340e6",
+          "paper": "Predicting Sight and Sound",
+          "contrast": "Keep the physical event, change the pixels",
+          "test": "In IntPhys v1, some impossible clips splice two renders. Even the static background switches noise patterns. A detector picks the clip with more background change at the first frame where the pair differs.",
+          "observation": "That rule scores 99.8%. In v1.1 the authors copy pixels from the plausible clip where intensities differ by at most three gray levels. With the same 6,480 pairs and scoring, AVJ-WM falls from 99.4% to 70.8%, and V-JEPA 2.1-G from 92.4% to 64.6%.",
+          "limit": "A shortcut is sufficient to solve the original task. The repair changes more than a single model input feature, so the drop cannot tell us how much any model used the splice cue.",
+          "citations": [
+            {"id":"r4", "label":"H.4 detector", "url":"https://arxiv.org/html/2611.37579v1#A8.SS4.SSS0.Px2.p1.1"},
+            {"id":"r5", "label":"Pixel repair", "url":"https://arxiv.org/html/2611.37579v1#A8.SS4.SSS0.Px3.p1.1"},
+            {"id":"r1", "label":"Table S11", "url":"https://arxiv.org/html/2611.37579v1#A8.T11.23"}
+          ]
+        },
+        {
+          "work_id": "a2dbf31a-6ea2-4e51-89a5-33e4d10ab009",
+          "arxiv_id": "2611.01815",
+          "version": "v1",
+          "revision": "73c1f68f15f64e2a4979db809b1857e6c73a812bb63110f2436d30b4b30a0c81",
+          "finding_id": "f-bc965929857e2ab8",
+          "paper": "When Does Latent Prediction Error Support Physical Surprise Claims in Video World Models?",
+          "contrast": "Keep the trajectories, reverse which one is lawful",
+          "test": "A falling sphere stops at platform height or keeps falling. Stopping is lawful above solid support but impossible above a gap. Each trajectory is the same across the two worlds. Within a world the predictor sees the same context for both continuations.",
+          "observation": "V-JEPA2-G gives stopping higher mean error in both worlds. On clean clips, mean error for the impossible continuation minus the lawful one is −0.006734 on solid support and +0.006908 over gaps. Both adjusted intervals exclude zero.",
+          "limit": "The ordering follows motion in this family of scenes. It does not show why stopping is harder to predict, or what a different readout of the same features could recover.",
+          "citations": [
+            {"id":"r6", "label":"§4.1 controls", "url":"https://arxiv.org/html/2611.01815v1#S4.SS1.p1.1"},
+            {"id":"r1", "label":"Ordering", "url":"https://arxiv.org/html/2611.01815v1#S4.SS1.p2.1"},
+            {"id":"r2", "label":"E.2 intervals", "url":"https://arxiv.org/html/2611.01815v1#A5.SS2.p2.1"}
+          ]
+        }
+      ],
+      "comparability": "IntPhys reports how often a model chooses the impossible clip. The sphere study reports a signed difference in native prediction error. The clips, predictors and units differ. Neither experiment measures the other’s failure mode.",
+      "open_question": "Would a model that still succeeds on repaired clips switch its preferred continuation when the physical constraint changes?",
+      "experiment": "Cross solid support and gap with stopping and falling. Independently assign a render-noise switch to the stop clip, the fall clip or neither. Hold camera, motion and predictor fixed within each comparison. Check the backgrounds with the simple detector first, then estimate the stop-minus-fall error by condition on held-out scenes.",
+      "predictions": [
+        {"account":"Validity", "prediction":"Negative over solid support, positive over the gap, regardless of which clip carries the switch."},
+        {"account":"Trajectory", "prediction":"The sign stays fixed across both support conditions when the switch is absent."},
+        {"account":"Splice cue", "prediction":"Moving the switch from one clip to the other moves the error difference toward the newly marked clip at fixed support."}
+      ],
+      "decision": "Report all six contrasts with paired uncertainty. A model can respond to more than one cue. A correct average alone cannot distinguish the three explanations."
+    },
+    {
+      "slug": "motion-information",
+      "edition": 1,
+      "question": "How can a video encoder pass a collapse check and still miss motion?",
+      "answer": "Features can vary across scenes while barely changing inside a clip. Even when they do change, the best way to read out net displacement can be the worse way to recover the path between endpoints.",
+      "topics": ["temporal collapse", "robotics", "motion", "gradient routing", "linear probes", "world actions"],
+      "relation": "complementary",
+      "studies": [
+        {
+          "work_id": "a2bf3e44-4876-4383-8d98-62d9e61e00fb",
+          "arxiv_id": "2612.07941",
+          "version": "v1",
+          "revision": "51180ba71e17d75a523d39e50c1a9010cc3c66f348599fe2ea4d3e717bcde855",
+          "finding_id": "f-07845bc417d3a999",
+          "paper": "Denoising Predictive Coding",
+          "contrast": "Measure change within a clip",
+          "test": "A robot video model learned through the clean history, with gradients blocked through the noisy future. The authors switched from the current encoder to a slowly updated copy for both the latents fed into the noisy stream and its velocity targets.",
+          "observation": "With the slow target, normalized channel spread barely moved, from 0.55 to 0.56. Within-clip cosine distance rose from 0.01 to 0.09 and RoboCasa success rose from 63.3% to 72.2%.",
+          "limit": "A larger distance could reflect camera motion or lighting. The policy comparison does not isolate the cause of the improvement.",
+          "citations": [
+            {"id":"r8", "label":"Gradient routing", "url":"https://arxiv.org/html/2612.07941v1#S3.SS2.p3.1"},
+            {"id":"r9", "label":"Slow encoder", "url":"https://arxiv.org/html/2612.07941v1#S3.SS2.SSS0.Px1.p1.1"},
+            {"id":"r2", "label":"A.1.2 temporal flattening", "url":"https://arxiv.org/html/2612.07941v1#S1.SS1.SSS2.p2.1"}
+          ]
+        },
+        {
+          "work_id": "4b06733c-a01d-4590-8c48-f095d4a3c84f",
+          "arxiv_id": "2608.09381",
+          "version": "v1",
+          "revision": "71d4f6de464c43d6442c8d03435507e7bb820d5bd7b38f4ee1170da26ecf2b7d",
+          "finding_id": "f-6590deb86ae0f418",
+          "paper": "JEPA-WAM",
+          "contrast": "Separate where the robot ended up from how it got there",
+          "test": "On RoboTwin demonstrations, one representation encoded two endpoint images together. The other subtracted their separate encodings. Linear probes predicted net robot displacement or the path left after subtracting straight-line motion. Neither encoder saw the intermediate frames.",
+          "observation": "Joint encoding raised the path probe’s R² from 0.485 to 0.582. On net displacement it lost 0.022 R² instead, with a paired 95% interval from −0.036 to −0.009.",
+          "limit": "The endpoints can reveal the task or phase of a demonstration. Predicting a likely path does not show that the model can distinguish two different routes with identical endpoints.",
+          "citations": [
+            {"id":"r5", "label":"Probe splits", "url":"https://arxiv.org/html/2608.09381v1#A3.SS2.SSS0.Px1.p2.1"},
+            {"id":"r8", "label":"Residual target", "url":"https://arxiv.org/html/2608.09381v1#A3.SS2.SSS0.Px4.p3.1"},
+            {"id":"r3", "label":"Path", "url":"https://arxiv.org/html/2608.09381v1#A3.SS2.SSS0.Px4.p4.1"},
+            {"id":"r4", "label":"Displacement", "url":"https://arxiv.org/html/2608.09381v1#A3.SS2.SSS0.Px5.p2.1"}
+          ]
+        }
+      ],
+      "comparability": "The first test changes training and measures variation. The second keeps features frozen and measures what a linear readout can recover. Neither study tests whether the slow target makes path information more accessible.",
+      "open_question": "What extra information accounts for the increase in within-clip distance?",
+      "experiment": "Train with and without slow targets on the same sequences. In simulation, replay identical robot paths under different camera motions. Also create different paths with identical endpoints. Give the probe a sequence of features, then remove the middle frames as a control. Hold out entire paths and camera settings.",
+      "predictions": [
+        {"account":"Robot motion", "prediction":"The slow target improves path discrimination across cameras. That advantage disappears when both inputs are reduced to identical endpoints."},
+        {"account":"Camera motion", "prediction":"Distances rise when the camera moves over a fixed robot, without better discrimination of robot paths under unseen camera motion."}
+      ],
+      "decision": "Report channel spread, within-clip distance and held-out path performance separately. If only distance changes, the test has not established better motion information."
+    },
+    {
+      "slug": "planning-cost",
+      "edition": 1,
+      "question": "When a planner misses its goal, what should we fix first?",
+      "answer": "Check which actions were available, how the model predicted their outcomes and how the planner scored them. A perfect forecast can still give a bad ranking. A larger search can improve the endpoint while making a recorded action harder to recover.",
+      "topics": ["planning", "cost", "world model", "navigation", "candidate search", "latent distance"],
+      "relation": "complementary",
+      "studies": [
+        {
+          "work_id": "4c2ed503-63c8-46c0-9e76-16d8a4ce635e",
+          "arxiv_id": "2611.37579",
+          "version": "v1",
+          "revision": "32d345e0ba752bb777120a98cf862aa68fbb47ca064390e6a13a7085a40586f5",
+          "finding_id": "f-e720527038c2c5f6",
+          "paper": "Predicting Sight and Sound",
+          "contrast": "Replace the forecast, then replace the cost",
+          "test": "In offline navigation, the authors rendered the actual endpoint of each candidate action sequence and encoded that image. They then tested a cost using true distance to the goal pose. The planner still averaged the five cheapest candidates.",
+          "observation": "At a two-second image goal, AVJ-WM with JEP-AV-L succeeded 82.4% of the time. Exact endpoint embeddings gave 85.3%. Scoring by true pose distance gave 98.0%.",
+          "limit": "The gap implicates the embedding distance used by this planner. A different readout of the same features might recover the pose.",
+          "citations": [
+            {"id":"r79", "label":"Table S26", "url":"https://arxiv.org/html/2611.37579v1#A10.T26.10"},
+            {"id":"r81", "label":"Averaging rule", "url":"https://arxiv.org/html/2611.37579v1#A10.SS6.SSS0.Px7.p1.1"},
+            {"id":"r82", "label":"Exact prediction control", "url":"https://arxiv.org/html/2611.37579v1#A10.T26"}
+          ]
+        },
+        {
+          "work_id": "ad8a5b6d-bbbf-4eed-80eb-5fa430c4a20f",
+          "arxiv_id": "2609.34085",
+          "version": "v1",
+          "revision": "bdaa85143a6d6c343c1901e4d682f1646e05bd7c9e9b9c61d76b22d15b63bd8a",
+          "finding_id": "f-9636fbcdab08c909",
+          "paper": "AD-E2E-JEPA",
+          "contrast": "Keep the model, expand the search",
+          "test": "The driving experiment used the actual future camera frame as its goal. On the full NAVSIM test set the authors increased the number of candidate trajectories. A separate diagnostic added the logged trajectory and asked whether it ranked first.",
+          "observation": "Going from 256 to 8,192 candidates reduced final displacement error from 4.0 to 2.8 metres. The logged trajectory’s top-rank rate fell from 53.8% to 15.3%. Planning time per scene rose from 0.8 to 18.2 seconds.",
+          "limit": "More candidates also mean more competitors for the logged trajectory. The lower hit rate cannot establish that the dynamics model got worse. The goal frame is unavailable in normal driving.",
+          "citations": [
+            {"id":"r12", "label":"Goal and search budget", "url":"https://arxiv.org/html/2609.34085v1#S4.T2"},
+            {"id":"r2", "label":"Table 2", "url":"https://arxiv.org/html/2609.34085v1#S4.T2.8"},
+            {"id":"r13", "label":"A.3 hit rate", "url":"https://arxiv.org/html/2609.34085v1#A1.SS3.p6.1"}
+          ]
+        }
+      ],
+      "comparability": "Navigation changes the scorer on fixed candidates. Driving changes the candidates under a fixed scorer. Pose success, endpoint error and recovery of a particular trajectory are different outcomes. The percentages cannot be pooled.",
+      "open_question": "Does a larger search uncover better actions, or more ways to fool the scorer?",
+      "experiment": "On the same simulated scenes, grow a nested set of candidate plans. Select one plan three ways: predicted embedding distance, actual endpoint embedding distance and true task cost. Evaluate each selected plan in the simulator. Keep the goal-generating plan out of the pool, then add it back as a separate check.",
+      "predictions": [
+        {"account":"Limited search", "prediction":"The best achievable cost improves with more candidates and both embedding-based choices stay close to it."},
+        {"account":"Forecast error", "prediction":"Replacing predictions with actual endpoint embeddings closes the gap to the best available action."},
+        {"account":"Cost mismatch", "prediction":"Even with actual endpoint embeddings, the selected action falls behind the best available action as the pool grows."}
+      ],
+      "decision": "Compare paired task costs on the same candidate sets. Report how often each substitution helps or hurts. Exact embeddings are a diagnostic intervention, not an upper bound on task performance."
+    },
+    {
+      "slug": "selective-collapse",
+      "edition": 1,
+      "question": "Can a world model predict perfectly while ignoring the object you control?",
+      "answer": "Yes. If a static background varies enough across episodes, an encoder can use it alone to satisfy a distribution constraint. A predictor can then copy the code. A second failure is harder to spot: the features can change over time but follow the wrong object.",
+      "topics": ["SIGReg", "distractors", "planning", "selective collapse", "action conditioning", "control"],
+      "relation": "complementary",
+      "studies": [
+        {
+          "work_id": "e2227858-d08b-4405-9bd0-647a720d8376",
+          "arxiv_id": "2610.06805",
+          "version": "v2",
+          "revision": "ddbd454cacacba65d9a27a7563d82d06c2de91fa8e8df458415871890f181262",
+          "finding_id": "f-4650255b9f53e8e5",
+          "paper": "H-JEPA",
+          "contrast": "A perfect solution that never uses the action",
+          "test": "Suppose each episode has a fixed, observable background drawn from a distribution with no point masses. The regularizer sees only the distribution of individual codes pooled across the dataset.",
+          "observation": "An unrestricted encoder can map the background to a code with the desired distribution. Its next code is always its current code, so copying achieves zero prediction error and the marginal penalty can be zero too.",
+          "limit": "This constructs one optimum. It does not show that an optimizer will find it or that a finite training batch will have exactly the desired distribution.",
+          "citations": [
+            {"id":"r28", "label":"Proposition 1", "url":"https://arxiv.org/html/2610.06805v2#Thmproposition1.p1.1"},
+            {"id":"r31", "label":"Interpretation", "url":"https://arxiv.org/html/2610.06805v2#A12.SS4.p3.1"}
+          ]
+        },
+        {
+          "work_id": "aef71275-817a-4b5e-a3b8-308d1cd1d29e",
+          "arxiv_id": "2609.04264",
+          "version": "v3",
+          "revision": "0c6254d03ccf51a3710aded21948673163a9f6039fb6894d84af2945bd9c7a5f",
+          "finding_id": "f-7eb2b3ca6c5e2770",
+          "paper": "Spectral-Target Physical Latent Structuring for JEPA-Style World Models",
+          "contrast": "The moving object the agent does not control",
+          "test": "Two balls appear together. The agent controls one, and the other moves autonomously. The researchers tested how well the same LeWM representation exposed each ball’s position.",
+          "observation": "Distances between embeddings varied widely. Yet the nonlinear probe’s correlation with the controlled position was 0.058, versus 0.9999 for the autonomous ball. Four-step planning succeeded in 1.1% of trials.",
+          "limit": "A weak probe cannot prove that the position is absent. Nor does poor planning alone identify the encoder as the cause.",
+          "citations": [
+            {"id":"r1", "label":"Distance spread", "url":"https://arxiv.org/html/2609.04264v3#S3.p2.3"},
+            {"id":"r3", "label":"Position probes", "url":"https://arxiv.org/html/2609.04264v3#A1.T10.2.1"},
+            {"id":"r4", "label":"Planning", "url":"https://arxiv.org/html/2609.04264v3#S5.T1.2"}
+          ]
+        }
+      ],
+      "comparability": "The theorem allows all the variation to come from differences between episodes. The ball experiment tests a different possibility: even variation within an episode can be irrelevant to control. It does not establish that the trained model reached the theoretical optimum.",
+      "open_question": "Which changes determine the planner’s ranking when the controllable object and the distractor suggest opposite actions?",
+      "experiment": "From one simulator state, render paired endpoints after changing only the controlled object, only the distractor or only the background. Set the task goal by controlled position. Independently swap the distractor and background matches between the better and worse endpoints. Score both the actual endpoint codes and predicted codes.",
+      "predictions": [
+        {"account":"Static shortcut", "prediction":"The preferred endpoint switches with the background even when both objects stay fixed."},
+        {"account":"Autonomous motion", "prediction":"Swapping only the distractor match flips the ranking on a fixed background."},
+        {"account":"Task position", "prediction":"The ranking follows controlled-object distance under both nuisance swaps."}
+      ],
+      "decision": "Compare the swaps within each scene. A reversal on actual endpoint codes implicates the representation and scoring rule together. One confined to forecasts calls for a separate dynamics check."
+    }
+  ]
+}

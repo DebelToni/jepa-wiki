@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEPA research findings | JEPA.wiki</title>
+  <meta name="description" content="Search source-linked reviews of individual JEPA research findings and compare findings from different papers.">
+  <link rel="canonical" href="https://jepa.wiki/findings/">
+  <link rel="icon" href="/globe.png">
+  <link rel="stylesheet" href="/wiki.css">
+  <link rel="stylesheet" href="/catalogue.css">
+  <link rel="stylesheet" href="/findings.css">
+  <script type="module" src="/findings.js"></script>
+</head>
+<body class="archive findings-page">
+  <header>
+    <a href="/"><img width="230" src="/masthead.svg" alt="JEPA.wiki home"></a>
+    <nav class="site" aria-label="Site"><a href="/">Home</a> &bull; <a href="/findings/" aria-current="page">Findings</a> &bull; <a href="/papers/">Papers</a> &bull; <a href="/talks/">Talks</a> &bull; <a href="/slides">Slides</a> &bull; <a href="/#show">Demos</a> &bull; <a href="/#source">Code</a> &bull; <a href="/developers/">API</a></nav>
+    <h1>JEPA research findings</h1>
+    <form class="catalogue-search" action="/findings/" role="search" hidden>
+      <div class="search-line">
+        <label for="q">Find a result:</label><input id="q" name="q" type="search" maxlength="500" placeholder="e.g. robot planning">
+        <button>Search</button>
+      </div>
+      <div class="catalogue-filters">
+        <label>Topic <select name="category"><option value="">All topics</option></select></label>
+        <label>Significance <select name="significance"><option value="">Any</option></select></label>
+        <label>Kind <select name="kind"><option value="">Any</option></select></label>
+        <label>Paper research <select name="research"><option value="">Any</option></select></label>
+        <label>Paper application <select name="application"><option value="">Any</option></select></label>
+      </div>
+    </form>
+    <p class="catalogue-links"><a href="/findings/">Browse all findings</a> &bull; <a href="/synthesis/">Curated synthesis</a> &bull; <a href="/methodology/">Methodology</a></p>
+  </header>
+  <main>
+    <p id="status" role="status">Checking catalogue…</p>
+    <noscript><p>Enable JavaScript to search and compare findings, or <a href="/papers/">browse the paper index</a>.</p></noscript>
+    <section id="review-results" aria-labelledby="review-results-title" hidden>
+      <h2 id="review-results-title" tabindex="-1"><img src="/papers.png" alt="">Results</h2>
+      <p class="review-note">AI assessments of selected papers. Check the linked sources before citing.</p>
+      <p id="work-scope" hidden></p>
+      <div id="compare-tray" class="review-bar" hidden>
+        <span id="selection-count" role="status"></span> <a id="view-comparison" hidden>Compare selected findings</a> <button type="button" id="clear-selection">Clear selection</button>
+      </div>
+      <div class="review-page-line">
+        <p id="results-count" role="status"></p>
+        <nav class="review-pager" aria-label="Finding pages"></nav>
+      </div>
+      <ol class="review-results-list"></ol>
+      <nav class="review-pager" aria-label="Finding pages"></nav>
+    </section>
+    <section id="comparison" aria-labelledby="comparison-title" hidden>
+      <h2 id="comparison-title"><img src="/papers.png" alt="">Compare findings</h2>
+      <p><a id="return-to-results">Change selection</a> <a id="comparison-permalink" class="review-permalink" hidden>Permanent comparison link</a></p>
+      <div id="comparison-content"></div>
+    </section>
+  </main>
+  <footer><a href="/papers/">Paper index</a> &bull; <a href="/data/">Downloads</a> &bull; <a href="/developers/">API</a></footer>
+</body>
+</html>

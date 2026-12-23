@@ -1,8 +1,10 @@
+import {clean, compareRoute, esc, evidenceLinks, fieldText, findingFields, findingId, findingKey,
+  findingLabels, isReview, label, link, list, external, prose, str, uuid, versionId} from '../../public/finding-review.mjs';
+
+import synthesis from '../../public/synthesis.json' with {type: 'json'};
 const site = 'https://jepa.wiki';
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const arxivId = /^(?:\d{4}\.\d{4,5}|[a-z][a-z.-]*\/\d{7})$/i;
-const versionId = /^v[1-9]\d*$/;
-const siteNav = [['/', 'Home'], ['/papers/', 'Papers'], ['/talks/', 'Talks'], ['/slides', 'Slides'], ['/#show', 'Demos'], ['/#source', 'Code'], ['/developers/', 'API']];
+const siteNav = [['/', 'Home'], ['/findings/', 'Findings'], ['/papers/', 'Papers'], ['/talks/', 'Talks'], ['/slides', 'Slides'], ['/#show', 'Demos'], ['/#source', 'Code'], ['/developers/', 'API']];
 
 // Editorial picks keyed to the work, not to words in an AI-generated annotation.
 const media = {
@@ -23,48 +25,15 @@ const media = {
   ],
 };
 
-const entities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => entities[c]);
-const str = value => typeof value === 'string' ? value.trim() : '';
-const list = value => Array.isArray(value) ? value : [];
 const dots = parts => parts.filter(Boolean).join(' &middot; ');
 const words = value => str(value).replaceAll('_', ' ');
 const usableNumber = value => Number.isFinite(value);
 const yearOf = value => /^(\d{4})(?:-\d\d-\d\d|$)/.exec(str(value))?.[1] ?? '';
-const link = (href, label) => `<a href="${esc(href)}">${esc(label)}</a>`;
 const links = parts => dots(parts.map(([href, label]) => link(href, label)));
 const items = (rows, tag = 'ul') => rows.length ? `<${tag}>${rows.map(row => `<li>${row}</li>`).join('')}</${tag}>` : '';
 const disclosure = (label, body, id = '') => body ? `<details${id ? ` id="${esc(id)}"` : ''}><summary>${esc(label)}</summary>${body}</details>` : '';
-const section = (id, label, content, icon = '') => content ? `<section id="${id}"><h2>${icon ? `<img src="/${icon}.png" alt="">` : ''}${label}</h2>${content}</section>` : '';
+const section = (id, label, content, icon = '', heading = 'h2') => content ? `<section id="${id}"><${heading}>${icon ? `<img src="/${icon}.png" alt="">` : ''}${label}</${heading}>${content}</section>` : '';
 
-// The renderer does not resolve or fetch external URLs. Only emit ordinary HTTPS
-// links with public-looking hostnames and known public query parameters.
-const publicQueries = {
-  'github.com': {tab: /^(?:readme-ov-file|MIT-1-ov-file|Apache-2\.0-1-ov-file)$/},
-  'openreview.net': {id: /^[\w-]{1,48}$/},
-  'youtube.com': {list: /^[\w-]{1,64}$/, v: /^[\w-]{11}$/},
-};
-function external(value) {
-  const raw = str(value);
-  if (!/^https:\/\//i.test(raw) || /[\s\x00-\x1f\x7f\\]/u.test(raw)) return null;
-  try {
-    const url = new URL(raw);
-    const host = url.hostname.replace(/\.$/, '');
-    if (url.username || url.password || url.port || !/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(host) ||
-        /(^|\.)(?:localhost|local|internal|test|invalid|example|onion|lan|home|corp|ts\.net|toni\.foo)$/.test(host)) return null;
-    const rules = publicQueries[host.replace(/^www\./, '')];
-    for (const [param, value] of url.searchParams) {
-      if (!rules || !Object.hasOwn(rules, param) || !rules[param].test(value)) return null;
-    }
-    if (/(?:^|[?&#])[^?&#]*=/.test(url.hash) && !/^#(?:page|t)=[\d:.]+$/.test(url.hash)) return null;
-    return url;
-  } catch {
-    return null;
-  }
-}
-
-const clean = value => str(value).replace(/(?:https?:\/\/|(?:file|s3):\/\/|\/\/)[^\s<>"']+/gi, raw => external(raw) ? raw : '[link omitted]');
-const prose = value => esc(clean(value));
 function summaryText(value) {
   return clean(str(value).replace(/\s*(?:Original source:|Source:|The paper (?:and inspected records )?(?:is|are) available at)\s+https?:\/\/\S+\s*$/i, ''));
 }
@@ -151,13 +120,50 @@ function annotations(extraction, {refs, index}) {
       items(list(q.dimensions).map(d => `<b>${esc(words(d.name))}${usableNumber(d.score) ? ` (${esc(d.score)}/4)` : ''}:</b> ${prose(d.reason)}${refs(d.evidence)}`)) +
       items(list(q.flags).filter(flag => !/human review|ai.generated|source support not checked/i.test(flag)).map(prose))) : '';
   return [
-    ['findings', 'Findings', findings, 'papers'],
+    ['findings', 'Experimental findings', findings],
     ['limitations', 'Limitations', claims(s.limitations) + disclosure('Future work', claims(s.future_work))],
     ['methods', 'Methods', methods],
-    ['contribution', 'Contribution', contribution],
-    ['quality', 'Evidence quality', quality, 'disk'],
+    ['contribution', 'Historical contribution review (v1)', contribution],
+    ['quality', 'Extraction evidence quality', quality],
     ['evidence-notes', 'Evidence', index()],
   ];
+}
+
+const enablingChecks = {
+  operational_success: 'Operational requirement met', alternatives_fail: 'Alternatives fail at the same requirement',
+  jepa_attribution: 'Attribution to JEPA', realistic_validation: 'Realistic validation', robustness: 'Robustness',
+};
+function findingReview(paper, review) {
+  if (!review) return '<p>No finding review is available for this paper in the current snapshot.</p>';
+  const evidence = review.evidence;
+  const findings = review.findings.filter(finding => findingId.test(finding?.id));
+  const fundamentalIds = new Set(list(review.fundamental_ids));
+  const fundamental = findings.filter(finding => fundamentalIds.has(finding.id));
+  const checks = review.enabling_case ? disclosure('Enabling application evidence', `<dl class="review-fields">${Object.entries(enablingChecks).map(([key, title]) => {
+    const check = review.enabling_case[key];
+    return `<dt>${title}</dt><dd>${fieldText(check?.claim)}<span class="review-sources">${evidenceLinks(check?.evidence, evidence)}</span></dd>`;
+  }).join('')}</dl>`) : '';
+  const context = dots([review.assessment === 'independent_ai_read' ? 'AI assessment' : '',
+    review.human_reviewed === true ? 'Human reviewed' : 'Not human reviewed',
+    review.coverage === 'normalized_text' ? 'Normalized source text' : review.coverage === 'limited_source' ? 'Limited source coverage' : 'Source coverage not recorded']);
+  return `<p class="review-note">${context}</p>
+    ${str(review.limitations) ? `<p><b>Review limitations:</b> ${prose(review.limitations)}</p>` : ''}
+    <dl class="review-fields">
+      <dt>Research</dt><dd>${label('research', review.research)}${fundamental.length ? `: ${dots(fundamental.map(finding => link(`#${finding.id}`, clean(finding.name) || 'Unnamed finding')))}` : ''}</dd>
+      <dt>Application</dt><dd>${label('application', review.application)}${str(review.application_basis) ? `. ${prose(review.application_basis)}` : ''}${list(review.application_evidence).length ? `<span class="review-sources"><b>Application evidence:</b> ${evidenceLinks(review.application_evidence, evidence)}</span>` : ''}${checks}</dd>
+    </dl>
+    ${findings.length ? findings.map(finding => {
+      const key = findingKey({...paper, revision: review.revision, finding});
+      const questions = synthesis.questions.filter(q => q.studies.some(s => s.work_id === paper.work_id &&
+        s.version === paper.version && s.revision === review.revision && s.finding_id === finding.id));
+      return `<section id="${finding.id}" class="review-finding">
+        <h3>${link(`#${finding.id}`, clean(finding.name) || 'Unnamed finding')}</h3>
+        <p class="review-note">${findingLabels(finding)}</p>
+        ${findingFields(finding, evidence)}
+        ${questions.map(q => `<p><b>Related question:</b> ${link(`/synthesis/${q.slug}/`, q.question)}</p>`).join('')}
+        ${key ? `<p>${link(compareRoute([key]), 'Compare with another paper')}</p>` : ''}
+      </section>`;
+    }).join('') : '<p>No individual findings are recorded in this review.</p>'}`;
 }
 
 function resources(paper) {
@@ -253,15 +259,20 @@ export function renderPaper(detail, citations) {
     if (!str(topic)) return '';
     return /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(str(categoryIds[i])) ? link(`/papers/?category=${encodeURIComponent(categoryIds[i])}`, clean(topic)) : prose(topic);
   }).filter(Boolean);
-  const review = extraction ? dots(['AI-generated notes', extraction.validation?.human_reviewed === true ? 'Human reviewed' : 'Not human reviewed', extraction.completeness === 'partial' ? 'Partial extraction' : '']) : 'Metadata only';
+  const review = isReview(paper.finding_review) ? paper.finding_review : null;
+  const extractionContext = extraction ? dots(['AI-generated notes', extraction.validation?.human_reviewed === true ? 'Human reviewed' : 'Not human reviewed', extraction.completeness === 'partial' ? 'Partial extraction' : '']) : '';
+  const legacy = extraction ? disclosure('Show legacy extraction and historical labels', `<p class="paper-context">${extractionContext}</p>` +
+    (summary ? `<p class="paper-summary">${esc(summary)}${evidence.refs(extraction.summary_evidence)}</p>` : '') +
+    annotations(extraction, evidence).map(([key, title, body]) => section(key, title, body, '', 'h3')).join('')) : '';
   const cite = `${authors ? `${prose(authors)}. ` : ''}${year ? `(${year}). ` : ''}<cite>${esc(title)}</cite>. ${source.doiUrl || source.source ? link(source.doiUrl || source.source, source.doiUrl || source.source) : ''}`;
   const sections = [
-    ...(extraction ? annotations(extraction, evidence) : []),
+    ['finding-review', 'Finding review', findingReview(paper, review), 'papers'],
+    ['legacy', 'Legacy annotations', legacy],
     ['resources', 'Code, data and other resources', resources(paper), 'computer'],
     ['watch-read', 'Related talks and slides', media[source.arxiv] ? items(media[source.arxiv].map(([href, label]) => link(href, label))) : '', 'tape'],
     ['citations', 'Citation links', citationNeighbors(citations, id), 'papers'],
   ].filter(([, , html]) => html);
-  const quick = sections.filter(([key]) => ['findings', 'methods', 'contribution', 'resources', 'watch-read', 'citations'].includes(key));
+  const quick = sections;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -281,6 +292,7 @@ export function renderPaper(detail, citations) {
   <link rel="icon" href="/globe.png">
   <link rel="stylesheet" href="/wiki.css">
   <link rel="stylesheet" href="/paper.css">
+  <link rel="stylesheet" href="/findings.css">
 </head>
 <body class="archive paper-page">
   <header>
@@ -291,11 +303,10 @@ export function renderPaper(detail, citations) {
     <article>
       <h1>${esc(title)}</h1>
       ${authors ? `<p class="paper-authors">${prose(authors)}</p>` : ''}
-      <p class="paper-context">${dots([publication, review])}</p>
+      ${publication || !extraction && !review ? `<p class="paper-context">${dots([publication, !extraction && !review ? 'Metadata only' : ''])}</p>` : ''}
       <p class="paper-source-links">${links([...source.all, [api, 'JSON'], [`/data/papers/${id}.md`, 'Markdown']])}</p>
       ${disclosure('Cite this paper', `<p>${cite}</p>`)}
       ${labels.length ? `<p class="paper-topics">${link('/topics/', 'Topics')}${paper.classification?.human_reviewed === true ? ' (human reviewed)' : paper.classification?.model ? ' (AI-assigned)' : ''}: ${dots(labels)}</p>` : ''}
-      ${summary ? `<p class="paper-summary">${esc(summary)}${evidence.refs(extraction.summary_evidence)}</p>` : ''}
       ${quick.length > 1 ? `<nav class="paper-jump" aria-label="On this page">${links(quick.map(([id, label]) => [`#${id}`, label === 'Code, data and other resources' ? 'Resources' : label]))}</nav>` : ''}
       ${sections.map(args => section(...args)).join('\n      ')}
     </article>

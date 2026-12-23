@@ -1,4 +1,5 @@
 """Build the two reference sections from public notes and the verified deck inventory."""
+from src import synthesis
 import csv
 from datetime import date
 import hashlib
@@ -34,7 +35,7 @@ for name, (size, digest) in clips.items():
 
 
 origin = 'https://jepa.wiki'
-urls = ['/', '/checks/', '/papers/', '/topics/', '/timeline/']
+urls = ['/', '/checks/', '/findings/', '/papers/', '/topics/', '/timeline/']
 uploads = json.loads((media / 'upload-dates.json').read_text())
 
 
@@ -141,6 +142,9 @@ page('data/index.html', 'Download the catalogue', (pages / 'data.html').read_tex
      'Download the JEPA research catalogue, findings, numerical results, topics and citation edges as JSON or JSONL.')
 page('methodology/index.html', 'How the catalogue works', (pages / 'methodology.html').read_text().rstrip(),
      'How JEPA.wiki discovers papers, identifies versions and reports AI-extracted evidence, contribution reviews and limitations.')
+
+
+synthesis.build(page)
 
 
 def clock(seconds):

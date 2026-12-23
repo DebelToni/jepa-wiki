@@ -22,7 +22,7 @@
 <body class="index">
   <header>
     <a href="/"><img width="230" src="/masthead.svg" alt="JEPA.wiki home"></a>
-    <nav class="site"><a href="/">Home</a> &bull; <a href="/papers/">Papers</a> &bull; <a href="/talks/">Talks</a> &bull; <a href="/slides">Slides</a> &bull; <a href="/#show">Demos</a> &bull; <a href="/#source">Code</a> &bull; <a href="/developers/">API</a></nav>
+    <nav class="site"><a href="/">Home</a> &bull; <a href="/findings/">Findings</a> &bull; <a href="/papers/" aria-current="page">Papers</a> &bull; <a href="/talks/">Talks</a> &bull; <a href="/slides">Slides</a> &bull; <a href="/#show">Demos</a> &bull; <a href="/#source">Code</a> &bull; <a href="/developers/">API</a></nav>
     <h1>JEPA paper index</h1>
     <form class="catalogue-search" action="/papers/" role="search">
       <div class="search-line">
@@ -38,10 +38,12 @@
           <option value="newest">Newest</option><option value="score">Quality score</option>
         </select></label>
         <label>Extraction <select name="extracted">
-          <option value="">Any</option><option value="true">Extracted</option><option value="false">Metadata only</option>
+          <option value="">Any</option><option value="true">Extracted</option><option value="false">No legacy extraction</option>
         </select></label>
-        <label>Contribution <select name="contribution">
-          <option value="">Any contribution</option><option value="core_advance">Core advance</option>
+        <label hidden>Research <select name="research" disabled><option value="">Any</option></select></label>
+        <label hidden>Application <select name="application" disabled><option value="">Any</option></select></label>
+        <label>Historical contribution (v1) <select name="contribution">
+          <option value="">Any historical label</option><option value="core_advance">Core advance</option>
           <option value="transferable_candidate">Transferable candidate</option><option value="application_study">Application study</option>
           <option value="context_only">Context only</option><option value="insufficient_evidence">Insufficient evidence</option>
           <option value="not_reviewed">Not reviewed</option>

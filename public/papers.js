@@ -1,9 +1,15 @@
-import {fetchTopics} from './topics.js';
+import {fillCategory} from './topics.js';
+import {hasFindingsAPI, label, labels} from './finding-review.mjs';
 
 const form = document.querySelector('.catalogue-search');
 const params = new URLSearchParams(location.search);
 const query = params.get('q') ?? '';
-const filters = ['category', 'year', 'extracted', 'has_code', 'has_dataset', 'has_weights', 'has_demo', 'contribution'];
+const filters = ['category', 'year', 'extracted', 'has_code', 'has_dataset', 'has_weights', 'has_demo', 'contribution', 'research', 'application'];
+const reviewFilters = ['research', 'application'];
+for (const name of reviewFilters) {
+  const select = form.elements.namedItem(name);
+  for (const [value, text] of Object.entries(labels[name])) select.add(new Option(text, value));
+}
 const request = new URLSearchParams({limit: '20'});
 for (const name of ['q', ...filters, 'sort']) {
   const field = form.elements.namedItem(name);
@@ -26,26 +32,13 @@ form.addEventListener('submit', event => {
 });
 
 const category = form.elements.namedItem('category');
-fetchTopics().then(children => {
-  function addTopics(parent, depth) {
-    for (const {id, label} of children.get(parent) ?? []) {
-      category.add(new Option('\u00a0\u00a0'.repeat(depth) + label, id));
-      addTopics(id, depth + 1);
-    }
-  }
-  const selected = category.value;
-  category.options.length = 1;
-  addTopics(null, 0);
-  if (selected && !Array.from(category.options).some(option => option.value === selected)) {
-    category.add(new Option(selected, selected));
-  }
-  category.value = selected;
-}).catch(() => {
+fillCategory(category).catch(() => {
   category.options[0].textContent = 'Topics unavailable';
 });
 
 const curated = document.querySelector('#curated');
-const browsing = !query.trim() && !filters.some(name => request.has(name)) && !request.has('sort');
+const filtered = filters.some(name => Boolean(params.get(name)));
+const browsing = !query.trim() && !filtered && !request.has('sort');
 curated.hidden = !browsing;
 if (!browsing) document.querySelector('#results-title').lastChild.textContent = 'Search results';
 const editorial = new Map(Array.from(curated.querySelectorAll('li'), item => {
@@ -56,7 +49,7 @@ const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const words = text => text.normalize('NFKC').toLowerCase().replace(/\u00ad/g, '').match(/\d+(?:\.\d+)+|[\p{L}\p{N}]+/gu) ?? [];
 const terms = words(query);
 const phrase = terms.join(' ');
-const editorialOrder = terms.length && !query.includes('://') && !filters.some(name => request.has(name))
+const editorialOrder = terms.length && !query.includes('://') && !filtered
   && (!request.has('sort') || request.get('sort') === 'relevance');
 const preferred = new Set(['2611.01815', '2610.31716']);
 
@@ -90,6 +83,15 @@ function paperItem(paper) {
     source.href = 'https://arxiv.org/abs/' + paper.arxiv_id;
     source.textContent = 'arXiv';
     item.append(' · ', source);
+  }
+  if (reviewFilters.every(name => Object.hasOwn(labels[name], paper[name]))) {
+    item.append(document.createElement('br'), `Research: ${label('research', paper.research)} · Application: ${label('application', paper.application)}`);
+    if (Number.isSafeInteger(paper.reviewed_findings) && paper.reviewed_findings > 0) {
+      const findings = document.createElement('a');
+      findings.href = `/findings/?work_id=${paper.work_id}`;
+      findings.textContent = `${paper.reviewed_findings} reviewed ${paper.reviewed_findings === 1 ? 'finding' : 'findings'}`;
+      item.append(' · ', findings);
+    }
   }
   if (paper.summary) {
     const intro = paper.summary.split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
@@ -146,8 +148,7 @@ async function load(path, restart = false) {
       return;
     }
     if (response.status === 400) {
-      const body = await response.json().catch(() => null);
-      status.textContent = body?.error?.message || 'Invalid search. Check the query and filters.';
+      status.textContent = 'Invalid search. Check the query and filters.';
       button.hidden = true;
       return;
     }
@@ -188,4 +189,27 @@ async function load(path, restart = false) {
     button.disabled = false;
   }
 }
-load(firstPage);
+const gate = fetch('/api', {cache: 'no-store'}).then(response => {
+  if (!response.ok) throw Error();
+  return response.json();
+}).then(info => {
+  if (!hasFindingsAPI(info)) return false;
+  for (const name of reviewFilters) {
+    const field = form.elements.namedItem(name);
+    field.disabled = false;
+    field.closest('label').hidden = false;
+  }
+  return true;
+}).catch(() => false);
+if (reviewFilters.some(name => request.has(name))) {
+  status.textContent = 'Checking review filters…';
+  gate.then(enabled => {
+    if (enabled) return load(firstPage);
+    const previous = new URLSearchParams(params);
+    reviewFilters.forEach(name => previous.delete(name));
+    const clear = document.createElement('a');
+    clear.href = '/papers/' + (previous.size ? '?' + previous : '');
+    clear.textContent = 'Clear review filters';
+    status.replaceChildren('Review filters are unavailable in this catalogue snapshot. ', clear, '.');
+  });
+} else load(firstPage);

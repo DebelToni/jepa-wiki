@@ -10,7 +10,24 @@ export async function fetchTopics() {
   return children;
 }
 
-const tree = document.querySelector('#topic-tree');
+export async function fillCategory(select) {
+  const children = await fetchTopics();
+  const selected = select.value;
+  select.options.length = 1;
+  function add(parent, depth) {
+    for (const {id, label} of children.get(parent) ?? []) {
+      select.add(new Option('\u00a0\u00a0'.repeat(depth) + label, id));
+      add(id, depth + 1);
+    }
+  }
+  add(null, 0);
+  if (selected && !Array.from(select.options).some(option => option.value === selected)) {
+    select.add(new Option(selected, selected));
+  }
+  select.value = selected;
+}
+
+const tree = globalThis.document?.querySelector('#topic-tree');
 if (tree) {
   const status = document.querySelector('#topics-status');
   status.textContent = 'Loading topics…';

@@ -1,0 +1,47 @@
+.findings-page main { line-height: 1.4; overflow-wrap: anywhere; }
+.review-note { color: #4d425c; }
+.review-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 6px 8px;
+  background: #e6e5ff;
+  border-block: 1px solid #8380b3;
+}
+.review-page-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.review-pager:not(:empty) { margin: 8px 0; }
+.review-permalink { margin-left: 10px; }
+.review-results-list { padding-left: 26px; margin-top: 6px; }
+.review-finding { border-top: 1px solid #b5abc2; padding: 10px 0; scroll-margin-top: 8px; }
+.review-finding:target { background: #f5f2ff; padding-inline: 8px; }
+main .review-finding h3 { margin: 0 0 3px; }
+main .review-finding p { margin: 3px 0 7px; }
+.review-sources { display: block; }
+.review-finding summary { cursor: pointer; color: #491078; font-weight: bold; }
+.review-finding .pick-finding { margin-top: 8px; }
+.review-finding button:disabled { color: #5f5f5f; cursor: default; }
+.review-fields { display: grid; grid-template-columns: minmax(8.5rem, 26%) 1fr; gap: 5px 10px; margin: 8px 0; }
+.review-fields dt { font-weight: bold; }
+.review-fields dd { margin: 0; }
+.review-compare { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.review-compare th, .review-compare td { border: 1px solid #a69ab8; padding: 5px 9px; text-align: left; vertical-align: top; }
+.review-compare thead { background: #e6e5ff; }
+.review-compare thead span { display: block; font-weight: normal; }
+.review-compare tbody th { background: #f0edff; }
+@media (max-width: 580px) {
+  .findings-page .search-line label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .findings-page .catalogue-search button, .review-bar button, .pick-finding { min-height: 34px; }
+  .findings-page .catalogue-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .findings-page .catalogue-filters label { display: block; }
+  .findings-page .catalogue-filters label:first-child,
+  .findings-page .catalogue-filters label:has(select:is([name="research"], [name="application"])) { grid-column: span 2; }
+  .findings-page .catalogue-filters select { display: block; width: 100%; max-width: none; }
+  .review-permalink { display: block; margin-left: 0; }
+  .review-fields { display: block; }
+  .review-fields dd + dt { margin-top: 6px; }
+  .review-compare th, .review-compare td { padding-inline: 6px; }
+}
